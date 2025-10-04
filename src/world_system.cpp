@@ -17,19 +17,24 @@ const size_t MAX_NUM_FISH = 5;
 const size_t EEL_SPAWN_DELAY_MS = 2000 * 3;
 const size_t FISH_SPAWN_DELAY_MS = 5000 * 3;
 
-const float SALMON_MOVE_SPEED = 250.f;
-const float SALMON_DRAG_COEF_BASIC = 10000.f;
-const float SALMON_DRAG_COEF_ADVANCED = 0.5f;
-const float FISH_MOVE_SPEED = SALMON_MOVE_SPEED * 0.5f;
-const float EEL_MOVE_SPEED = SALMON_MOVE_SPEED * 0.75f;
-const float SALMON_DEATH_FLOAT_SPEED = 100.f;
+const float PLAYER_MOVE_SPEED = 400.f;
+const float PLAYER_DRAG_COEF_BASIC = 10000.f;
+const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
+const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
+const vec2  PLAYER_GUNPOINT_OFFSET = { 125.f, 0.f };
+const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
+
+const float FISH_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.5f;
+const float EEL_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
 const float LIGHTUP_DURATION_MS = 1000.f;
 const float OFFSCREEN_SPAWN_OFFSET = 150.f;
-const vec3 SALMON_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
-const vec3 SALMON_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
+const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
+const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
+
+const float BULLET_SPEED = 750.f;
 /* End Game configuration */
 
-float salmon_drag_coef = SALMON_DRAG_COEF_BASIC;
+float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -46,10 +51,10 @@ WorldSystem::~WorldSystem() {
 	// destroy music components
 	if (background_music != nullptr)
 		Mix_FreeMusic(background_music);
-	if (salmon_dead_sound != nullptr)
-		Mix_FreeChunk(salmon_dead_sound);
-	if (salmon_eat_sound != nullptr)
-		Mix_FreeChunk(salmon_eat_sound);
+	if (player_dead_sound != nullptr)
+		Mix_FreeChunk(player_dead_sound);
+	if (player_eat_sound != nullptr)
+		Mix_FreeChunk(player_eat_sound);
 
 	Mix_CloseAudio();
 
@@ -92,7 +97,7 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwWindowHint(GLFW_RESIZABLE, 0);
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(window_width_px, window_height_px, "Salmon Game Assignment", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, "Player Game Assignment", nullptr, nullptr);
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -104,8 +109,10 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwSetWindowUserPointer(window, this);
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto mouse_button_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button(_0, _1, _2); };
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
+	glfwSetMouseButtonCallback(window, mouse_button_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
@@ -119,10 +126,10 @@ GLFWwindow* WorldSystem::create_window() {
 	}
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
-	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
-	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
+	player_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
+	player_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
 
-	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
+	if (background_music == nullptr || player_dead_sound == nullptr || player_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
 			audio_path("music.wav").c_str(),
 			audio_path("death_sound.wav").c_str(),
@@ -150,7 +157,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "Points: " << points;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
-	update_salmon_motion(elapsed_ms_since_last_update);
+	update_player_motion(elapsed_ms_since_last_update);
+	update_shooting(elapsed_ms_since_last_update);
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
@@ -167,6 +175,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (motion.position.x + abs(motion.scale.x) < 0.f) {
 			if(!registry.players.has(motions_registry.entities[i])) // don't remove the player
 				registry.remove_all_components_of(motions_registry.entities[i]);
+		}
+	}
+
+	// Remove bullets that go off-screen
+	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
+		Entity entity = motions_registry.entities[i];
+		if (registry.bullets.has(entity)) {
+			Motion& motion = motions_registry.components[i];
+			bool off_screen = motion.position.x < -50.f || 
+							  motion.position.x > window_width_px + 50.f ||
+							  motion.position.y < -50.f || 
+							  motion.position.y > window_height_px + 50.f;
+			if (off_screen) {
+				registry.remove_all_components_of(entity);
+			}
 		}
 	}
 
@@ -202,12 +225,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG SPAWN HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-	// Processing the salmon state
+	// Processing the player state
 	assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
 
@@ -228,7 +246,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 	}
-	// reduce window brightness if the salmon is dying
+	// reduce window brightness if the player is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
 	for (int i = (int)registry.lightUps.components.size() - 1; i >= 0; --i) {
@@ -264,28 +282,17 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	// create a new Salmon
-	player_salmon = createSalmon(renderer, { window_width_px * 0.15f, window_height_px * 0.15f});
-	registry.colors.insert(player_salmon, SALMON_ALIVE_COLOR);
-	// restore salmon drag_coef
-	if (registry.motions.has(player_salmon)) {
-		Motion& motion = registry.motions.get(player_salmon);
-		motion.drag_coef = salmon_drag_coef;
+	// create a new Player
+	player = createPlayer(renderer, { window_width_px * 0.15f, window_height_px * 0.15f});
+	registry.colors.insert(player, PLAYER_ALIVE_COLOR);
+	// restore player drag_coef
+	if (registry.motions.has(player)) {
+		Motion& motion = registry.motions.get(player);
+		motion.drag_coef = player_drag_coef;
 	}
 
-	// !! TODO A2: Enable static eggs on the ground, for reference
-	// Create eggs on the floor, use this for reference
-	/*
-	for (uint i = 0; i < 20; i++) {
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-		float radius = 30 * (uniform_dist(rng) + 0.3f); // range 0.3 .. 1.3
-		Entity egg = createEgg({ uniform_dist(rng) * w, h - uniform_dist(rng) * 20 },
-			         { radius, radius });
-		float brightness = uniform_dist(rng) * 0.5 + 0.5;
-		registry.colors.insert(egg, { brightness, brightness, brightness});
-	}
-	*/
+	// create a gun point for the player (offset from center)
+	gun_point = createGunPoint(PLAYER_GUNPOINT_OFFSET);
 }
 
 // Compute collisions between entities
@@ -305,19 +312,19 @@ void WorldSystem::handle_collisions() {
 			if (registry.deadlys.has(entity_other)) {
 				// initiate death unless already dying
 				if (!registry.deathTimers.has(entity)) {
-					// Scream, reset timer, and make the salmon sink
+					// Scream, reset timer, and make the player sink
 					registry.deathTimers.emplace(entity);
-					Mix_PlayChannel(-1, salmon_dead_sound, 0);
+					Mix_PlayChannel(-1, player_dead_sound, 0);
 
-					// change the salmon's orientation and color on death
+					// change the player's orientation and color on death
 					if (registry.motions.has(entity)) {
 						Motion& motion = registry.motions.get(entity);
 						motion.angle = (float)M_PI;
-						motion.velocity = { 0.f, -SALMON_DEATH_FLOAT_SPEED };
+						motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
 					}
 
 					if (registry.colors.has(entity)) {
-						registry.colors.get(entity) = SALMON_DEATH_COLOR;
+						registry.colors.get(entity) = PLAYER_DEATH_COLOR;
 					}
 				}
 			}
@@ -326,7 +333,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.deathTimers.has(entity)) {
 					// chew, count points, and set the LightUp timer
 					registry.remove_all_components_of(entity_other);
-					Mix_PlayChannel(-1, salmon_eat_sound, 0);
+					Mix_PlayChannel(-1, player_eat_sound, 0);
 					++points;
 
 					if (registry.lightUps.has(entity)) {
@@ -414,12 +421,73 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	curr_mouse_position = mouse_position;
 }
 
-void WorldSystem::update_salmon_motion(float elapsed_ms) {
-	if (!registry.motions.has(player_salmon))
-		return;
-	Motion& motion = registry.motions.get(player_salmon);
+void WorldSystem::on_mouse_button(int button, int action, int mods) {
+	if (button == GLFW_MOUSE_BUTTON_LEFT) {
+		if (action == GLFW_PRESS) {
+			mouse_left_button_held = true;
+		}
+		else if (action == GLFW_RELEASE) {
+			mouse_left_button_held = false;
+		}
+	}
+}
 
-	if (registry.deathTimers.has(player_salmon))
+void WorldSystem::update_shooting(float elapsed_ms) {
+	// Update shoot cooldown
+	if (shoot_cooldown_ms > 0.f) {
+		shoot_cooldown_ms -= elapsed_ms;
+	}
+
+	// Check if we should shoot
+	if (!mouse_left_button_held)
+		return;
+	if (shoot_cooldown_ms > 0.f)
+		return;
+
+	// Check if player exists and is alive
+	if (!registry.motions.has(player))
+		return;
+	if (registry.deathTimers.has(player))
+		return;
+	if (!registry.gunPoints.has(gun_point))
+		return;
+
+	Motion& player_motion = registry.motions.get(player);
+	GunPoint& gunPoint = registry.gunPoints.get(gun_point);
+
+	// Calculate gun point world position (relative to player position and rotation)
+	float cos_angle = cosf(player_motion.angle);
+	float sin_angle = sinf(player_motion.angle);
+	vec2 gun_world_pos = {
+		player_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
+		player_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
+	};
+
+	// Calculate direction from gun point to mouse
+	vec2 direction = curr_mouse_position - gun_world_pos;
+	float distance = sqrtf(direction.x * direction.x + direction.y * direction.y);
+	
+	// Normalize direction and set bullet speed
+	if (distance > 0.001f) {
+		direction.x /= distance;
+		direction.y /= distance;
+		
+		vec2 bullet_velocity = { direction.x * BULLET_SPEED, direction.y * BULLET_SPEED };
+
+		// Spawn bullet at gun point position
+		createBullet(renderer, gun_world_pos, bullet_velocity);
+
+		// Set firing cooldown
+		shoot_cooldown_ms = PLAYER_FIRING_COOLDOWN_MS;
+	}
+}
+
+void WorldSystem::update_player_motion(float elapsed_ms) {
+	if (!registry.motions.has(player))
+		return;
+	Motion& motion = registry.motions.get(player);
+
+	if (registry.deathTimers.has(player))
 		return;
 	
 	// Update salmon angle to always face the mouse pointer
@@ -444,7 +512,7 @@ void WorldSystem::update_salmon_motion(float elapsed_ms) {
 	float magnitude = length(input_vel_dir);
 	if (magnitude > 0.f) {
 		input_vel_dir /= magnitude;	 // normalize
-		motion.velocity = input_vel_dir * SALMON_MOVE_SPEED;
+		motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
 	}
 	else {
 		float elapsed_sec = elapsed_ms / 1000.f;
@@ -461,27 +529,27 @@ void WorldSystem::update_salmon_motion(float elapsed_ms) {
 }
 
 void WorldSystem::switch_to_advanced_mode() {
-	if (salmon_drag_coef == SALMON_DRAG_COEF_ADVANCED) // already in advanced mode
+	if (player_drag_coef == PLAYER_DRAG_COEF_ADVANCED) // already in advanced mode
 		return;
-	salmon_drag_coef = SALMON_DRAG_COEF_ADVANCED;
-	std::cout << "[Advanced Mode] Salmon Momentum & Water Drag Enabled" << std::endl;
+	player_drag_coef = PLAYER_DRAG_COEF_ADVANCED;
+	std::cout << "[Advanced Mode] Player Momentum & Water Drag Enabled" << std::endl;
 
-	// Update the salmon's drag_coef if it exists
-	if (!registry.motions.has(player_salmon))
+	// Update the player's drag_coef if it exists
+	if (!registry.motions.has(player))
 		return;
-	Motion& motion = registry.motions.get(player_salmon);
-	motion.drag_coef = salmon_drag_coef;
+	Motion& motion = registry.motions.get(player);
+	motion.drag_coef = player_drag_coef;
 }
 
 void WorldSystem::switch_to_basic_mode() {
-	if (salmon_drag_coef == SALMON_DRAG_COEF_BASIC) // already in basic mode
+	if (player_drag_coef == PLAYER_DRAG_COEF_BASIC) // already in basic mode
 		return;
-	salmon_drag_coef = SALMON_DRAG_COEF_BASIC;
-	std::cout << "[Basic Mode] Basic Salmon Movement Enabled" << std::endl;
+	player_drag_coef = PLAYER_DRAG_COEF_BASIC;
+	std::cout << "[Basic Mode] Basic Player Movement Enabled" << std::endl;
 
-	// Update the salmon's drag_coef if it exists
-	if (!registry.motions.has(player_salmon))
+	// Update the player's drag_coef if it exists
+	if (!registry.motions.has(player))
 		return;
-	Motion& motion = registry.motions.get(player_salmon);
-	motion.drag_coef = salmon_drag_coef;
+	Motion& motion = registry.motions.get(player);
+	motion.drag_coef = player_drag_coef;
 }

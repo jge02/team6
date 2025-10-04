@@ -41,6 +41,7 @@ private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
+	void on_mouse_button(int button, int action, int mods);
 
 	// restart level
 	void restart_game();
@@ -48,7 +49,7 @@ private:
 	// OpenGL window handle
 	GLFWwindow* window;
 
-	// Number of fish eaten by the salmon, displayed in the window title
+	// Number of fish eaten by the player, displayed in the window title
 	unsigned int points;
 
 	// Game state
@@ -56,12 +57,13 @@ private:
 	float current_speed;
 	float next_eel_spawn;
 	float next_fish_spawn;
-	Entity player_salmon;
+	Entity player;
+	Entity gun_point;
 
 	// music references
 	Mix_Music* background_music;
-	Mix_Chunk* salmon_dead_sound;
-	Mix_Chunk* salmon_eat_sound;
+	Mix_Chunk* player_dead_sound;
+	Mix_Chunk* player_eat_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;
@@ -75,8 +77,11 @@ private:
 	} key_states;
 
 	vec2 curr_mouse_position;
+	bool mouse_left_button_held = false;
+	float shoot_cooldown_ms = 0.f;
 
-	void update_salmon_motion(float elapsed_ms);
+	void update_player_motion(float elapsed_ms);
+	void update_shooting(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };
