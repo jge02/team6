@@ -8,6 +8,7 @@
 #include <cmath>
 #include <iostream>
 #include <algorithm>
+#include <random>
 
 #include "physics_system.hpp"
 
@@ -432,6 +433,18 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 	}
 }
 
+double WorldSystem::getRandomAngle(int seed) { 
+	// generate a ramdom number ~ U(-1,1)
+	srand(static_cast<unsigned int>(seed));
+	double randomNumber =  2 * (static_cast<double>(rand()) / RAND_MAX); // randomNumber ~ U(0,2)
+	if (randomNumber < 1.0f) {
+		return 0.0f - randomNumber;
+	}
+	else {
+		return randomNumber - 1.0f;
+	}
+}
+
 void WorldSystem::update_shooting(float elapsed_ms) {
 	// Update shoot cooldown
 	if (shoot_cooldown_ms > 0.f) {
@@ -456,8 +469,9 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 	GunPoint& gunPoint = registry.gunPoints.get(gun_point);
 
 	// Calculate gun point world position (relative to player position and rotation)
-	float cos_angle = cosf(player_motion.angle);
-	float sin_angle = sinf(player_motion.angle);
+	double ramdom_angle = getRandomAngle(time(0));
+	float cos_angle = cosf(player_motion.angle + ramdom_angle);
+	float sin_angle = sinf(player_motion.angle + ramdom_angle);
 	vec2 gun_world_pos = {
 		player_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
 		player_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle

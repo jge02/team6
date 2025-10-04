@@ -43,6 +43,8 @@ private:
 	void on_mouse_move(vec2 pos);
 	void on_mouse_button(int button, int action, int mods);
 
+	double getRandomAngle(int seed);
+
 	// restart level
 	void restart_game();
 
