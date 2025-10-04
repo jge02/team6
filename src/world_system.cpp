@@ -35,7 +35,8 @@ float salmon_drag_coef = SALMON_DRAG_COEF_BASIC;
 WorldSystem::WorldSystem()
 	: points(0)
 	, next_eel_spawn(0.f)
-	, next_fish_spawn(0.f) {
+	, next_fish_spawn(0.f)
+	, curr_mouse_position(0.f, 0.f) {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 }
@@ -363,24 +364,19 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	//bool key_released = (action == GLFW_RELEASE);
 
 	switch (key) {
-	case GLFW_KEY_UP:
+	case GLFW_KEY_W:
 		key_states.up = key_pressed;
 		break;
-	case GLFW_KEY_DOWN:
+	case GLFW_KEY_S:
 		key_states.down = key_pressed;
 		break;
-	case GLFW_KEY_LEFT:
+	case GLFW_KEY_A:
 		key_states.left = key_pressed;
 		break;
-	case GLFW_KEY_RIGHT:
+	case GLFW_KEY_D:
 		key_states.right = key_pressed;
 		break;
-	case GLFW_KEY_A:
-		switch_to_advanced_mode();
-		break;
-	case GLFW_KEY_B:
-		switch_to_basic_mode();
-		break;
+
 	default:
 		break;
 	}
@@ -414,18 +410,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
-	if (!registry.motions.has(player_salmon))
-		return;
-
-	if (registry.deathTimers.has(player_salmon))
-		return;
-
-	Motion& motion = registry.motions.get(player_salmon);
-	vec2 player_to_mouse = mouse_position - motion.position;
-	float distance_squared = powf(player_to_mouse.x, 2) + powf(player_to_mouse.y, 2);
-	if (distance_squared > 0.001f) {
-		motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
-	}
+	// Store the current mouse position
+	curr_mouse_position = mouse_position;
 }
 
 void WorldSystem::update_salmon_motion(float elapsed_ms) {
@@ -436,13 +422,20 @@ void WorldSystem::update_salmon_motion(float elapsed_ms) {
 	if (registry.deathTimers.has(player_salmon))
 		return;
 	
+	// Update salmon angle to always face the mouse pointer
+	vec2 player_to_mouse = curr_mouse_position - motion.position;
+	float distance_squared = powf(player_to_mouse.x, 2) + powf(player_to_mouse.y, 2);
+	if (distance_squared > 0.001f) {
+		motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
+	}
+	
 	vec2 input_vel_dir = { 0.f, 0.f };	// velocity input for direction only
 	vec2 forward_unit = { cosf(motion.angle), sinf(motion.angle) };
 
 	if (key_states.right)
-		input_vel_dir += forward_unit;
+		input_vel_dir += vec2(1.f, 0.f);
 	if (key_states.left)
-		input_vel_dir -= forward_unit;
+		input_vel_dir += vec2(-1.f, 0.f);
 	if (key_states.up)
 		input_vel_dir += vec2(0.f, -1.f);
 	if (key_states.down)

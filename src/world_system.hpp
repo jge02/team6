@@ -74,6 +74,8 @@ private:
 		bool right = false;
 	} key_states;
 
+	vec2 curr_mouse_position;
+
 	void update_salmon_motion(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
