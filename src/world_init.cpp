@@ -14,7 +14,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
-	motion.scale = mesh.original_size * 300.f;
+	motion.scale = mesh.original_size * 150.f;
 	motion.scale.y *= -1; // point front to the right
 
 	// create an empty Player component for our character
