@@ -15,14 +15,14 @@
 /* Game configuration */
 const size_t MAX_NUM_EELS = 15;
 const size_t MAX_NUM_FISH = 5;
-const size_t EEL_SPAWN_DELAY_MS = 2000 * 3;
-const size_t FISH_SPAWN_DELAY_MS = 5000 * 3;
+const size_t EEL_SPAWN_DELAY_MS = 1000 * 3;
+const size_t FISH_SPAWN_DELAY_MS = 2500 * 3;
 
 const float PLAYER_MOVE_SPEED = 400.f;
 const float PLAYER_DRAG_COEF_BASIC = 10000.f;
 const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
 const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
-const vec2  PLAYER_GUNPOINT_OFFSET = { 125.f, 0.f };
+const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
 const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
 const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
 
@@ -173,14 +173,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Removing out of screen entities
 	auto& motions_registry = registry.motions;
 
-	// Remove entities that leave the screen on the left side
+	// Remove entities that leave the screen at the bottom
 	// Iterate backwards to be able to remove without unterfering with the next object to visit
 	// (the containers exchange the last element with the current)
 	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
 	    Motion& motion = motions_registry.components[i];
-		if (motion.position.x + abs(motion.scale.x) < 0.f) {
-			if(!registry.players.has(motions_registry.entities[i])) // don't remove the player
-				registry.remove_all_components_of(motions_registry.entities[i]);
+		Entity entity = motions_registry.entities[i];
+		// Check if entity went off bottom of screen
+		if (motion.position.y - abs(motion.scale.y) > window_height_px) {
+			if(!registry.players.has(entity)) // don't remove the player
+				registry.remove_all_components_of(entity);
 		}
 	}
 
@@ -204,15 +206,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (registry.deadlys.components.size() <= MAX_NUM_EELS && next_eel_spawn < 0.f) {
 		// reset timer
 		next_eel_spawn = (EEL_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (EEL_SPAWN_DELAY_MS / 2);
-
-		// create Eel with random initial position (the top edge)
+		// create Eel with random initial position, moving top to bottom
 		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
 		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-
 		Entity eel = createEel(renderer, vec2(spawn_x, spawn_y));
 		if (registry.motions.has(eel)) {
 			Motion& motion = registry.motions.get(eel);
-			motion.velocity = { 0.f, EEL_MOVE_SPEED }; // straight down
+			motion.velocity = { 0.f, EEL_MOVE_SPEED };
+			motion.angle = -M_PI / 2.0f;
 		}
 	}
 
@@ -222,13 +223,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// reset timer
 		next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (FISH_SPAWN_DELAY_MS / 2);
 
-		// create Fish with random initial position
-		float spawn_x = window_width_px + OFFSCREEN_SPAWN_OFFSET;
-		float spawn_y = 50.f + uniform_dist(rng) * (window_height_px - 100.f);
+		// create Fish spawning from top, moving downward
+		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
+		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
 		Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
 		if (registry.motions.has(fish)) {
 			Motion& motion = registry.motions.get(fish);
-			motion.velocity = { -FISH_MOVE_SPEED, 0.f };
+			motion.velocity = { 0.f, FISH_MOVE_SPEED };
+			motion.angle = -M_PI / 2.0f;
 		}
 	}
 
@@ -290,7 +292,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// create a new Player
-	player = createPlayer(renderer, { window_width_px * 0.15f, window_height_px * 0.15f});
+	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
 	registry.colors.insert(player, PLAYER_ALIVE_COLOR);
 	// restore player drag_coef
 	if (registry.motions.has(player)) {
@@ -519,7 +521,7 @@ void WorldSystem::update_eel_shooting(float elapsed_ms) {
 		}
 		Motion& m = registry.motions.get(temp);
 
-		// spawn from the eel¡¯s center-bottom-ish; tweak if you prefer the exact muzzle
+		// spawn from the eelï¿½ï¿½s center-bottom-ish; tweak if you prefer the exact muzzle
 		vec2 spawn = { m.position.x, m.position.y + (abs(m.scale.y) * 0.5f) };
 		vec2 vel = { 0.f, EEL_BULLET_SPEED };
 		Entity enemyBullet = createBullet(renderer, spawn, vel);
