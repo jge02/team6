@@ -23,6 +23,7 @@ const float PLAYER_DRAG_COEF_BASIC = 10000.f;
 const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
 const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
 const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
+const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
 const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
 const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
 
@@ -179,6 +180,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (motion.position.y - abs(motion.scale.y) > window_height_px) {
 			if(!registry.players.has(entity)) // don't remove the player
 				registry.remove_all_components_of(entity);
+		Entity entity = motions_registry.entities[i];
+		// Check if entity went off bottom of screen
+		if (motion.position.y - abs(motion.scale.y) > window_height_px) {
+			if(!registry.players.has(entity)) // don't remove the player
+				registry.remove_all_components_of(entity);
 		}
 	}
 
@@ -223,9 +229,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// create Fish spawning from top, moving downward
 		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
 		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
+		// create Fish spawning from top, moving downward
+		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
+		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
 		Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
 		if (registry.motions.has(fish)) {
 			Motion& motion = registry.motions.get(fish);
+			motion.velocity = { 0.f, FISH_MOVE_SPEED };
+			motion.angle = -M_PI / 2.0f; // 90 degrees rotation
 			motion.velocity = { 0.f, FISH_MOVE_SPEED };
 			motion.angle = -M_PI / 2.0f; // 90 degrees rotation
 		}
@@ -289,6 +300,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// create a new Player
+	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
 	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
 	registry.colors.insert(player, PLAYER_ALIVE_COLOR);
 	// restore player drag_coef
