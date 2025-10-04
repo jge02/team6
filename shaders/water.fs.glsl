@@ -24,7 +24,7 @@ vec2 distort(vec2 uv)
 
 vec4 color_shift(vec4 in_color) 
 {
-	vec4 slight_yellow = vec4(0.2, 0.2, 0.0, 0.0);
+	vec4 slight_yellow = vec4(0.0, 0.0, 0.0, 0.0);
 	vec4 shifted_color = clamp(in_color + slight_yellow, 0.0, 1.0);
 	return shifted_color;
 }
