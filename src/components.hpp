@@ -22,6 +22,19 @@ struct Eatable
 
 };
 
+// Bullet projectile
+struct Bullet
+{
+
+};
+
+// Gun Point
+struct GunPoint
+{
+	vec2 position = { 0,0 };
+	float angle = 0;
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };
@@ -58,7 +71,7 @@ struct DebugComponent
 	// Note, an empty struct has size 1
 };
 
-// A timer that will be associated to dying salmon
+// A timer that will be associated to dying player
 struct DeathTimer
 {
 	float counter_ms = 3000;

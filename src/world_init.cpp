@@ -1,7 +1,7 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
-Entity createSalmon(RenderSystem* renderer, vec2 pos)
+Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
 
@@ -17,7 +17,7 @@ Entity createSalmon(RenderSystem* renderer, vec2 pos)
 	motion.scale = mesh.original_size * 300.f;
 	motion.scale.y *= -1; // point front to the right
 
-	// create an empty Salmon component for our character
+	// create an empty Player component for our character
 	registry.players.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
@@ -131,6 +131,53 @@ Entity createEgg(vec2 pos, vec2 size)
 			EFFECT_ASSET_ID::EGG,
 			GEOMETRY_BUFFER_ID::EGG
 		});
+
+	return entity;
+}
+
+Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Initialize the motion
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = atan2f(velocity.y, velocity.x);
+	motion.velocity = velocity;
+	motion.position = position;
+	
+	// Bullet size
+	motion.scale = vec2({ 20.f, 20.f });
+
+	// Create a Bullet component to identify this entity as a bullet
+	registry.bullets.emplace(entity);
+
+	/// TODO: Implement bullet rendering
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+	
+	// Set bullet color
+	registry.colors.insert(entity, vec3(1.f, 0.8f, 0.2f));
+
+	return entity;
+}
+
+Entity createGunPoint(vec2 offset)
+{
+	auto entity = Entity();
+
+	// Create a GunPoint component
+	GunPoint& gunPoint = registry.gunPoints.emplace(entity);
+	gunPoint.position = offset;
+	gunPoint.angle = 0.f;
 
 	return entity;
 }
