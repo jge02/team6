@@ -24,6 +24,7 @@ const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
 const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
 const vec2  PLAYER_GUNPOINT_OFFSET = { 125.f, 0.f };
 const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
+const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
 
 const float FISH_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.5f;
 const float EEL_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
@@ -433,18 +434,6 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 	}
 }
 
-double WorldSystem::getRandomAngle(int seed) { 
-	// generate a ramdom number ~ U(-1,1)
-	srand(static_cast<unsigned int>(seed));
-	double randomNumber =  2 * (static_cast<double>(rand()) / RAND_MAX); // randomNumber ~ U(0,2)
-	if (randomNumber < 1.0f) {
-		return 0.0f - randomNumber;
-	}
-	else {
-		return randomNumber - 1.0f;
-	}
-}
-
 void WorldSystem::update_shooting(float elapsed_ms) {
 	// Update shoot cooldown
 	if (shoot_cooldown_ms > 0.f) {
@@ -469,9 +458,8 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 	GunPoint& gunPoint = registry.gunPoints.get(gun_point);
 
 	// Calculate gun point world position (relative to player position and rotation)
-	double ramdom_angle = getRandomAngle(time(0));
-	float cos_angle = cosf(player_motion.angle + ramdom_angle);
-	float sin_angle = sinf(player_motion.angle + ramdom_angle);
+	float cos_angle = cosf(player_motion.angle);
+	float sin_angle = sinf(player_motion.angle);
 	vec2 gun_world_pos = {
 		player_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
 		player_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
@@ -486,7 +474,18 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 		direction.x /= distance;
 		direction.y /= distance;
 		
-		vec2 bullet_velocity = { direction.x * BULLET_SPEED, direction.y * BULLET_SPEED };
+		// Add random spread of shooting angle
+		float spread_radians = (uniform_dist(rng) * 2.0f - 1.0f) * PLAYER_SHOOT_SPREAD_DEG * (M_PI / 180.0f);
+		
+		// Apply rotation to direction vector
+		float cos_spread = cosf(spread_radians);
+		float sin_spread = sinf(spread_radians);
+		vec2 spread_direction = {
+			direction.x * cos_spread - direction.y * sin_spread,
+			direction.x * sin_spread + direction.y * cos_spread
+		};
+		
+		vec2 bullet_velocity = { spread_direction.x * BULLET_SPEED, spread_direction.y * BULLET_SPEED };
 
 		// Spawn bullet at gun point position
 		createBullet(renderer, gun_world_pos, bullet_velocity);
