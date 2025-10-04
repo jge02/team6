@@ -15,8 +15,8 @@
 /* Game configuration */
 const size_t MAX_NUM_EELS = 15;
 const size_t MAX_NUM_FISH = 5;
-const size_t EEL_SPAWN_DELAY_MS = 2000 * 3;
-const size_t FISH_SPAWN_DELAY_MS = 5000 * 3;
+const size_t EEL_SPAWN_DELAY_MS = 1000 * 3;
+const size_t FISH_SPAWN_DELAY_MS = 2500 * 3;
 
 const float PLAYER_MOVE_SPEED = 400.f;
 const float PLAYER_DRAG_COEF_BASIC = 10000.f;
@@ -227,7 +227,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (registry.motions.has(fish)) {
 			Motion& motion = registry.motions.get(fish);
 			motion.velocity = { 0.f, FISH_MOVE_SPEED };
-			motion.angle = -M_PI / 2.0f; // 90 degrees rotation
+			motion.angle = -M_PI / 2.0f;
 		}
 	}
 
