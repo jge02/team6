@@ -57,6 +57,8 @@ WorldSystem::~WorldSystem() {
 		Mix_FreeChunk(player_dead_sound);
 	if (player_eat_sound != nullptr)
 		Mix_FreeChunk(player_eat_sound);
+	if (player_shoot_sound != nullptr)
+		Mix_FreeChunk(player_shoot_sound);
 
 	Mix_CloseAudio();
 
@@ -128,14 +130,16 @@ GLFWwindow* WorldSystem::create_window() {
 	}
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
-	player_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
+	player_dead_sound = Mix_LoadWAV(audio_path("death.wav").c_str());
 	player_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
+	player_shoot_sound = Mix_LoadWAV(audio_path("shoot.wav").c_str());
 
 	if (background_music == nullptr || player_dead_sound == nullptr || player_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
 			audio_path("music.wav").c_str(),
-			audio_path("death_sound.wav").c_str(),
-			audio_path("eat_sound.wav").c_str());
+			audio_path("death.wav").c_str(),
+			audio_path("eat_sound.wav").c_str(),
+			audio_path("shoot.wav").c_str());
 		return nullptr;
 	}
 
@@ -496,6 +500,7 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 
 		// Set firing cooldown
 		shoot_cooldown_ms = PLAYER_FIRING_COOLDOWN_MS;
+		Mix_PlayChannel(-1, player_shoot_sound, 0);
 	}
 }
 

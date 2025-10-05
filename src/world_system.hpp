@@ -64,6 +64,7 @@ private:
 	Mix_Music* background_music;
 	Mix_Chunk* player_dead_sound;
 	Mix_Chunk* player_eat_sound;
+	Mix_Chunk* player_shoot_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;
