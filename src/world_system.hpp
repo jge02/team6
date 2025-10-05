@@ -83,6 +83,7 @@ private:
 
 	void update_player_motion(float elapsed_ms);
 	void update_shooting(float elapsed_ms);
+	void update_eel_shooting(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };
