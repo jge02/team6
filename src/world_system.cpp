@@ -33,10 +33,14 @@ const float OFFSCREEN_SPAWN_OFFSET = 150.f;
 const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
 const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
 
-const float BULLET_SPEED = 750.f;
+const float PLAYER_BULLET_SPEED = 750.f;
+
+const float EEL_BULLET_SPEED = PLAYER_BULLET_SPEED * 0.6f;   // slower than players bullets
+const float EEL_FIRING_COOLDOWN_MS = 900.f;           // fire roughly once per second
 /* End Game configuration */
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
+float eel_shoot_cooldown_ms = 0.f;
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -161,7 +165,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	update_player_motion(elapsed_ms_since_last_update);
 	update_shooting(elapsed_ms_since_last_update);
-
+	update_eel_shooting(elapsed_ms_since_last_update);
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -202,7 +206,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (registry.deadlys.components.size() <= MAX_NUM_EELS && next_eel_spawn < 0.f) {
 		// reset timer
 		next_eel_spawn = (EEL_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (EEL_SPAWN_DELAY_MS / 2);
-
 		// create Eel with random initial position, moving top to bottom
 		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
 		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
@@ -489,7 +492,7 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 			direction.x * sin_spread + direction.y * cos_spread
 		};
 		
-		vec2 bullet_velocity = { spread_direction.x * BULLET_SPEED, spread_direction.y * BULLET_SPEED };
+		vec2 bullet_velocity = { spread_direction.x * PLAYER_BULLET_SPEED, spread_direction.y * PLAYER_BULLET_SPEED };
 
 		// Spawn bullet at gun point position
 		createBullet(renderer, gun_world_pos, bullet_velocity);
@@ -498,6 +501,35 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 		shoot_cooldown_ms = PLAYER_FIRING_COOLDOWN_MS;
 	}
 }
+
+void WorldSystem::update_eel_shooting(float elapsed_ms) {
+	eel_shoot_cooldown_ms -= elapsed_ms;
+	if (eel_shoot_cooldown_ms > 0.f) {
+		return;
+	}
+
+	// fire one downward bullet from each eel
+	for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
+		Entity temp = registry.deadlys.entities[i];
+
+		// skip bullets
+		if (registry.bullets.has(temp)) {
+			continue;
+		}
+		if (!registry.motions.has(temp)) {
+			continue;
+		}
+		Motion& m = registry.motions.get(temp);
+
+		// spawn from the eel��s center-bottom-ish; tweak if you prefer the exact muzzle
+		vec2 spawn = { m.position.x, m.position.y + (abs(m.scale.y) * 0.5f) };
+		vec2 vel = { 0.f, EEL_BULLET_SPEED };
+		Entity enemyBullet = createBullet(renderer, spawn, vel);
+		registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the salmon
+	}
+	eel_shoot_cooldown_ms = EEL_FIRING_COOLDOWN_MS;
+}
+
 
 void WorldSystem::update_player_motion(float elapsed_ms) {
 	if (!registry.motions.has(player))
