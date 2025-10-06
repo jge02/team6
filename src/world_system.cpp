@@ -13,9 +13,9 @@
 #include "physics_system.hpp"
 
 /* Game configuration */
-const size_t MAX_NUM_EELS = 15;
+const size_t MAX_NUM_CRUISERS = 15;
 const size_t MAX_NUM_FISH = 5;
-const size_t EEL_SPAWN_DELAY_MS = 1000 * 3;
+const size_t CRUISER_SPAWN_DELAY_MS = 1000 * 3;
 const size_t FISH_SPAWN_DELAY_MS = 2500 * 3;
 
 const float PLAYER_MOVE_SPEED = 400.f;
@@ -29,7 +29,7 @@ const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
 const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;
 
 const float FISH_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.5f;
-const float EEL_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
+const float CRUISER_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
 const float LIGHTUP_DURATION_MS = 1000.f;
 const float OFFSCREEN_SPAWN_OFFSET = 150.f;
 const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
@@ -37,18 +37,18 @@ const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
 
 const float PLAYER_BULLET_SPEED = 750.f;
 
-const float EEL_BULLET_SPEED = 600.f;
-const float EEL_FIRING_COOLDOWN_MS = 1000.f;
+const float CRUISER_BULLET_SPEED = 600.f;
+const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
 const float SCREEN_BOUNDARY_MARGIN = 10.f;
 /* End Game configuration */
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
-float eel_shoot_timer_ms = 0.f;
+float cruiser_shoot_timer_ms = 0.f;
 
 // create the underwater world
 WorldSystem::WorldSystem()
 	: points(0)
-	, next_eel_spawn(0.f)
+	, next_cruiser_spawn(0.f)
 	, next_fish_spawn(0.f)
 	, curr_mouse_position(0.f, 0.f) {
 	// Seeding rng with random device
@@ -172,7 +172,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	update_player_motion(elapsed_ms_since_last_update);
 	update_shooting(elapsed_ms_since_last_update);
-	update_eel_shooting(elapsed_ms_since_last_update);
+	update_cruiser_shooting(elapsed_ms_since_last_update);
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -209,23 +209,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	// spawn new eels
-	next_eel_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.deadlys.components.size() <= MAX_NUM_EELS && next_eel_spawn < 0.f) {
+	// spawn new cruisers
+	next_cruiser_spawn -= elapsed_ms_since_last_update * current_speed;
+	if (registry.deadlys.components.size() <= MAX_NUM_CRUISERS && next_cruiser_spawn < 0.f) {
 		// reset timer
-		next_eel_spawn = (EEL_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (EEL_SPAWN_DELAY_MS / 2);
-		// create Eel with random initial position, moving top to bottom
+		next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (CRUISER_SPAWN_DELAY_MS / 2);
+		// create Cruiser with random initial position, moving top to bottom
 		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
 		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-		Entity eel = createEel(renderer, vec2(spawn_x, spawn_y));
-		if (registry.motions.has(eel)) {
-			Motion& motion = registry.motions.get(eel);
-			motion.velocity = { 0.f, EEL_MOVE_SPEED };
+		Entity cruiser = createCruiser(renderer, vec2(spawn_x, spawn_y));
+		if (registry.motions.has(cruiser)) {
+			Motion& motion = registry.motions.get(cruiser);
+			motion.velocity = { 0.f, CRUISER_MOVE_SPEED };
 			motion.angle = -M_PI / 2.0f;
 		}
 		
-		// Add gun point component directly to the eel
-		GunPoint& gunPoint = registry.gunPoints.emplace(eel);
+		// Add gun point component directly to the cruiser
+		GunPoint& gunPoint = registry.gunPoints.emplace(cruiser);
 		gunPoint.position = CRUISER_GUNPOINT_OFFSET;
 		gunPoint.angle = 0.f;
 	}
@@ -297,7 +297,7 @@ void WorldSystem::restart_game() {
 	current_speed = 1.f;
 
 	// Remove all entities that we created
-	// All that have a motion, we could also iterate over all fish, eels, ... but that would be more cumbersome
+	// All that have a motion, we could also iterate over all fish, cruisers, ... but that would be more cumbersome
 	while (registry.motions.entities.size() > 0)
 	    registry.remove_all_components_of(registry.motions.entities.back());
 
@@ -518,41 +518,41 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 	}
 }
 
-void WorldSystem::update_eel_shooting(float elapsed_ms) {
-	eel_shoot_timer_ms -= elapsed_ms;
-	if (eel_shoot_timer_ms > 0.f) {
+void WorldSystem::update_cruiser_shooting(float elapsed_ms) {
+	cruiser_shoot_timer_ms -= elapsed_ms;
+	if (cruiser_shoot_timer_ms > 0.f) {
 		return;
 	}
 
-	// fire one downward bullet from each eel
+	// fire one bullet from each cruiser towards the player
 	for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
-		Entity eel = registry.deadlys.entities[i];
+		Entity cruiser = registry.deadlys.entities[i];
 
 		// skip bullets
-		if (registry.bullets.has(eel)) {
+		if (registry.bullets.has(cruiser)) {
 			continue;
 		}
-		if (!registry.motions.has(eel)) {
+		if (!registry.motions.has(cruiser)) {
 			continue;
 		}
 
-		// Check if this eel has a gun point component
-		if (!registry.gunPoints.has(eel)) {
-			continue; // No gun point for this eel
+		// Check if this cruiser has a gun point component
+		if (!registry.gunPoints.has(cruiser)) {
+			continue; // No gun point for this cruiser
 		}
 
-		Motion& eel_motion = registry.motions.get(eel);
-		GunPoint& gunPoint = registry.gunPoints.get(eel);
+		Motion& cruiser_motion = registry.motions.get(cruiser);
+		GunPoint& gunPoint = registry.gunPoints.get(cruiser);
 
-		// Calculate gun point world position (relative to eel position and rotation)
-		float cos_angle = cosf(eel_motion.angle);
-		float sin_angle = sinf(eel_motion.angle);
+		// Calculate gun point world position (relative to cruiser position and rotation)
+		float cos_angle = cosf(cruiser_motion.angle);
+		float sin_angle = sinf(cruiser_motion.angle);
 		vec2 gun_world_pos = {
-			eel_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
-			eel_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
+			cruiser_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
+			cruiser_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
 		};
 
-		// Calculate direction from eel gun point to player
+		// Calculate direction from cruiser gun point to player
 		if (!registry.motions.has(player)) {
 			continue; // No player to shoot at
 		}
@@ -577,12 +577,12 @@ void WorldSystem::update_eel_shooting(float elapsed_ms) {
 			};
 
 			// Spawn bullet at gun point position, heading towards player with spread
-			vec2 vel = { spread_direction.x * EEL_BULLET_SPEED, spread_direction.y * EEL_BULLET_SPEED };
+			vec2 vel = { spread_direction.x * CRUISER_BULLET_SPEED, spread_direction.y * CRUISER_BULLET_SPEED };
 			Entity enemyBullet = createBullet(renderer, gun_world_pos, vel);
 			registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the player
 		}
 	}
-	eel_shoot_timer_ms = EEL_FIRING_COOLDOWN_MS;
+	cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
 }
 
 
