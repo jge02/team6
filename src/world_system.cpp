@@ -630,6 +630,40 @@ void WorldSystem::update_player_motion(float elapsed_ms) {
 			}
 		}
 	}
+
+	// Enforce boundary constraints - prevent velocity from pushing player out of bounds
+	float half_width = abs(motion.scale.x) * 0.5f;
+	float half_height = abs(motion.scale.y) * 0.5f;
+
+	// Player boundary (considered player size)
+	float min_x = SCREEN_BOUNDARY_MARGIN + half_width;
+	float max_x = window_width_px - SCREEN_BOUNDARY_MARGIN - half_width;
+	float min_y = SCREEN_BOUNDARY_MARGIN + half_height;
+	float max_y = window_height_px - SCREEN_BOUNDARY_MARGIN - half_height;
+
+	// Predict next position based on current velocity
+	float step_seconds = elapsed_ms / 1000.f;
+	float next_x = motion.position.x + motion.velocity.x * step_seconds;
+	float next_y = motion.position.y + motion.velocity.y * step_seconds;
+
+	// If moving out of bounds, stop movement in that direction
+	if (next_x < min_x) {
+		motion.position.x = min_x;
+		motion.velocity.x = 0.f;
+	}
+	else if (next_x > max_x) {
+		motion.position.x = max_x;
+		motion.velocity.x = 0.f;
+	}
+
+	if (next_y < min_y) {
+		motion.position.y = min_y;
+		motion.velocity.y = 0.f;
+	}
+	else if (next_y > max_y) {
+		motion.position.y = max_y;
+		motion.velocity.y = 0.f;
+	}
 }
 
 void WorldSystem::switch_to_advanced_mode() {
