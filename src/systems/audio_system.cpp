@@ -3,10 +3,6 @@
 
 AudioSystem::AudioSystem() 
     : background_music(nullptr), music_volume(MIX_MAX_VOLUME), sound_volume(MIX_MAX_VOLUME) {
-    // Initialize SDL_mixer if not already done
-    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-        std::cerr << "Failed to initialize SDL_mixer: " << Mix_GetError() << std::endl;
-    }
 }
 
 AudioSystem::~AudioSystem() {

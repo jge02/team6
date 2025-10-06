@@ -59,9 +59,7 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
     
     // Normalize direction
     if (distance_squared > 0.000001f) {
-        float distance = sqrtf(distance_squared);
-        direction.x /= distance;
-        direction.y /= distance;
+        direction = glm::normalize(direction);
         
         shoot_bullet(player, gun_world_pos, direction, PLAYER_BULLET_SPEED, PLAYER_SHOOT_SPREAD_DEG, renderer);
 
@@ -112,21 +110,18 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
 
         // Normalize direction
         if (distance_squared > 0.000001f) {
-            float distance = sqrtf(distance_squared);
-            direction.x /= distance;
-            direction.y /= distance;
+            direction = glm::normalize(direction);
 
-            shoot_bullet(cruiser, gun_world_pos, direction, CRUISER_BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
-            
+            Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, CRUISER_BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
+
             // Mark enemy bullets as deadly to the player
-            Entity bullet = registry.bullets.entities.back(); // Get the last created bullet
             registry.deadlys.emplace(bullet);
         }
     }
     cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
 }
 
-void ShootingSystem::shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction,
+Entity ShootingSystem::shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction,
                                    float speed, float spread_deg, RenderSystem* renderer) {
     // Add random spread to shooting angle
     float spread_radians = (uniform_dist(*rng) * 2.0f - 1.0f) * spread_deg * (M_PI / 180.0f);
@@ -141,5 +136,5 @@ void ShootingSystem::shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direc
     
     vec2 bullet_velocity = { spread_direction.x * speed, spread_direction.y * speed };
 
-    createBullet(renderer, gun_world_pos, bullet_velocity, shooter);
+    return createBullet(renderer, gun_world_pos, bullet_velocity, shooter);
 }

@@ -26,7 +26,7 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
                                      float window_width_px, float window_height_px) {
     next_cruiser_spawn -= elapsed_ms * current_speed;
     
-    if (registry.deadlys.components.size() <= MAX_NUM_CRUISERS && next_cruiser_spawn < 0.f) {
+    if (registry.deadlys.components.size() <= MAX_NUM_DEADLYS && next_cruiser_spawn < 0.f) {
         // Reset timer with some randomness
         next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (CRUISER_SPAWN_DELAY_MS / 2);
         

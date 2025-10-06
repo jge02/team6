@@ -23,7 +23,7 @@ private:
     vec2 calculate_gun_world_position(const Motion& motion, const GunPoint& gunPoint);
     
     // Helper
-    void shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction, 
+    Entity shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction, 
                      float speed, float spread_deg, RenderSystem* renderer);
     
     float player_shoot_timer_ms;

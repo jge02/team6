@@ -24,7 +24,7 @@ void MovementSystem::update_player_movement(Entity player, InputSystem* input_sy
     // Update player angle to always face the mouse pointer
     vec2 mouse_pos = input_system->get_mouse_position();
     vec2 player_to_mouse = mouse_pos - motion.position;
-    float distance_squared = powf(player_to_mouse.x, 2) + powf(player_to_mouse.y, 2);
+    float distance_squared = player_to_mouse.x * player_to_mouse.x + player_to_mouse.y * player_to_mouse.y;
     if (distance_squared > 0.001f) {
         motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
     }
