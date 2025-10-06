@@ -11,51 +11,44 @@
 #include <random>
 
 #include "physics_system.hpp"
+#include "damage_system.hpp"
+#include "spawning_system.hpp"
+#include "shooting_system.hpp"
 
 /* Game configuration */
-const size_t MAX_NUM_CRUISERS = 15;
-const size_t MAX_NUM_FISH = 5;
-const size_t CRUISER_SPAWN_DELAY_MS = 1000 * 3;
-const size_t FISH_SPAWN_DELAY_MS = 2500 * 3;
-
 const float PLAYER_MOVE_SPEED = 400.f;
 const float PLAYER_DRAG_COEF_BASIC = 10000.f;
 const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
-const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
 const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
-const vec2 CRUISER_GUNPOINT_OFFSET = { -75.f, 0.f };
-const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
-const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
-const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;
-
-const float FISH_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.5f;
-const float CRUISER_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
 const float LIGHTUP_DURATION_MS = 1000.f;
-const float OFFSCREEN_SPAWN_OFFSET = 150.f;
 const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
-const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
-
-const float PLAYER_BULLET_SPEED = 750.f;
-
-const float CRUISER_BULLET_SPEED = 600.f;
-const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
 const float SCREEN_BOUNDARY_MARGIN = 10.f;
 /* End Game configuration */
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
-float cruiser_shoot_timer_ms = 0.f;
 
 // create the underwater world
 WorldSystem::WorldSystem()
 	: points(0)
-	, next_cruiser_spawn(0.f)
-	, next_fish_spawn(0.f)
 	, curr_mouse_position(0.f, 0.f) {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
+	
+	// Create systems
+	damage_system = new DamageSystem();
+	spawning_system = new SpawningSystem();
+	shooting_system = new ShootingSystem();
 }
 
 WorldSystem::~WorldSystem() {
+	
+	// Destroy systems
+	if (damage_system != nullptr)
+		delete damage_system;
+	if (spawning_system != nullptr)
+		delete spawning_system;
+	if (shooting_system != nullptr)
+		delete shooting_system;
 	
 	// destroy music components
 	if (background_music != nullptr)
@@ -171,8 +164,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	update_player_motion(elapsed_ms_since_last_update);
-	update_shooting(elapsed_ms_since_last_update);
-	update_cruiser_shooting(elapsed_ms_since_last_update);
+	
+	// Update shooting systems
+	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, curr_mouse_position,
+	                                        mouse_left_button_held, renderer, player_shoot_sound);
+	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+	
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -209,43 +206,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	// spawn new cruisers
-	next_cruiser_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.deadlys.components.size() <= MAX_NUM_CRUISERS && next_cruiser_spawn < 0.f) {
-		// reset timer
-		next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (CRUISER_SPAWN_DELAY_MS / 2);
-		// create Cruiser with random initial position, moving top to bottom
-		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
-		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-		Entity cruiser = createCruiser(renderer, vec2(spawn_x, spawn_y));
-		if (registry.motions.has(cruiser)) {
-			Motion& motion = registry.motions.get(cruiser);
-			motion.velocity = { 0.f, CRUISER_MOVE_SPEED };
-			motion.angle = -M_PI / 2.0f;
-		}
-		
-		// Add gun point component directly to the cruiser
-		GunPoint& gunPoint = registry.gunPoints.emplace(cruiser);
-		gunPoint.position = CRUISER_GUNPOINT_OFFSET;
-		gunPoint.angle = 0.f;
-	}
-
-	// spawn fish
-	next_fish_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
-		// reset timer
-		next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (FISH_SPAWN_DELAY_MS / 2);
-
-		// create Fish spawning from top, moving downward
-		float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
-		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-		Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
-		if (registry.motions.has(fish)) {
-			Motion& motion = registry.motions.get(fish);
-			motion.velocity = { 0.f, FISH_MOVE_SPEED };
-			motion.angle = -M_PI / 2.0f;
-		}
-	}
+	// Spawn entities
+	spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
+	                                  window_width_px, window_height_px);
 
 	// Processing the player state
 	assert(registry.screenStates.components.size() <= 1);
@@ -321,62 +284,19 @@ void WorldSystem::restart_game() {
 
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
-	// Loop over all collisions detected by the physics system
-	// Note: Physics system creates collision pairs in both directions, so we only need to check one pattern
+	// Damage collisions
+	damage_system->handle_damage_collisions(points, player_dead_sound);
+	
+	// Other collisions
 	auto& collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
-		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		// Handle bullet collisions with survivable entities
-		if (registry.bullets.has(entity) && registry.survivables.has(entity_other)) {
-			Bullet& bullet = registry.bullets.get(entity);
-			
-			// Skip if bullet is hitting its owner
-			if (bullet.owner == entity_other) {
-				continue;
-			}
-			
-			Survivable& survivable = registry.survivables.get(entity_other);
-			
-			// Apply damage
-			survivable.health -= bullet.damage;
-			
-			// Remove the bullet
-			registry.remove_all_components_of(entity);
-			
-			// Check if entity died
-			if (survivable.health <= 0) {
-				// If it's the player
-				if (registry.players.has(entity_other)) {
-					if (!registry.deathTimers.has(entity_other)) {
-						registry.deathTimers.emplace(entity_other);
-						Mix_PlayChannel(-1, player_dead_sound, 0);
-						
-						// change the player's orientation and color on death
-						if (registry.motions.has(entity_other)) {
-							Motion& motion = registry.motions.get(entity_other);
-							motion.angle = (float)M_PI;
-							motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
-						}
-						
-						if (registry.colors.has(entity_other)) {
-							registry.colors.get(entity_other) = PLAYER_DEATH_COLOR;
-						}
-					}
-				}
-				// If it's a cruiser or other enemy
-				else if (registry.deadlys.has(entity_other)) {
-					registry.remove_all_components_of(entity_other);
-					++points; // Award points for destroying enemy
-				}
-			}
-		}
 		// Handle Player - Eatable collisions
-		else if (registry.players.has(entity) && registry.eatables.has(entity_other)) {
+		if (registry.players.has(entity) && registry.eatables.has(entity_other)) {
 			if (!registry.deathTimers.has(entity)) {
-				// chew, count points, and set the LightUp timer
+				// eat sound, award point, set the LightUp timer
 				registry.remove_all_components_of(entity_other);
 				Mix_PlayChannel(-1, player_eat_sound, 0);
 				++points;
@@ -475,136 +395,6 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 		}
 	}
 }
-
-void WorldSystem::update_shooting(float elapsed_ms) {
-	// Update shoot cooldown
-	if (shoot_cooldown_ms > 0.f) {
-		shoot_cooldown_ms -= elapsed_ms;
-	}
-
-	// Check if we should shoot
-	if (!mouse_left_button_held)
-		return;
-	if (shoot_cooldown_ms > 0.f)
-		return;
-
-	// Check if player exists and is alive
-	if (!registry.motions.has(player))
-		return;
-	if (registry.deathTimers.has(player))
-		return;
-	if (!registry.gunPoints.has(player))
-		return;
-
-	Motion& player_motion = registry.motions.get(player);
-	GunPoint& gunPoint = registry.gunPoints.get(player);
-
-	// Calculate gun point world position (relative to player position and rotation)
-	float cos_angle = cosf(player_motion.angle);
-	float sin_angle = sinf(player_motion.angle);
-	vec2 gun_world_pos = {
-		player_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
-		player_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
-	};
-
-	// Calculate direction from gun point to mouse
-	vec2 direction = curr_mouse_position - gun_world_pos;
-	float distance = sqrtf(direction.x * direction.x + direction.y * direction.y);
-	
-	// Normalize direction and set bullet speed
-	if (distance > 0.001f) {
-		direction.x /= distance;
-		direction.y /= distance;
-		
-		// Add random spread of shooting angle
-		float spread_radians = (uniform_dist(rng) * 2.0f - 1.0f) * PLAYER_SHOOT_SPREAD_DEG * (M_PI / 180.0f);
-		
-		// Apply rotation to direction vector
-		float cos_spread = cosf(spread_radians);
-		float sin_spread = sinf(spread_radians);
-		vec2 spread_direction = {
-			direction.x * cos_spread - direction.y * sin_spread,
-			direction.x * sin_spread + direction.y * cos_spread
-		};
-		
-		vec2 bullet_velocity = { spread_direction.x * PLAYER_BULLET_SPEED, spread_direction.y * PLAYER_BULLET_SPEED };
-
-		// Spawn bullet at gun point position
-		createBullet(renderer, gun_world_pos, bullet_velocity, player);
-
-		// Set firing cooldown
-		shoot_cooldown_ms = PLAYER_FIRING_COOLDOWN_MS;
-		Mix_PlayChannel(-1, player_shoot_sound, 0);
-	}
-}
-
-void WorldSystem::update_cruiser_shooting(float elapsed_ms) {
-	cruiser_shoot_timer_ms -= elapsed_ms;
-	if (cruiser_shoot_timer_ms > 0.f) {
-		return;
-	}
-
-	// fire one bullet from each cruiser towards the player
-	for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
-		Entity cruiser = registry.deadlys.entities[i];
-
-		// skip bullets
-		if (registry.bullets.has(cruiser)) {
-			continue;
-		}
-		if (!registry.motions.has(cruiser)) {
-			continue;
-		}
-
-		// Check if this cruiser has a gun point component
-		if (!registry.gunPoints.has(cruiser)) {
-			continue; // No gun point for this cruiser
-		}
-
-		Motion& cruiser_motion = registry.motions.get(cruiser);
-		GunPoint& gunPoint = registry.gunPoints.get(cruiser);
-
-		// Calculate gun point world position (relative to cruiser position and rotation)
-		float cos_angle = cosf(cruiser_motion.angle);
-		float sin_angle = sinf(cruiser_motion.angle);
-		vec2 gun_world_pos = {
-			cruiser_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
-			cruiser_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
-		};
-
-		// Calculate direction from cruiser gun point to player
-		if (!registry.motions.has(player)) {
-			continue; // No player to shoot at
-		}
-		Motion& player_motion = registry.motions.get(player);
-		vec2 direction = player_motion.position - gun_world_pos;
-		float distance = sqrtf(direction.x * direction.x + direction.y * direction.y);
-
-		// Normalize direction and apply random spread
-		if (distance > 0.001f) {
-			direction.x /= distance;
-			direction.y /= distance;
-
-			// Add random spread to shooting angle
-			float spread_radians = (uniform_dist(rng) * 2.0f - 1.0f) * ENEMY_SHOOT_SPREAD_DEG * (M_PI / 180.0f);
-
-			// Apply rotation to direction vector
-			float cos_spread = cosf(spread_radians);
-			float sin_spread = sinf(spread_radians);
-			vec2 spread_direction = {
-				direction.x * cos_spread - direction.y * sin_spread,
-				direction.x * sin_spread + direction.y * cos_spread
-			};
-
-			// Spawn bullet at gun point position, heading towards player with spread
-			vec2 vel = { spread_direction.x * CRUISER_BULLET_SPEED, spread_direction.y * CRUISER_BULLET_SPEED };
-			Entity enemyBullet = createBullet(renderer, gun_world_pos, vel, cruiser);
-			registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the player
-		}
-	}
-	cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
-}
-
 
 void WorldSystem::update_player_motion(float elapsed_ms) {
 	if (!registry.motions.has(player))

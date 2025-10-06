@@ -13,6 +13,11 @@
 
 #include "render_system.hpp"
 
+// Forward declarations
+class DamageSystem;
+class SpawningSystem;
+class ShootingSystem;
+
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
 class WorldSystem
@@ -54,9 +59,10 @@ private:
 
 	// Game state
 	RenderSystem* renderer;
+	DamageSystem* damage_system;
+	SpawningSystem* spawning_system;
+	ShootingSystem* shooting_system;
 	float current_speed;
-	float next_cruiser_spawn;
-	float next_fish_spawn;
 	Entity player;
 
 	// music references
@@ -78,11 +84,8 @@ private:
 
 	vec2 curr_mouse_position;
 	bool mouse_left_button_held = false;
-	float shoot_cooldown_ms = 0.f;
 
 	void update_player_motion(float elapsed_ms);
-	void update_shooting(float elapsed_ms);
-	void update_cruiser_shooting(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };
