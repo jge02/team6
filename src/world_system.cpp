@@ -14,23 +14,23 @@
 #include "damage_system.hpp"
 #include "spawning_system.hpp"
 #include "shooting_system.hpp"
+#include "input_system.hpp"
+#include "movement_system.hpp"
+#include "cleanup_system.hpp"
 
 /* Game configuration */
-const float PLAYER_MOVE_SPEED = 400.f;
 const float PLAYER_DRAG_COEF_BASIC = 10000.f;
 const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
 const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
-const float LIGHTUP_DURATION_MS = 1000.f;
 const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
-const float SCREEN_BOUNDARY_MARGIN = 10.f;
+const float LIGHTUP_DURATION_MS = 1000.f;
 /* End Game configuration */
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 
 // create the underwater world
 WorldSystem::WorldSystem()
-	: points(0)
-	, curr_mouse_position(0.f, 0.f) {
+	: points(0) {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 	
@@ -38,6 +38,9 @@ WorldSystem::WorldSystem()
 	damage_system = new DamageSystem();
 	spawning_system = new SpawningSystem();
 	shooting_system = new ShootingSystem();
+	input_system = new InputSystem();
+	movement_system = new MovementSystem();
+	cleanup_system = new CleanupSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -49,6 +52,12 @@ WorldSystem::~WorldSystem() {
 		delete spawning_system;
 	if (shooting_system != nullptr)
 		delete shooting_system;
+	if (input_system != nullptr)
+		delete input_system;
+	if (movement_system != nullptr)
+		delete movement_system;
+	if (cleanup_system != nullptr)
+		delete cleanup_system;
 	
 	// destroy music components
 	if (background_music != nullptr)
@@ -163,86 +172,36 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "Points: " << points;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
-	update_player_motion(elapsed_ms_since_last_update);
+	// Update movement
+	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
+	                                        window_width_px, window_height_px);
 	
 	// Update shooting systems
-	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, curr_mouse_position,
-	                                        mouse_left_button_held, renderer, player_shoot_sound);
+	vec2 mouse_pos = input_system->get_mouse_position();
+	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
+	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
+	                                        mouse_held, renderer, player_shoot_sound);
 	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
 	
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
-	// Removing out of screen entities
-	auto& motions_registry = registry.motions;
-
-	// Remove entities that leave the screen at the bottom
-	// Iterate backwards to be able to remove without unterfering with the next object to visit
-	// (the containers exchange the last element with the current)
-	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
-	    Motion& motion = motions_registry.components[i];
-		Entity entity = motions_registry.entities[i];
-		// Check if entity went off bottom of screen
-		if (motion.position.y - abs(motion.scale.y) > window_height_px) {
-			if(!registry.players.has(entity)) { // don't remove the player
-				registry.remove_all_components_of(entity);
-			}
-		}
-	}
-
-	// Remove bullets that go off-screen
-	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
-		Entity entity = motions_registry.entities[i];
-		if (registry.bullets.has(entity)) {
-			Motion& motion = motions_registry.components[i];
-			bool off_screen = motion.position.x < -50.f || 
-							  motion.position.x > window_width_px + 50.f ||
-							  motion.position.y < -50.f || 
-							  motion.position.y > window_height_px + 50.f;
-			if (off_screen) {
-				registry.remove_all_components_of(entity);
-			}
-		}
-	}
+	// Cleanup off-screen entities
+	cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
 	// Spawn entities
 	spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
 	                                  window_width_px, window_height_px);
 
-	// Processing the player state
-	assert(registry.screenStates.components.size() <= 1);
-    ScreenState &screen = registry.screenStates.components[0];
-
-    float min_counter_ms = 3000.f;
-	for (Entity entity : registry.deathTimers.entities) {
-		// progress timer
-		DeathTimer& counter = registry.deathTimers.get(entity);
-		counter.counter_ms -= elapsed_ms_since_last_update;
-		if(counter.counter_ms < min_counter_ms){
-		    min_counter_ms = counter.counter_ms;
-		}
-
-		// restart the game once the death timer expired
-		if (counter.counter_ms < 0) {
-			registry.deathTimers.remove(entity);
-			screen.darken_screen_factor = 0;
-            restart_game();
-			return true;
-		}
+	// Process death timers and check for game restart
+	if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, player_dead_sound)) {
+		restart_game();
+		return true;
 	}
-	// reduce window brightness if the player is dying
-	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
-	for (int i = (int)registry.lightUps.components.size() - 1; i >= 0; --i) {
-		LightUp& timer = registry.lightUps.components[i];
-		timer.counter_ms -= elapsed_ms_since_last_update;
-		Entity entity = registry.lightUps.entities[i];
-		std::cout << "[LightUp] entity " << (unsigned int)entity << " timer: " << timer.counter_ms << "ms" << std::endl;
-		if (timer.counter_ms <= 0.f) {
-			registry.lightUps.remove(entity);
-		}
-	}
+	// Update and remove expired light-up effects
+	cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
 
 	return true;
 }
@@ -326,30 +285,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// key is of 'type' GLFW_KEY_
 	// action can be GLFW_PRESS GLFW_RELEASE GLFW_REPEAT
 
+	input_system->handle_keyboard(key, action, mod);
+
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
 		glfwSetWindowShouldClose(window, 1);
 		return;
-	}
-
-	bool key_pressed = (action == GLFW_PRESS || action == GLFW_REPEAT);
-	//bool key_released = (action == GLFW_RELEASE);
-
-	switch (key) {
-	case GLFW_KEY_W:
-		key_states.up = key_pressed;
-		break;
-	case GLFW_KEY_S:
-		key_states.down = key_pressed;
-		break;
-	case GLFW_KEY_A:
-		key_states.left = key_pressed;
-		break;
-	case GLFW_KEY_D:
-		key_states.right = key_pressed;
-		break;
-
-	default:
-		break;
 	}
 
 	// Resetting game
@@ -381,99 +321,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
-	// Store the current mouse position
-	curr_mouse_position = mouse_position;
+	input_system->handle_mouse_move(mouse_position);
 }
 
 void WorldSystem::on_mouse_button(int button, int action, int mods) {
-	if (button == GLFW_MOUSE_BUTTON_LEFT) {
-		if (action == GLFW_PRESS) {
-			mouse_left_button_held = true;
-		}
-		else if (action == GLFW_RELEASE) {
-			mouse_left_button_held = false;
-		}
-	}
-}
-
-void WorldSystem::update_player_motion(float elapsed_ms) {
-	if (!registry.motions.has(player))
-		return;
-	Motion& motion = registry.motions.get(player);
-
-	if (registry.deathTimers.has(player))
-		return;
-	
-	// Update salmon angle to always face the mouse pointer
-	vec2 player_to_mouse = curr_mouse_position - motion.position;
-	float distance_squared = powf(player_to_mouse.x, 2) + powf(player_to_mouse.y, 2);
-	if (distance_squared > 0.001f) {
-		motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
-	}
-	
-	vec2 input_vel_dir = { 0.f, 0.f };	// velocity input for direction only
-	vec2 forward_unit = { cosf(motion.angle), sinf(motion.angle) };
-
-	if (key_states.right)
-		input_vel_dir += vec2(1.f, 0.f);
-	if (key_states.left)
-		input_vel_dir += vec2(-1.f, 0.f);
-	if (key_states.up)
-		input_vel_dir += vec2(0.f, -1.f);
-	if (key_states.down)
-		input_vel_dir += vec2(0.f, 1.f);
-
-	float magnitude = length(input_vel_dir);
-	if (magnitude > 0.f) {
-		input_vel_dir /= magnitude;	 // normalize
-		motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
-	}
-	else {
-		float elapsed_sec = elapsed_ms / 1000.f;
-		if (motion.drag_coef > 0.f && elapsed_sec > 0.f) {	// validate to be positive
-			float speed = length(motion.velocity);
-			if (speed > 0.f) {
-				float drag_factor = std::max(0.f, 1.f - motion.drag_coef * elapsed_sec);
-				motion.velocity *= drag_factor;
-				if (length(motion.velocity) < 1.f)	// threshold to zero
-					motion.velocity -= motion.velocity;
-			}
-		}
-	}
-
-	// Enforce boundary constraints - prevent velocity from pushing player out of bounds
-	float half_width = abs(motion.scale.x) * 0.5f;
-	float half_height = abs(motion.scale.y) * 0.5f;
-
-	// Player boundary (considered player size)
-	float min_x = SCREEN_BOUNDARY_MARGIN + half_width;
-	float max_x = window_width_px - SCREEN_BOUNDARY_MARGIN - half_width;
-	float min_y = SCREEN_BOUNDARY_MARGIN + half_height;
-	float max_y = window_height_px - SCREEN_BOUNDARY_MARGIN - half_height;
-
-	// Predict next position based on current velocity
-	float step_seconds = elapsed_ms / 1000.f;
-	float next_x = motion.position.x + motion.velocity.x * step_seconds;
-	float next_y = motion.position.y + motion.velocity.y * step_seconds;
-
-	// If moving out of bounds, stop movement in that direction
-	if (next_x < min_x) {
-		motion.position.x = min_x;
-		motion.velocity.x = 0.f;
-	}
-	else if (next_x > max_x) {
-		motion.position.x = max_x;
-		motion.velocity.x = 0.f;
-	}
-
-	if (next_y < min_y) {
-		motion.position.y = min_y;
-		motion.velocity.y = 0.f;
-	}
-	else if (next_y > max_y) {
-		motion.position.y = max_y;
-		motion.velocity.y = 0.f;
-	}
+	input_system->handle_mouse_button(button, action, mods);
 }
 
 void WorldSystem::switch_to_advanced_mode() {

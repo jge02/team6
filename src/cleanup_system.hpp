@@ -1,0 +1,25 @@
+#pragma once
+
+#include "common.hpp"
+#include "tiny_ecs.hpp"
+#include "components.hpp"
+
+struct Mix_Chunk;
+
+// System responsible for cleaning up entities (off-screen, expired timers, etc.)
+class CleanupSystem {
+public:
+    CleanupSystem();
+    
+    void remove_offscreen_entities(float window_width_px, float window_height_px);
+    
+    // Also handle game restart
+    bool process_death_timers(float elapsed_ms, Mix_Chunk* sound);
+    
+    // Update & remove expired light-up effects
+    void update_lightup_effects(float elapsed_ms);
+    
+private:
+    bool should_remove_offscreen(Entity entity, const Motion& motion, 
+                                 float window_width_px, float window_height_px) const;
+};

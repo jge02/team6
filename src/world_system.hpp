@@ -17,6 +17,9 @@
 class DamageSystem;
 class SpawningSystem;
 class ShootingSystem;
+class InputSystem;
+class MovementSystem;
+class CleanupSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -62,6 +65,9 @@ private:
 	DamageSystem* damage_system;
 	SpawningSystem* spawning_system;
 	ShootingSystem* shooting_system;
+	InputSystem* input_system;
+	MovementSystem* movement_system;
+	CleanupSystem* cleanup_system;
 	float current_speed;
 	Entity player;
 
@@ -75,17 +81,6 @@ private:
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
 
-	struct KeyState {
-		bool up = false;
-		bool down = false;
-		bool left = false;
-		bool right = false;
-	} key_states;
-
-	vec2 curr_mouse_position;
-	bool mouse_left_button_held = false;
-
-	void update_player_motion(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };
