@@ -27,7 +27,7 @@ Entity createLine(vec2 position, vec2 size);
 Entity createEgg(vec2 pos, vec2 size);
 
 // a bullet
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity);
+Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner);
 
 // a gun point attached to player
 Entity createGunPoint(vec2 offset);

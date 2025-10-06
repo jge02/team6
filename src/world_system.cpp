@@ -322,51 +322,71 @@ void WorldSystem::restart_game() {
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
+	// Note: Physics system creates collision pairs in both directions, so we only need to check one pattern
 	auto& collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		// for now, we are only interested in collisions that involve the salmon
-		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
-
-			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other)) {
-				// initiate death unless already dying
-				if (!registry.deathTimers.has(entity)) {
-					// Scream, reset timer, and make the player sink
-					registry.deathTimers.emplace(entity);
-					Mix_PlayChannel(-1, player_dead_sound, 0);
-
-					// change the player's orientation and color on death
-					if (registry.motions.has(entity)) {
-						Motion& motion = registry.motions.get(entity);
-						motion.angle = (float)M_PI;
-						motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
-					}
-
-					if (registry.colors.has(entity)) {
-						registry.colors.get(entity) = PLAYER_DEATH_COLOR;
+		// Handle bullet collisions with survivable entities
+		if (registry.bullets.has(entity) && registry.survivables.has(entity_other)) {
+			Bullet& bullet = registry.bullets.get(entity);
+			
+			// Skip if bullet is hitting its owner
+			if (bullet.owner == entity_other) {
+				continue;
+			}
+			
+			Survivable& survivable = registry.survivables.get(entity_other);
+			
+			// Apply damage
+			survivable.health -= bullet.damage;
+			
+			// Remove the bullet
+			registry.remove_all_components_of(entity);
+			
+			// Check if entity died
+			if (survivable.health <= 0) {
+				// If it's the player
+				if (registry.players.has(entity_other)) {
+					if (!registry.deathTimers.has(entity_other)) {
+						registry.deathTimers.emplace(entity_other);
+						Mix_PlayChannel(-1, player_dead_sound, 0);
+						
+						// change the player's orientation and color on death
+						if (registry.motions.has(entity_other)) {
+							Motion& motion = registry.motions.get(entity_other);
+							motion.angle = (float)M_PI;
+							motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
+						}
+						
+						if (registry.colors.has(entity_other)) {
+							registry.colors.get(entity_other) = PLAYER_DEATH_COLOR;
+						}
 					}
 				}
-			}
-			// Checking Player - Eatable collisions
-			else if (registry.eatables.has(entity_other)) {
-				if (!registry.deathTimers.has(entity)) {
-					// chew, count points, and set the LightUp timer
+				// If it's a cruiser or other enemy
+				else if (registry.deadlys.has(entity_other)) {
 					registry.remove_all_components_of(entity_other);
-					Mix_PlayChannel(-1, player_eat_sound, 0);
-					++points;
+					++points; // Award points for destroying enemy
+				}
+			}
+		}
+		// Handle Player - Eatable collisions
+		else if (registry.players.has(entity) && registry.eatables.has(entity_other)) {
+			if (!registry.deathTimers.has(entity)) {
+				// chew, count points, and set the LightUp timer
+				registry.remove_all_components_of(entity_other);
+				Mix_PlayChannel(-1, player_eat_sound, 0);
+				++points;
 
-					if (registry.lightUps.has(entity)) {
-						registry.lightUps.get(entity).counter_ms = LIGHTUP_DURATION_MS;
-					}
-					else {
-						LightUp& glow = registry.lightUps.emplace(entity);
-						glow.counter_ms = LIGHTUP_DURATION_MS;
-					}
+				if (registry.lightUps.has(entity)) {
+					registry.lightUps.get(entity).counter_ms = LIGHTUP_DURATION_MS;
+				}
+				else {
+					LightUp& glow = registry.lightUps.emplace(entity);
+					glow.counter_ms = LIGHTUP_DURATION_MS;
 				}
 			}
 		}
@@ -510,7 +530,7 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 		vec2 bullet_velocity = { spread_direction.x * PLAYER_BULLET_SPEED, spread_direction.y * PLAYER_BULLET_SPEED };
 
 		// Spawn bullet at gun point position
-		createBullet(renderer, gun_world_pos, bullet_velocity);
+		createBullet(renderer, gun_world_pos, bullet_velocity, player);
 
 		// Set firing cooldown
 		shoot_cooldown_ms = PLAYER_FIRING_COOLDOWN_MS;
@@ -578,7 +598,7 @@ void WorldSystem::update_cruiser_shooting(float elapsed_ms) {
 
 			// Spawn bullet at gun point position, heading towards player with spread
 			vec2 vel = { spread_direction.x * CRUISER_BULLET_SPEED, spread_direction.y * CRUISER_BULLET_SPEED };
-			Entity enemyBullet = createBullet(renderer, gun_world_pos, vel);
+			Entity enemyBullet = createBullet(renderer, gun_world_pos, vel, cruiser);
 			registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the player
 		}
 	}

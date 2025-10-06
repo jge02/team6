@@ -16,6 +16,11 @@ struct Deadly
 
 };
 
+struct Survivable
+{
+	int health = 1;
+};
+
 // anything the player can eat
 struct Eatable
 {
@@ -25,7 +30,8 @@ struct Eatable
 // Bullet projectile
 struct Bullet
 {
-
+	float damage = 1;
+	Entity owner = Entity(); // The entity that fired this bullet
 };
 
 // Gun Point
