@@ -58,7 +58,6 @@ private:
 	float next_eel_spawn;
 	float next_fish_spawn;
 	Entity player;
-	Entity gun_point;
 
 	// music references
 	Mix_Music* background_music;

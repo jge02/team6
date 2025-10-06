@@ -23,8 +23,10 @@ const float PLAYER_DRAG_COEF_BASIC = 10000.f;
 const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
 const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
 const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
+const vec2 CRUISER_GUNPOINT_OFFSET = { -75.f, 0.f };
 const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
 const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
+const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;
 
 const float FISH_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.5f;
 const float EEL_MOVE_SPEED = PLAYER_MOVE_SPEED * 0.75f;
@@ -35,12 +37,13 @@ const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
 
 const float PLAYER_BULLET_SPEED = 750.f;
 
-const float EEL_BULLET_SPEED = PLAYER_BULLET_SPEED * 0.6f;   // slower than players bullets
-const float EEL_FIRING_COOLDOWN_MS = 900.f;           // fire roughly once per second
+const float EEL_BULLET_SPEED = 600.f;
+const float EEL_FIRING_COOLDOWN_MS = 1000.f;
+const float SCREEN_BOUNDARY_MARGIN = 10.f;
 /* End Game configuration */
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
-float eel_shoot_cooldown_ms = 0.f;
+float eel_shoot_timer_ms = 0.f;
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -138,8 +141,8 @@ GLFWwindow* WorldSystem::create_window() {
 	player_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
 	player_shoot_sound = Mix_LoadWAV(audio_path("shoot.wav").c_str());
 
-	if (background_music == nullptr || player_dead_sound == nullptr || player_eat_sound == nullptr) {
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+	if (background_music == nullptr || player_dead_sound == nullptr || player_eat_sound == nullptr || player_shoot_sound == nullptr) {
+		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present",
 			audio_path("music.wav").c_str(),
 			audio_path("death.wav").c_str(),
 			audio_path("eat_sound.wav").c_str(),
@@ -185,8 +188,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Entity entity = motions_registry.entities[i];
 		// Check if entity went off bottom of screen
 		if (motion.position.y - abs(motion.scale.y) > window_height_px) {
-			if(!registry.players.has(entity)) // don't remove the player
+			if(!registry.players.has(entity)) { // don't remove the player
 				registry.remove_all_components_of(entity);
+			}
 		}
 	}
 
@@ -219,6 +223,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			motion.velocity = { 0.f, EEL_MOVE_SPEED };
 			motion.angle = -M_PI / 2.0f;
 		}
+		
+		// Add gun point component directly to the eel
+		GunPoint& gunPoint = registry.gunPoints.emplace(eel);
+		gunPoint.position = CRUISER_GUNPOINT_OFFSET;
+		gunPoint.angle = 0.f;
 	}
 
 	// spawn fish
@@ -304,8 +313,10 @@ void WorldSystem::restart_game() {
 		motion.drag_coef = player_drag_coef;
 	}
 
-	// create a gun point for the player (offset from center)
-	gun_point = createGunPoint(PLAYER_GUNPOINT_OFFSET);
+	// Add gun point component directly to the player
+	GunPoint& player_gunPoint = registry.gunPoints.emplace(player);
+	player_gunPoint.position = PLAYER_GUNPOINT_OFFSET;
+	player_gunPoint.angle = 0.f;
 }
 
 // Compute collisions between entities
@@ -462,11 +473,11 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 		return;
 	if (registry.deathTimers.has(player))
 		return;
-	if (!registry.gunPoints.has(gun_point))
+	if (!registry.gunPoints.has(player))
 		return;
 
 	Motion& player_motion = registry.motions.get(player);
-	GunPoint& gunPoint = registry.gunPoints.get(gun_point);
+	GunPoint& gunPoint = registry.gunPoints.get(player);
 
 	// Calculate gun point world position (relative to player position and rotation)
 	float cos_angle = cosf(player_motion.angle);
@@ -508,31 +519,70 @@ void WorldSystem::update_shooting(float elapsed_ms) {
 }
 
 void WorldSystem::update_eel_shooting(float elapsed_ms) {
-	eel_shoot_cooldown_ms -= elapsed_ms;
-	if (eel_shoot_cooldown_ms > 0.f) {
+	eel_shoot_timer_ms -= elapsed_ms;
+	if (eel_shoot_timer_ms > 0.f) {
 		return;
 	}
 
 	// fire one downward bullet from each eel
 	for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
-		Entity temp = registry.deadlys.entities[i];
+		Entity eel = registry.deadlys.entities[i];
 
 		// skip bullets
-		if (registry.bullets.has(temp)) {
+		if (registry.bullets.has(eel)) {
 			continue;
 		}
-		if (!registry.motions.has(temp)) {
+		if (!registry.motions.has(eel)) {
 			continue;
 		}
-		Motion& m = registry.motions.get(temp);
 
-		// spawn from the eel��s center-bottom-ish; tweak if you prefer the exact muzzle
-		vec2 spawn = { m.position.x, m.position.y + (abs(m.scale.y) * 0.5f) };
-		vec2 vel = { 0.f, EEL_BULLET_SPEED };
-		Entity enemyBullet = createBullet(renderer, spawn, vel);
-		registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the salmon
+		// Check if this eel has a gun point component
+		if (!registry.gunPoints.has(eel)) {
+			continue; // No gun point for this eel
+		}
+
+		Motion& eel_motion = registry.motions.get(eel);
+		GunPoint& gunPoint = registry.gunPoints.get(eel);
+
+		// Calculate gun point world position (relative to eel position and rotation)
+		float cos_angle = cosf(eel_motion.angle);
+		float sin_angle = sinf(eel_motion.angle);
+		vec2 gun_world_pos = {
+			eel_motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
+			eel_motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
+		};
+
+		// Calculate direction from eel gun point to player
+		if (!registry.motions.has(player)) {
+			continue; // No player to shoot at
+		}
+		Motion& player_motion = registry.motions.get(player);
+		vec2 direction = player_motion.position - gun_world_pos;
+		float distance = sqrtf(direction.x * direction.x + direction.y * direction.y);
+
+		// Normalize direction and apply random spread
+		if (distance > 0.001f) {
+			direction.x /= distance;
+			direction.y /= distance;
+
+			// Add random spread to shooting angle
+			float spread_radians = (uniform_dist(rng) * 2.0f - 1.0f) * ENEMY_SHOOT_SPREAD_DEG * (M_PI / 180.0f);
+
+			// Apply rotation to direction vector
+			float cos_spread = cosf(spread_radians);
+			float sin_spread = sinf(spread_radians);
+			vec2 spread_direction = {
+				direction.x * cos_spread - direction.y * sin_spread,
+				direction.x * sin_spread + direction.y * cos_spread
+			};
+
+			// Spawn bullet at gun point position, heading towards player with spread
+			vec2 vel = { spread_direction.x * EEL_BULLET_SPEED, spread_direction.y * EEL_BULLET_SPEED };
+			Entity enemyBullet = createBullet(renderer, gun_world_pos, vel);
+			registry.deadlys.emplace(enemyBullet); // only enemy bullets kill the player
+		}
 	}
-	eel_shoot_cooldown_ms = EEL_FIRING_COOLDOWN_MS;
+	eel_shoot_timer_ms = EEL_FIRING_COOLDOWN_MS;
 }
 
 
