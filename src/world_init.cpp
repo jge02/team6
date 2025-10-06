@@ -1,6 +1,11 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
+/* Game Init Configs*/
+const int PLAYER_MAX_HEALTH = 1;
+const int CRUISER_MAX_HEALTH = 1;
+/* End Game Init Configs*/
+
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
@@ -19,6 +24,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
+	
+	// Add survivable component with health
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.health = PLAYER_MAX_HEALTH;
+	
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::TEXTURE_COUNT, // TEXTURE_COUNT indicates that no texture is needed
@@ -78,6 +88,11 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 
 	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
+	
+	// Add survivable component with health
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.health = CRUISER_MAX_HEALTH;
+	
 	registry.renderRequests.insert(
 		entity,
 		{
@@ -135,7 +150,7 @@ Entity createEgg(vec2 pos, vec2 size)
 	return entity;
 }
 
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity)
+Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner)
 {
 	auto entity = Entity();
 
@@ -153,7 +168,8 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity)
 	motion.scale = vec2({ 20.f, 20.f });
 
 	// Create a Bullet component to identify this entity as a bullet
-	registry.bullets.emplace(entity);
+	Bullet& bullet = registry.bullets.emplace(entity);
+	bullet.owner = owner;
 
 	/// TODO: Implement bullet rendering
 	registry.renderRequests.insert(
