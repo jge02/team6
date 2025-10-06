@@ -1,11 +1,11 @@
 #include "damage_system.hpp"
+#include "audio_system.hpp"
+#include "score_system.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "components.hpp"
+#include "game_config.hpp"
 
-/** Game Configs */
-const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
-const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
-/* End Game Configs */
+using namespace GameConfig;
 
 DamageSystem::DamageSystem()
 {
@@ -15,7 +15,7 @@ DamageSystem::~DamageSystem()
 {
 }
 
-void DamageSystem::handle_damage_collisions(unsigned int& points, Mix_Chunk* player_dead_sound)
+void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSystem* score_system)
 {
 	auto& collisionsRegistry = registry.collisions;
 	
@@ -23,7 +23,7 @@ void DamageSystem::handle_damage_collisions(unsigned int& points, Mix_Chunk* pla
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		// Handle bullet collisions with entities who has Survivable component
+		// Bullet collisions with entities who has Survivable component
 		if (registry.bullets.has(entity) && registry.survivables.has(entity_other)) {
 			Bullet& bullet = registry.bullets.get(entity);
 			
@@ -42,31 +42,38 @@ void DamageSystem::handle_damage_collisions(unsigned int& points, Mix_Chunk* pla
 			
 			// Check if entity died
 			if (survivable.health <= 0) {
-				handle_entity_death(entity_other, points, player_dead_sound);
+				handle_entity_death(entity_other, audio_system, score_system);
 			}
 		}
+
+        // Deadly collisions with player
+        else if ((registry.deadlys.has(entity) && registry.players.has(entity_other)) ||
+                 (registry.players.has(entity) && registry.deadlys.has(entity_other))) {
+            Entity player = registry.players.has(entity) ? entity : entity_other;
+            handle_entity_death(player, audio_system, score_system);
+        }
 	}
 }
 
-void DamageSystem::handle_entity_death(Entity entity, unsigned int& points, Mix_Chunk* player_dead_sound)
+void DamageSystem::handle_entity_death(Entity entity, AudioSystem* audio_system, ScoreSystem* score_system)
 {
 	// Player
 	if (registry.players.has(entity)) {
-		kill_player(entity, player_dead_sound);
+		kill_player(entity, audio_system);
 	}
 	// Enemy
 	else if (registry.deadlys.has(entity)) {
-		kill_enemy(entity, points);
+		kill_enemy(entity, score_system);
 	}
 }
 
-void DamageSystem::kill_player(Entity player, Mix_Chunk* player_dead_sound)
+void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 {
 	if (!registry.deathTimers.has(player)) {
 		registry.deathTimers.emplace(player);
 		
-		if (player_dead_sound != nullptr) {
-			Mix_PlayChannel(-1, player_dead_sound, 0);
+		if (audio_system != nullptr) {
+			audio_system->play_sound("death");
 		}
 		
 		// Player death effects
@@ -82,8 +89,8 @@ void DamageSystem::kill_player(Entity player, Mix_Chunk* player_dead_sound)
 	}
 }
 
-void DamageSystem::kill_enemy(Entity enemy, unsigned int& points)
+void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system)
 {
 	registry.remove_all_components_of(enemy);
-	++points; // Award point
+	score_system->add_points(1); // Award point
 }

@@ -2,27 +2,18 @@
 #include "world_init.hpp"
 #include "render_system.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
 #include <cmath>
 
-/* Game Configs */
-const size_t MAX_NUM_CRUISERS = 15;
-const size_t MAX_NUM_FISH = 5;
-const size_t CRUISER_SPAWN_DELAY_MS = 1000 * 3;
-const size_t FISH_SPAWN_DELAY_MS = 2500 * 3;
-const float CRUISER_MOVE_SPEED = 300.f;
-const float FISH_MOVE_SPEED = 200.f;
-const float OFFSCREEN_SPAWN_OFFSET = 150.f;
-const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
-/* End Game Configs */
+using namespace GameConfig;
 
 extern ECSRegistry registry;
 
-SpawningSystem::SpawningSystem()
+SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     : next_cruiser_spawn(0.f)
     , next_fish_spawn(0.f)
+    , rng(rng)
     , uniform_dist(0.f, 1.f) {
-    // Seeding rng with random device
-    rng = std::default_random_engine(std::random_device()());
 }
 
 void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -37,10 +28,10 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
     
     if (registry.deadlys.components.size() <= MAX_NUM_CRUISERS && next_cruiser_spawn < 0.f) {
         // Reset timer with some randomness
-        next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (CRUISER_SPAWN_DELAY_MS / 2);
+        next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (CRUISER_SPAWN_DELAY_MS / 2);
         
         // Create cruiser with random initial position, moving top to bottom
-        float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width_px - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
         Entity cruiser = createCruiser(renderer, vec2(spawn_x, spawn_y));
         
@@ -63,10 +54,10 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
     
     if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
         // Reset timer with some randomness
-        next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(rng) * (FISH_SPAWN_DELAY_MS / 2);
+        next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
         
         // Create fish spawning from top, moving downward
-        float spawn_x = 50.f + uniform_dist(rng) * (window_width_px - 100.f);
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width_px - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
         Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
         

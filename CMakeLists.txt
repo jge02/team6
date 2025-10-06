@@ -29,6 +29,8 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CU
 
 # You can switch to use the file GLOB for simplicity but at your own risk
 file(GLOB SOURCE_FILES src/*.cpp src/*.hpp)
+file(GLOB SYSTEM_FILES src/systems/*.cpp src/systems/*.hpp)
+list(APPEND SOURCE_FILES ${SYSTEM_FILES})
 
 # external libraries will be installed into /usr/local/include and /usr/local/lib but that folder is not automatically included in the search on MACs
 if (IS_OS_MAC)

@@ -9,7 +9,7 @@ class RenderSystem;
 // System responsible for spawning entities (enemies, powerups, etc.)
 class SpawningSystem {
 public:
-    SpawningSystem();
+    SpawningSystem(std::default_random_engine* rng);
     
     void update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed, 
                          float window_width_px, float window_height_px);
@@ -24,7 +24,6 @@ private:
     float next_cruiser_spawn;
     float next_fish_spawn;
     
-    // Random number
-    std::default_random_engine rng;
+    std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;
 };

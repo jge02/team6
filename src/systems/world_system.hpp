@@ -18,8 +18,10 @@ class DamageSystem;
 class SpawningSystem;
 class ShootingSystem;
 class InputSystem;
+class AudioSystem;
 class MovementSystem;
 class CleanupSystem;
+class ScoreSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -57,9 +59,6 @@ private:
 	// OpenGL window handle
 	GLFWwindow* window;
 
-	// Number of fish eaten by the player, displayed in the window title
-	unsigned int points;
-
 	// Game state
 	RenderSystem* renderer;
 	DamageSystem* damage_system;
@@ -68,14 +67,10 @@ private:
 	InputSystem* input_system;
 	MovementSystem* movement_system;
 	CleanupSystem* cleanup_system;
+	ScoreSystem* score_system;
+	AudioSystem* audio_system;
 	float current_speed;
 	Entity player;
-
-	// music references
-	Mix_Music* background_music;
-	Mix_Chunk* player_dead_sound;
-	Mix_Chunk* player_eat_sound;
-	Mix_Chunk* player_shoot_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;

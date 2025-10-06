@@ -1,13 +1,11 @@
 #include "movement_system.hpp"
 #include "input_system.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
 #include <cmath>
 #include <algorithm>
 
-/* Game Configs */
-const float PLAYER_MOVE_SPEED = 400.f;
-const float SCREEN_BOUNDARY_MARGIN = 10.f;
-/* End Game Configs */
+using namespace GameConfig;
 
 extern ECSRegistry registry;
 

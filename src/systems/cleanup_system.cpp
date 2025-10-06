@@ -1,6 +1,6 @@
 #include "cleanup_system.hpp"
+#include "audio_system.hpp"
 #include "tiny_ecs_registry.hpp"
-#include <SDL_mixer.h>
 #include <cmath>
 
 extern ECSRegistry registry;
@@ -32,14 +32,14 @@ void CleanupSystem::remove_offscreen_entities(float window_width_px, float windo
     }
 }
 
-bool CleanupSystem::process_death_timers(float elapsed_ms, Mix_Chunk *sound)
+bool CleanupSystem::process_death_timers(float elapsed_ms, AudioSystem *audio_system)
 {
     bool should_restart = false;
 
     assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
 
-    float min_counter_ms = 3000.f;
+    float min_counter_ms = PLAYER_DEATH_TIMER_MS;
     for (Entity entity : registry.deathTimers.entities)
     {
 

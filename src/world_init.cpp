@@ -1,10 +1,8 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
 
-/* Game Init Configs*/
-const int PLAYER_MAX_HEALTH = 1;
-const int CRUISER_MAX_HEALTH = 1;
-/* End Game Init Configs*/
+using namespace GameConfig;
 
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
@@ -165,7 +163,7 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	motion.position = position;
 	
 	// Bullet size
-	motion.scale = vec2({ 20.f, 20.f });
+	motion.scale = BULLET_SIZE;
 
 	// Create a Bullet component to identify this entity as a bullet
 	Bullet& bullet = registry.bullets.emplace(entity);

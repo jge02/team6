@@ -19,6 +19,9 @@ using namespace glm;
 
 #include "tiny_ecs.hpp"
 
+#include "game_config.hpp"
+using namespace GameConfig;
+
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg
 // Get defintion of PROJECT_SOURCE_DIR from:
@@ -29,8 +32,8 @@ inline std::string textures_path(const std::string& name) {return data_path() + 
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
 
-const int window_width_px = 1440;
-const int window_height_px = 850;
+const int window_width_px = WINDOW_WIDTH_PX;
+const int window_height_px = WINDOW_HEIGHT_PX;
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

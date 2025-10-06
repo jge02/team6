@@ -2,7 +2,7 @@
 
 #include "common.hpp"
 #include "tiny_ecs.hpp"
-#include "render_system.hpp"
+#include "systems/render_system.hpp"
 
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box

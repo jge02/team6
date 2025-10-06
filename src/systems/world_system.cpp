@@ -17,57 +17,41 @@
 #include "input_system.hpp"
 #include "movement_system.hpp"
 #include "cleanup_system.hpp"
+#include "score_system.hpp"
+#include "audio_system.hpp"
+#include "game_config.hpp"
 
-/* Game configuration */
-const float PLAYER_DRAG_COEF_BASIC = 10000.f;
-const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
-const vec2  PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
-const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
-const float LIGHTUP_DURATION_MS = 1000.f;
-/* End Game configuration */
+using namespace GameConfig;
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 
-// create the underwater world
-WorldSystem::WorldSystem()
-	: points(0) {
+// create the space world
+WorldSystem::WorldSystem() {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 	
 	// Create systems
 	damage_system = new DamageSystem();
-	spawning_system = new SpawningSystem();
-	shooting_system = new ShootingSystem();
+	spawning_system = new SpawningSystem(&rng);
+	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
 	movement_system = new MovementSystem();
 	cleanup_system = new CleanupSystem();
+	score_system = nullptr; // Initialized in create_window
+	audio_system = new AudioSystem();
 }
 
 WorldSystem::~WorldSystem() {
 	
 	// Destroy systems
-	if (damage_system != nullptr)
-		delete damage_system;
-	if (spawning_system != nullptr)
-		delete spawning_system;
-	if (shooting_system != nullptr)
-		delete shooting_system;
-	if (input_system != nullptr)
-		delete input_system;
-	if (movement_system != nullptr)
-		delete movement_system;
-	if (cleanup_system != nullptr)
-		delete cleanup_system;
-	
-	// destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
-	if (player_dead_sound != nullptr)
-		Mix_FreeChunk(player_dead_sound);
-	if (player_eat_sound != nullptr)
-		Mix_FreeChunk(player_eat_sound);
-	if (player_shoot_sound != nullptr)
-		Mix_FreeChunk(player_shoot_sound);
+	delete damage_system;
+	delete spawning_system;
+	delete shooting_system;
+	delete input_system;
+	delete movement_system;
+	delete cleanup_system;
+	delete score_system;
+	delete audio_system;
 
 	Mix_CloseAudio();
 
@@ -138,19 +122,25 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
-	player_dead_sound = Mix_LoadWAV(audio_path("death.wav").c_str());
-	player_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
-	player_shoot_sound = Mix_LoadWAV(audio_path("shoot.wav").c_str());
-
-	if (background_music == nullptr || player_dead_sound == nullptr || player_eat_sound == nullptr || player_shoot_sound == nullptr) {
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present",
-			audio_path("music.wav").c_str(),
-			audio_path("death.wav").c_str(),
-			audio_path("eat_sound.wav").c_str(),
-			audio_path("shoot.wav").c_str());
+	// Load audio using audio system
+	if (!audio_system->load_music("background", audio_path("music.wav"))) {
+		fprintf(stderr, "Failed to load background music\n");
 		return nullptr;
 	}
+	if (!audio_system->load_sound("death", audio_path("death.wav"))) {
+		fprintf(stderr, "Failed to load death sound\n");
+		return nullptr;
+	}
+	if (!audio_system->load_sound("eat", audio_path("eat_sound.wav"))) {
+		fprintf(stderr, "Failed to load eat sound\n");
+		return nullptr;
+	}
+	if (!audio_system->load_sound("shoot", audio_path("shoot.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+
+	score_system = new ScoreSystem(window);
 
 	return window;
 }
@@ -158,7 +148,7 @@ GLFWwindow* WorldSystem::create_window() {
 void WorldSystem::init(RenderSystem* renderer_arg) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	Mix_PlayMusic(background_music, -1);
+	audio_system->play_music();
 	fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
@@ -167,10 +157,6 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
-	// Updating window title with points
-	std::stringstream title_ss;
-	title_ss << "Points: " << points;
-	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Update movement
 	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
@@ -180,7 +166,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	vec2 mouse_pos = input_system->get_mouse_position();
 	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
 	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
-	                                        mouse_held, renderer, player_shoot_sound);
+	                                        mouse_held, renderer, audio_system);
 	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
 	
 	// Remove debug info from the last step
@@ -195,7 +181,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	                                  window_width_px, window_height_px);
 
 	// Process death timers and check for game restart
-	if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, player_dead_sound)) {
+	if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) {
 		restart_game();
 		return true;
 	}
@@ -208,8 +194,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
-	// Reset points
-	points = 0;
+	// Reset score
+	score_system->reset_score();
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
@@ -244,7 +230,7 @@ void WorldSystem::restart_game() {
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Damage collisions
-	damage_system->handle_damage_collisions(points, player_dead_sound);
+	damage_system->handle_damage_collisions(audio_system, score_system);
 	
 	// Other collisions
 	auto& collisionsRegistry = registry.collisions;
@@ -257,8 +243,8 @@ void WorldSystem::handle_collisions() {
 			if (!registry.deathTimers.has(entity)) {
 				// eat sound, award point, set the LightUp timer
 				registry.remove_all_components_of(entity_other);
-				Mix_PlayChannel(-1, player_eat_sound, 0);
-				++points;
+				audio_system->play_sound("eat");
+				score_system->add_points(1);
 
 				if (registry.lightUps.has(entity)) {
 					registry.lightUps.get(entity).counter_ms = LIGHTUP_DURATION_MS;
