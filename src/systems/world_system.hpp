@@ -13,6 +13,16 @@
 
 #include "render_system.hpp"
 
+// Forward declarations
+class DamageSystem;
+class SpawningSystem;
+class ShootingSystem;
+class InputSystem;
+class AudioSystem;
+class MovementSystem;
+class CleanupSystem;
+class ScoreSystem;
+
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
 class WorldSystem
@@ -49,40 +59,23 @@ private:
 	// OpenGL window handle
 	GLFWwindow* window;
 
-	// Number of fish eaten by the player, displayed in the window title
-	unsigned int points;
-
 	// Game state
 	RenderSystem* renderer;
+	DamageSystem* damage_system;
+	SpawningSystem* spawning_system;
+	ShootingSystem* shooting_system;
+	InputSystem* input_system;
+	MovementSystem* movement_system;
+	CleanupSystem* cleanup_system;
+	ScoreSystem* score_system;
+	AudioSystem* audio_system;
 	float current_speed;
-	float next_cruiser_spawn;
-	float next_fish_spawn;
 	Entity player;
-
-	// music references
-	Mix_Music* background_music;
-	Mix_Chunk* player_dead_sound;
-	Mix_Chunk* player_eat_sound;
-	Mix_Chunk* player_shoot_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
 
-	struct KeyState {
-		bool up = false;
-		bool down = false;
-		bool left = false;
-		bool right = false;
-	} key_states;
-
-	vec2 curr_mouse_position;
-	bool mouse_left_button_held = false;
-	float shoot_cooldown_ms = 0.f;
-
-	void update_player_motion(float elapsed_ms);
-	void update_shooting(float elapsed_ms);
-	void update_cruiser_shooting(float elapsed_ms);
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };

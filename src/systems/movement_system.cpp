@@ -1,0 +1,106 @@
+#include "movement_system.hpp"
+#include "input_system.hpp"
+#include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
+#include <cmath>
+#include <algorithm>
+
+using namespace GameConfig;
+
+extern ECSRegistry registry;
+
+MovementSystem::MovementSystem() {}
+
+void MovementSystem::update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
+                                             float window_width_px, float window_height_px) {
+    if (!registry.motions.has(player))
+        return;
+    
+    Motion& motion = registry.motions.get(player);
+
+    if (registry.deathTimers.has(player))
+        return;
+    
+    // Update player angle to always face the mouse pointer
+    vec2 mouse_pos = input_system->get_mouse_position();
+    vec2 player_to_mouse = mouse_pos - motion.position;
+    float distance_squared = player_to_mouse.x * player_to_mouse.x + player_to_mouse.y * player_to_mouse.y;
+    if (distance_squared > 0.001f) {
+        motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
+    }
+    
+    // Get movement input from input system
+    auto key_states = input_system->get_movement_keys();
+    vec2 input_vel_dir = { 0.f, 0.f };  // velocity input for direction only
+
+    if (key_states.right)
+        input_vel_dir += vec2(1.f, 0.f);
+    if (key_states.left)
+        input_vel_dir += vec2(-1.f, 0.f);
+    if (key_states.up)
+        input_vel_dir += vec2(0.f, -1.f);
+    if (key_states.down)
+        input_vel_dir += vec2(0.f, 1.f);
+
+    float magnitude = length(input_vel_dir);
+    if (magnitude > 0.f) {
+        input_vel_dir /= magnitude;  // normalize
+        motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
+    }
+    else {
+        // Apply drag when no input
+        apply_drag(motion, elapsed_ms);
+    }
+
+    // Enforce boundary constraints
+    enforce_boundaries(player, motion, elapsed_ms, window_width_px, window_height_px);
+}
+
+void MovementSystem::apply_drag(Motion& motion, float elapsed_ms) {
+    float elapsed_sec = elapsed_ms / 1000.f;
+    if (motion.drag_coef > 0.f && elapsed_sec > 0.f) {  // validate to be positive
+        float speed = length(motion.velocity);
+        if (speed > 0.f) {
+            float drag_factor = std::max(0.f, 1.f - motion.drag_coef * elapsed_sec);
+            motion.velocity *= drag_factor;
+            if (length(motion.velocity) < 1.f)  // threshold to zero
+                motion.velocity -= motion.velocity;
+        }
+    }
+}
+
+void MovementSystem::enforce_boundaries(Entity entity, Motion& motion, float elapsed_ms,
+                                         float window_width_px, float window_height_px) {
+    float half_width = abs(motion.scale.x) * 0.5f;
+    float half_height = abs(motion.scale.y) * 0.5f;
+
+    // Player boundary (considering player size)
+    float min_x = SCREEN_BOUNDARY_MARGIN + half_width;
+    float max_x = window_width_px - SCREEN_BOUNDARY_MARGIN - half_width;
+    float min_y = SCREEN_BOUNDARY_MARGIN + half_height;
+    float max_y = window_height_px - SCREEN_BOUNDARY_MARGIN - half_height;
+
+    // Predict next position based on current velocity
+    float step_seconds = elapsed_ms / 1000.f;
+    float next_x = motion.position.x + motion.velocity.x * step_seconds;
+    float next_y = motion.position.y + motion.velocity.y * step_seconds;
+
+    // If moving out of bounds, stop movement in that direction
+    if (next_x < min_x) {
+        motion.position.x = min_x;
+        motion.velocity.x = 0.f;
+    }
+    else if (next_x > max_x) {
+        motion.position.x = max_x;
+        motion.velocity.x = 0.f;
+    }
+
+    if (next_y < min_y) {
+        motion.position.y = min_y;
+        motion.velocity.y = 0.f;
+    }
+    else if (next_y > max_y) {
+        motion.position.y = max_y;
+        motion.velocity.y = 0.f;
+    }
+}

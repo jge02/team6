@@ -6,9 +6,9 @@
 #include <chrono>
 
 // internal
-#include "physics_system.hpp"
-#include "render_system.hpp"
-#include "world_system.hpp"
+#include "systems/physics_system.hpp"
+#include "systems/render_system.hpp"
+#include "systems/world_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 

@@ -10,7 +10,7 @@ struct Player
 
 };
 
-// anything that is deadly to the player
+// anything that is touching deadly to the player
 struct Deadly
 {
 

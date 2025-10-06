@@ -1,0 +1,87 @@
+#include "cleanup_system.hpp"
+#include "audio_system.hpp"
+#include "tiny_ecs_registry.hpp"
+#include <cmath>
+
+extern ECSRegistry registry;
+
+CleanupSystem::CleanupSystem() {}
+
+void CleanupSystem::remove_offscreen_entities(float window_width_px, float window_height_px)
+{
+    auto &motions_registry = registry.motions;
+
+    // Remove entities that leave the screen at the bottom
+    // Iterate backwards to be able to remove without interfering with the next object to visit
+    // (the containers exchange the last element with the current)
+    for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i)
+    {
+        Motion &motion = motions_registry.components[i];
+        Entity entity = motions_registry.entities[i];
+
+        // Remove if off any edge
+        bool should_remove = motion.position.x + 2 * abs(motion.scale.x) < 0.f ||
+                             motion.position.x - 2 * abs(motion.scale.x) > window_width_px ||
+                             motion.position.y + 2 * abs(motion.scale.y) < 0.f ||
+                             motion.position.y - 2 * abs(motion.scale.y) > window_height_px;
+
+        if (should_remove)
+        {
+            registry.remove_all_components_of(entity);
+        }
+    }
+}
+
+bool CleanupSystem::process_death_timers(float elapsed_ms, AudioSystem *audio_system)
+{
+    bool should_restart = false;
+
+    assert(registry.screenStates.components.size() <= 1);
+    ScreenState &screen = registry.screenStates.components[0];
+
+    float min_counter_ms = PLAYER_DEATH_TIMER_MS;
+    for (Entity entity : registry.deathTimers.entities)
+    {
+
+        DeathTimer &counter = registry.deathTimers.get(entity);
+        counter.counter_ms -= elapsed_ms;
+        if (counter.counter_ms < min_counter_ms)
+        {
+            min_counter_ms = counter.counter_ms;
+        }
+
+        // restart the game once the death timer expired
+        if (counter.counter_ms < 0)
+        {
+            registry.deathTimers.remove(entity);
+            screen.darken_screen_factor = 0;
+            should_restart = true;
+        }
+    }
+
+    // reduce window brightness if the player is dying
+    screen.darken_screen_factor = 1 - min_counter_ms / 3000;
+
+    return should_restart;
+}
+
+void CleanupSystem::update_lightup_effects(float elapsed_ms)
+{
+    for (int i = (int)registry.lightUps.components.size() - 1; i >= 0; --i)
+    {
+        LightUp &lightUp = registry.lightUps.components[i];
+        lightUp.counter_ms -= elapsed_ms;
+
+        if (lightUp.counter_ms <= 0.f)
+        {
+            Entity entity = registry.lightUps.entities[i];
+            registry.lightUps.remove(entity);
+
+            // Reset color back to normal if entity still has a color component
+            if (registry.colors.has(entity))
+            {
+                registry.colors.remove(entity);
+            }
+        }
+    }
+}
