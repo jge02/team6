@@ -59,7 +59,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createEel(RenderSystem* renderer, vec2 position)
+Entity createCruiser(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
 
@@ -74,14 +74,14 @@ Entity createEel(RenderSystem* renderer, vec2 position)
 	motion.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -EEL_BB_WIDTH, EEL_BB_HEIGHT });
+	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
 
-	// create an empty Eel component to be able to refer to all eels
+	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::EEL,
+			TEXTURE_ASSET_ID::CRUISER,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		});

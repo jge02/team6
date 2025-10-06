@@ -8,8 +8,8 @@
 // BB = bounding box
 const float FISH_BB_WIDTH  = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
-const float EEL_BB_WIDTH   = 0.6f * 300.f;	// 1001
-const float EEL_BB_HEIGHT  = 0.6f * 202.f;	// 870
+const float CRUISER_BB_WIDTH   = 0.6f * 300.f;	// 1001
+const float CRUISER_BB_HEIGHT  = 0.6f * 202.f;	// 870
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
@@ -18,7 +18,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 Entity createFish(RenderSystem* renderer, vec2 position);
 
 // the enemy
-Entity createEel(RenderSystem* renderer, vec2 position);
+Entity createCruiser(RenderSystem* renderer, vec2 position);
 
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
