@@ -194,3 +194,30 @@ Entity createGunPoint(vec2 offset)
 
 	return entity;
 }
+
+
+// Create a background entity that covers the entire window
+Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID texture, float vertical_speed)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = { window_width_px, window_height_px };
+
+	registry.renderRequests.insert(entity, {
+		texture,
+		EFFECT_ASSET_ID::SCROLLING_BACKGROUND,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	ScrollSpeed scrollSpeed = { vertical_speed, 0.f };
+	registry.scrollSpeeds.insert(entity, scrollSpeed);
+	return entity;
+}
+

@@ -95,6 +95,48 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			gl_has_errors();
 		}
 	}
+	else if (render_request.used_effect == EFFECT_ASSET_ID::SCROLLING_BACKGROUND)
+	{
+		GLint in_position_loc = glGetAttribLocation(program, "in_position");
+		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_position_loc);
+		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)0);
+		glEnableVertexAttribArray(in_texcoord_loc);
+		glVertexAttribPointer(in_texcoord_loc, 2, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)sizeof(vec3));
+		gl_has_errors();
+
+		// Bind the texture for this background entity
+		glActiveTexture(GL_TEXTURE0);
+		GLuint texture_id = texture_gl_handles[
+			(GLuint)registry.renderRequests.get(entity).used_texture];
+		glBindTexture(GL_TEXTURE_2D, texture_id);
+		gl_has_errors();
+
+		// === Set time and scroll speed uniforms ===
+		GLint time_loc = glGetUniformLocation(program, "time");
+		GLint vscroll_loc = glGetUniformLocation(program, "vertical_speed");
+
+		glUniform1f(time_loc, (float)glfwGetTime());
+
+
+		
+		float v_speed = 0.0f;
+		float h_speed = 0.0f;
+		if (registry.scrollSpeeds.has(entity)) {
+			const ScrollSpeed& s = registry.scrollSpeeds.get(entity);
+			v_speed = s.vertical;
+			h_speed = s.horizontal;
+		}
+
+		glUniform1f(vscroll_loc, v_speed);
+		gl_has_errors();
+		printf("[draw] SCROLLING_BACKGROUND\n");
+	}
+
 	else
 	{
 		assert(false && "Type of render request not supported");

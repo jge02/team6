@@ -31,3 +31,6 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 
 // a gun point attached to player
 Entity createGunPoint(vec2 offset);
+
+// a scrolling background
+Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID texture, float vertical_speed);
