@@ -215,9 +215,12 @@ void WorldSystem::restart_game() {
 
 	// create background again
 	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
-		TEXTURE_ASSET_ID::DARKSTARTS, -0.01f); // Layer 1£¬Slow speed 
+		TEXTURE_ASSET_ID::BACKGROUND_1, -0.01f);
 	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
-		TEXTURE_ASSET_ID::PLANTS, -0.03f); // Layer £¬Middle speed 
+		TEXTURE_ASSET_ID::DARKSTARTS, -0.02f); // Layer 1£¬Slow speed 
+	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
+		TEXTURE_ASSET_ID::PLANTS, -0.05f); // Layer £¬Middle speed 
+
 
 
 	// create a new Player

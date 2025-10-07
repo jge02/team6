@@ -2,8 +2,8 @@
 
 //Vertex attributes
 
-layout(location = 0) in vec3 in_position;
-layout(location = 1) in vec2 in_texcoord;
+in vec3 in_position;
+in vec2 in_texcoord;
 
 // Passed to the fragment shader 
 out vec2 texcoord;

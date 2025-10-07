@@ -119,9 +119,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		// === Set time and scroll speed uniforms ===
 		GLint time_loc = glGetUniformLocation(program, "time");
 		GLint vscroll_loc = glGetUniformLocation(program, "vertical_speed");
-
-		glUniform1f(time_loc, (float)glfwGetTime());
-
+		GLint hscroll_loc = glGetUniformLocation(program, "horizontal_speed");
 
 		
 		float v_speed = 0.0f;
@@ -132,7 +130,9 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			h_speed = s.horizontal;
 		}
 
+		glUniform1f(time_loc, (float)glfwGetTime());
 		glUniform1f(vscroll_loc, v_speed);
+		glUniform1f(hscroll_loc, h_speed);
 		gl_has_errors();
 		printf("[draw] SCROLLING_BACKGROUND\n");
 	}
