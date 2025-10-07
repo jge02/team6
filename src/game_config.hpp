@@ -17,6 +17,8 @@ namespace GameConfig {
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
     const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
+    const float PLAYER_1_WIDTH = 120.f; // 咱们player先暂时用这个简单的ab盒做碰撞检测    
+    const float PLAYER_1_HEIGHT = 90.f;  // 
 
     // ========== Player Shooting Config ==========
     const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
