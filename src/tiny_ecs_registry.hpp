@@ -14,7 +14,7 @@ public:
 	ComponentContainer<LightUp> lightUps;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Motion> motions;
-	ComponentContainer<Curvilinear> curvilinearMotions;
+	ComponentContainer<CurveMotion> curveMotions;
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
 	ComponentContainer<Mesh*> meshPtrs;
@@ -35,7 +35,7 @@ public:
 		registry_list.push_back(&lightUps);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&motions);
-		registry_list.push_back(&curvilinearMotions);
+		registry_list.push_back(&curveMotions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
 		registry_list.push_back(&meshPtrs);

@@ -161,7 +161,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Update movement
 	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
 	                                        window_width_px, window_height_px);
-	
+
+	movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+
 	// Update shooting systems
 	vec2 mouse_pos = input_system->get_mouse_position();
 	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);

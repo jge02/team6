@@ -56,20 +56,29 @@ void MovementSystem::update_player_movement(Entity player, InputSystem* input_sy
     enforce_boundaries(player, motion, elapsed_ms, window_width_px, window_height_px);
 }
 
-void MovementSystem::update_enemies_movement(float elapsed_ms,
-    float window_width_px, float window_height_px)
+void MovementSystem::update_enemies_movement(float elapsed_ms)
 {
-    auto& curvilinear_registry = registry.curvilinearMotions;
-    for (uint i = 0; i < curvilinear_registry.size(); i++)
+    for (uint i = 0; i < registry.curveMotions.components.size(); i++)
     {
-        Curvilinear& curvilinear = curvilinear_registry.components[i];
-        Motion& motion = curvilinear.motion_ref;
-        curvilinear.radius = window_width_px;
-        // curvilinear parametric velocity (no magic numbers: use radius)
-        motion.velocity = {
-            -CRUISER_MOVE_SPEED * std::sin(elapsed_ms / curvilinear.radius),
-            -CRUISER_MOVE_SPEED * std::cos(elapsed_ms / curvilinear.radius)
-        };
+        CurveMotion& curve_motion = registry.curveMotions.components[i];
+        Entity entity = registry.curveMotions.entities[i];
+        
+        if (!registry.motions.has(entity))
+            continue;
+
+
+        const float v_target = CRUISER_MOVE_SPEED;
+
+        // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
+        const float omega = v_target / std::max(1e-6f, curve_motion.radius);
+
+        curve_motion.theta += omega * (elapsed_ms / 1000.f);
+
+        Motion& motion = registry.motions.get(entity);
+
+        curve_motion.radius = WINDOW_HEIGHT_PX;
+        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.theta),
+            curve_motion.radius * omega * cos(curve_motion.theta)};
     }
 }
 

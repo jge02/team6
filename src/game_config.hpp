@@ -43,7 +43,7 @@ namespace GameConfig {
 
     // ========== Movement Config ==========
     const float SCREEN_BOUNDARY_MARGIN = 10.f;
-    const float CURVILINEAR_RADIUS = 100000.0f;
+    const float CURVE_MOTION_RADIUS = 100000.0f;
 
     // ========== Bullet Config ==========
     const vec2 BULLET_SIZE = vec2({ 20.f, 20.f });
