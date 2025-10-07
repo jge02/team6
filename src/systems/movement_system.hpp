@@ -15,7 +15,7 @@ public:
     void update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
                                 float window_width_px, float window_height_px);
 
-    void update_enemies_movement(Entity enemy, float elapsed_ms, float window_width_px, float window_height_px);
+    void update_enemies_movement(float elapsed_ms, float window_width_px, float window_height_px);
     
 private:
     void apply_drag(Motion& motion, float elapsed_ms);

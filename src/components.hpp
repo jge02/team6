@@ -50,6 +50,11 @@ struct Motion {
 	vec2 scale = { 10, 10 };
 };
 
+struct Curvilinear {
+	struct Motion& motion_ref;
+	float radius = 100000.0f;
+};
+
 // Stucture to store collision information
 struct Collision
 {

@@ -56,19 +56,21 @@ void MovementSystem::update_player_movement(Entity player, InputSystem* input_sy
     enforce_boundaries(player, motion, elapsed_ms, window_width_px, window_height_px);
 }
 
-void MovementSystem::update_enemies_movement(Entity enemy, float elapsed_ms,
+void MovementSystem::update_enemies_movement(float elapsed_ms,
     float window_width_px, float window_height_px)
 {
-    if (!registry.motions.has(enemy)) return;
-    if (registry.deathTimers.has(enemy)) return;
-
-    Motion& motion = registry.motions.get(enemy);
-
-    // curvilinear parametric velocity (no magic numbers: use CRUISER_MOVE_SPEED)
-    motion.velocity = {
-        -CRUISER_MOVE_SPEED * std::sin(elapsed_ms / window_width_px),
-        -CRUISER_MOVE_SPEED * std::cos(elapsed_ms / window_width_px)
-    };
+    auto& curvilinear_registry = registry.curvilinearMotions;
+    for (uint i = 0; i < curvilinear_registry.size(); i++)
+    {
+        Curvilinear& curvilinear = curvilinear_registry.components[i];
+        Motion& motion = curvilinear.motion_ref;
+        curvilinear.radius = window_width_px;
+        // curvilinear parametric velocity (no magic numbers: use radius)
+        motion.velocity = {
+            -CRUISER_MOVE_SPEED * std::sin(elapsed_ms / curvilinear.radius),
+            -CRUISER_MOVE_SPEED * std::cos(elapsed_ms / curvilinear.radius)
+        };
+    }
 }
 
 void MovementSystem::apply_drag(Motion& motion, float elapsed_ms) {

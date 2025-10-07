@@ -1,0 +1,129 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\common.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\components.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\tiny_ecs.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\tiny_ecs_registry.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\world_init.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\ai_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\audio_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\cleanup_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\damage_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\input_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\movement_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\physics_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\render_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\render_system_init.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\score_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\shooting_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\spawning_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\world_system.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\common.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\components.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\game_config.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\tiny_ecs.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\tiny_ecs_registry.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\world_init.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\ai_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\audio_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\cleanup_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\damage_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\input_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\movement_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\physics_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\render_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\score_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\shooting_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\spawning_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="E:\25WT1\CPSC427\Project\code\team06\src\systems\world_system.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="E:\25WT1\CPSC427\Project\code\team06\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{F991517D-9D78-3A95-B959-222991205E1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{CCEE1A16-5E4B-3189-B285-D9AB751FE459}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
