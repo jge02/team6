@@ -70,25 +70,39 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
         if (!registry.motions.has(entity))
             continue;
 
-
         const float v_target = CRUISER_MOVE_SPEED;
-
         // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
         const float omega = v_target / std::max(1e-6f, curve_motion.radius);
-
         curve_motion.angle += omega * (elapsed_ms / 1000.f);
 
         Motion& motion = registry.motions.get(entity);
 
         // Do not change the radius of circular motion of existant cruisers
         if (curve_motion.radius == CURVE_MOTION_RADIUS) {
-            // radius is in U(720, 1310)
-            curve_motion.radius = ((float)WINDOW_WIDTH_PX / 2.0f)
-                + (float)(WINDOW_WIDTH_PX - WINDOW_HEIGHT_PX) * uniform_dist(*rng);
+            // radius is in U(LOWEST_RADIUS, HIGHEST_RADIUS)
+            curve_motion.radius = general_uniform_distribution(LOWEST_RADIUS, HIGHEST_RADIUS);
+        }
+        if (curve_motion.direction == 0) {
+            if (uniform_dist(*rng) < PROP_TURNS_RIGHT) {
+                curve_motion.direction = 1;
+            }
+            else {
+                curve_motion.direction = 2;
+            }
         }
 
-        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.angle),
-            curve_motion.radius * omega * cos(curve_motion.angle)};
+        float relative_uncertainty = general_uniform_distribution(LOWEST_UNCERTAINTY + 1.0f,
+            HIGHEST_UNCERTAINTY + 1.0f);
+
+        if (curve_motion.direction == 1) {
+            motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.angle) * relative_uncertainty,
+                curve_motion.radius * omega * cos(curve_motion.angle) * relative_uncertainty }; // turn right
+        }
+        else {
+            motion.velocity = { curve_motion.radius * omega * sin(curve_motion.angle) * relative_uncertainty,
+                curve_motion.radius * omega * cos(curve_motion.angle) * relative_uncertainty }; // turn left
+        }
+;
     }
 }
 
@@ -139,4 +153,10 @@ void MovementSystem::enforce_boundaries(Entity entity, Motion& motion, float ela
         motion.position.y = max_y;
         motion.velocity.y = 0.f;
     }
+}
+
+// precondition: upper_bound >= lower_bound
+// postcondition: produce a value of random variable in (lower_bound, upper_bound)
+float MovementSystem::general_uniform_distribution(float lower_bound, float upper_bound) {
+    return lower_bound + (upper_bound - lower_bound) * uniform_dist(*rng);
 }
