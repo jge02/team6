@@ -219,12 +219,16 @@ void WorldSystem::restart_game() {
 	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
 		TEXTURE_ASSET_ID::BACKGROUND_1, -0.01f);
 	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
-		TEXTURE_ASSET_ID::DARKSTARTS, -0.02f); // Layer 1£¬Slow speed 
+		TEXTURE_ASSET_ID::DARKSTARTS, -0.02f); // Layer 1 Slow speed 
 	createBackground(renderer, { window_width_px / 2.f, window_height_px / 2.f },
-		TEXTURE_ASSET_ID::PLANTS, -0.05f); // Layer £¬Middle speed 
-	printf("[draw] SCROLLING_BACKGROUND\n");
+		TEXTURE_ASSET_ID::PLANTS, -0.05f); // Layer 2 Middle speed
 
-
+	// Log scrolling background only once
+	static bool scrolling_background_logged = false;
+	if (!scrolling_background_logged) {
+		printf("[ScrollingBackground] -> Active.\n");
+		scrolling_background_logged = true;
+	}
 
 	// create a new Player
 	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
