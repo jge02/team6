@@ -51,8 +51,8 @@ struct Motion {
 };
 
 struct CurveMotion {
-	float radius = 100000.0f;
-	float theta = 0.0f;
+	float radius = CURVE_MOTION_RADIUS;
+	float angle = 0.0f;
 };
 
 // Stucture to store collision information

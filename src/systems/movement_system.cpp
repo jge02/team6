@@ -1,5 +1,6 @@
 #include "movement_system.hpp"
 #include "input_system.hpp"
+#include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include <cmath>
@@ -9,7 +10,10 @@ using namespace GameConfig;
 
 extern ECSRegistry registry;
 
-MovementSystem::MovementSystem() {}
+MovementSystem::MovementSystem(std::default_random_engine* rng)
+    : rng(rng)
+    , uniform_dist(0.f, 1.f) {
+}
 
 void MovementSystem::update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
                                              float window_width_px, float window_height_px) {
@@ -72,13 +76,19 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
         // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
         const float omega = v_target / std::max(1e-6f, curve_motion.radius);
 
-        curve_motion.theta += omega * (elapsed_ms / 1000.f);
+        curve_motion.angle += omega * (elapsed_ms / 1000.f);
 
         Motion& motion = registry.motions.get(entity);
 
-        curve_motion.radius = WINDOW_HEIGHT_PX;
-        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.theta),
-            curve_motion.radius * omega * cos(curve_motion.theta)};
+        // Do not change the radius of circulat motion of existant cruisers
+        if (curve_motion.radius == CURVE_MOTION_RADIUS) {
+            // radius is in U(720, 1310)
+            curve_motion.radius = ((float)WINDOW_WIDTH_PX / 2.0f)
+                + (float)(WINDOW_WIDTH_PX - WINDOW_HEIGHT_PX) * uniform_dist(*rng);
+        }
+
+        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.angle),
+            curve_motion.radius * omega * cos(curve_motion.angle)};
     }
 }
 

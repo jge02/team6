@@ -35,7 +35,7 @@ WorldSystem::WorldSystem() {
 	spawning_system = new SpawningSystem(&rng);
 	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
-	movement_system = new MovementSystem();
+	movement_system = new MovementSystem(&rng);
 	cleanup_system = new CleanupSystem();
 	score_system = nullptr; // Initialized in create_window
 	audio_system = new AudioSystem();
