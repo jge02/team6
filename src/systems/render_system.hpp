@@ -32,7 +32,11 @@ class RenderSystem {
 	const std::array<std::string, texture_count> texture_paths = {
 			textures_path("green_fish.png"),
 			textures_path("cruiser.png"),
-			textures_path("player_1.png") };
+			textures_path("player_1.png"),
+			textures_path("dark_stars.png"),
+			textures_path("plants.png"),
+			textures_path("background_1.png")
+			};
 
 	std::array<GLuint, effect_count> effects;
 	// Make sure these paths remain in sync with the associated enumerators.
@@ -41,7 +45,8 @@ class RenderSystem {
 		shader_path("egg"),
 		shader_path("salmon"),
 		shader_path("textured"),
-		shader_path("water") };
+		shader_path("water"),
+		shader_path("scrolling_background") };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;

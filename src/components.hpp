@@ -116,6 +116,14 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
+// Speed of scrolling backgrounds
+struct ScrollSpeed 
+{
+	float vertical = 0.f;
+	float horizontal = 0.f;
+};
+
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -144,7 +152,10 @@ enum class TEXTURE_ASSET_ID {
 	FISH = 0,
 	CRUISER = FISH + 1,
 	PLAYER_1 = CRUISER + 1,
-	TEXTURE_COUNT = PLAYER_1 + 1
+	DARKSTARTS = PLAYER_1 + 1,
+	PLANTS = DARKSTARTS + 1,
+	BACKGROUND_1 = PLANTS + 1,
+	TEXTURE_COUNT = BACKGROUND_1 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -154,7 +165,8 @@ enum class EFFECT_ASSET_ID {
 	SALMON = EGG + 1,
 	TEXTURED = SALMON + 1,
 	WATER = TEXTURED + 1,
-	EFFECT_COUNT = WATER + 1
+	SCROLLING_BACKGROUND = WATER + 1,
+	EFFECT_COUNT = SCROLLING_BACKGROUND + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 

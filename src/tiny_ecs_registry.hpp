@@ -27,7 +27,8 @@ public:
 	ComponentContainer<Bullet> bullets;
 	ComponentContainer<GunPoint> gunPoints;
 	ComponentContainer<Survivable> survivables;
-
+	ComponentContainer<ScrollSpeed> scrollSpeeds;
+	
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -48,6 +49,7 @@ public:
 		registry_list.push_back(&bullets);
 		registry_list.push_back(&gunPoints);
 		registry_list.push_back(&survivables);
+		registry_list.push_back(&scrollSpeeds);
 	}
 
 	void clear_all_components() {
