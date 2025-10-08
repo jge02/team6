@@ -11,7 +11,7 @@ layout(location = 0) out vec4 color;
 vec2 distort(vec2 uv) 
 {
 	float wave_x = 0.001 * sin(time * 0.5 + uv.x);
-	float wave_y = 0.001 * cos(time * 0.75 + uv.y);
+	float wave_y = 0.001 * cos(time * 0.25 + uv.y);
 
 	// Fade out distortion near edges
 	float edge_x = smoothstep(0.01, 0.15, uv.x) * smoothstep(0.01, 0.15, 1.0 - uv.x);
