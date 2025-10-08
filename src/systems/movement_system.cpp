@@ -80,7 +80,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
         Motion& motion = registry.motions.get(entity);
 
-        // Do not change the radius of circulat motion of existant cruisers
+        // Do not change the radius of circular motion of existant cruisers
         if (curve_motion.radius == CURVE_MOTION_RADIUS) {
             // radius is in U(720, 1310)
             curve_motion.radius = ((float)WINDOW_WIDTH_PX / 2.0f)
