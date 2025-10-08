@@ -134,7 +134,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		glUniform1f(vscroll_loc, v_speed);
 		glUniform1f(hscroll_loc, h_speed);
 		gl_has_errors();
-		printf("[draw] SCROLLING_BACKGROUND\n");
+	
 	}
 
 	else
