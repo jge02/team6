@@ -1,6 +1,7 @@
 #include "cleanup_system.hpp"
 #include "audio_system.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
 #include <cmath>
 
 extern ECSRegistry registry;
@@ -80,7 +81,15 @@ void CleanupSystem::update_lightup_effects(float elapsed_ms)
             // Reset color back to normal if entity still has a color component
             if (registry.colors.has(entity))
             {
-                registry.colors.remove(entity);
+                // Reset to alive color for player, remove color for other entities
+                if (registry.players.has(entity))
+                {
+                    registry.colors.get(entity) = GameConfig::PLAYER_ALIVE_COLOR;
+                }
+                else
+                {
+                    registry.colors.remove(entity);
+                }
             }
         }
     }
