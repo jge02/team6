@@ -56,6 +56,32 @@ void MovementSystem::update_player_movement(Entity player, InputSystem* input_sy
     enforce_boundaries(player, motion, elapsed_ms, window_width_px, window_height_px);
 }
 
+void MovementSystem::update_enemies_movement(float elapsed_ms)
+{
+    for (uint i = 0; i < registry.curveMotions.components.size(); i++)
+    {
+        CurveMotion& curve_motion = registry.curveMotions.components[i];
+        Entity entity = registry.curveMotions.entities[i];
+        
+        if (!registry.motions.has(entity))
+            continue;
+
+
+        const float v_target = CRUISER_MOVE_SPEED;
+
+        // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
+        const float omega = v_target / std::max(1e-6f, curve_motion.radius);
+
+        curve_motion.theta += omega * (elapsed_ms / 1000.f);
+
+        Motion& motion = registry.motions.get(entity);
+
+        curve_motion.radius = WINDOW_HEIGHT_PX;
+        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.theta),
+            curve_motion.radius * omega * cos(curve_motion.theta)};
+    }
+}
+
 void MovementSystem::apply_drag(Motion& motion, float elapsed_ms) {
     float elapsed_sec = elapsed_ms / 1000.f;
     if (motion.drag_coef > 0.f && elapsed_sec > 0.f) {  // validate to be positive

@@ -50,6 +50,11 @@ struct Motion {
 	vec2 scale = { 10, 10 };
 };
 
+struct CurveMotion {
+	float radius = 100000.0f;
+	float theta = 0.0f;
+};
+
 // Stucture to store collision information
 struct Collision
 {

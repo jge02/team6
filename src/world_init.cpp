@@ -83,6 +83,9 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	// Setting initial values, scale is negative to make it face the opposite way
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
 
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = CURVE_MOTION_RADIUS;
+
 	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
 	
