@@ -12,7 +12,8 @@ extern ECSRegistry registry;
 
 MovementSystem::MovementSystem(std::default_random_engine* rng)
     : rng(rng)
-    , uniform_dist(0.f, 1.f) {
+    , uniform_dist(0.f, 1.f)
+    , prev_velocity_of_enemy(0.0f, CRUISER_MOVE_SPEED){
 }
 
 void MovementSystem::update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
@@ -72,15 +73,15 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
         const float v_target = CRUISER_MOVE_SPEED;
         // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
-        const float omega = v_target / std::max(1e-6f, curve_motion.radius);
-        curve_motion.angle += omega * (elapsed_ms / 1000.f);
+        const float augular_velocity = v_target / std::max(1e-6f, curve_motion.radius);
+        curve_motion.angle += augular_velocity * (elapsed_ms / 1000.f);
 
         Motion& motion = registry.motions.get(entity);
 
         // Do not change the radius of circular motion of existant cruisers
         if (curve_motion.radius == CURVE_MOTION_RADIUS) {
-            // radius is in U(LOWEST_RADIUS, HIGHEST_RADIUS)
-            curve_motion.radius = general_uniform_distribution(LOWEST_RADIUS, HIGHEST_RADIUS);
+            // radius is in U(LOWEST_RADIUS_OF_CIRCULAR_MOTION, HIGHEST_RADIUS_OF_CIRCULAR_MOTION)
+            curve_motion.radius = uniform_dist(*rng) * (HIGHEST_RADIUS_OF_CIRCULAR_MOTION - LOWEST_RADIUS_OF_CIRCULAR_MOTION) + LOWEST_RADIUS_OF_CIRCULAR_MOTION;
         }
         if (curve_motion.direction == 0) {
             if (uniform_dist(*rng) < PROP_TURNS_RIGHT) {
@@ -91,18 +92,27 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             }
         }
 
-        float relative_uncertainty = general_uniform_distribution(LOWEST_UNCERTAINTY + 1.0f,
-            HIGHEST_UNCERTAINTY + 1.0f);
+        // relative_uncertainty is in U(LOWEST_UNCERTAINTY_OF_ENEMY_VELOCITY, HIGHEST_UNCERTAINTY_OF_ENEMY_VELOCITY)
+        float relative_uncertainty = uniform_dist(*rng) * (HIGHEST_UNCERTAINTY_OF_ENEMY_VELOCITY - LOWEST_UNCERTAINTY_OF_ENEMY_VELOCITY) + (LOWEST_UNCERTAINTY_OF_ENEMY_VELOCITY + 1);
+
+        vec2 next_velocity_of_enemy;
 
         if (curve_motion.direction == 1) {
-            motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.angle) * relative_uncertainty,
-                curve_motion.radius * omega * cos(curve_motion.angle) * relative_uncertainty }; // turn right
+            next_velocity_of_enemy = { -curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
+                curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty }; // turn right
         }
         else {
-            motion.velocity = { curve_motion.radius * omega * sin(curve_motion.angle) * relative_uncertainty,
-                curve_motion.radius * omega * cos(curve_motion.angle) * relative_uncertainty }; // turn left
+            next_velocity_of_enemy = { curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
+                curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty }; // turn left
         }
-;
+        
+        // Doing interpolation
+        float elapsed_sec = elapsed_ms / 1000.f;
+        motion.velocity = hermite_interpolation(prev_velocity_of_enemy.x, prev_velocity_of_enemy.y,
+            next_velocity_of_enemy.x, next_velocity_of_enemy.y, elapsed_sec);
+
+        // Update prev_velocity_of_enemy
+        prev_velocity_of_enemy = next_velocity_of_enemy;
     }
 }
 
@@ -155,8 +165,19 @@ void MovementSystem::enforce_boundaries(Entity entity, Motion& motion, float ela
     }
 }
 
-// precondition: upper_bound >= lower_bound
-// postcondition: produce a value of random variable in (lower_bound, upper_bound)
-float MovementSystem::general_uniform_distribution(float lower_bound, float upper_bound) {
-    return lower_bound + (upper_bound - lower_bound) * uniform_dist(*rng);
+
+// Hermite helper
+inline vec2 MovementSystem::hermite_interpolation(float x0, float y0, float x1, float y1, float delta_t) {
+    float s = delta_t * delta_t * (3.f - 2.f * delta_t);
+
+    float s0 = sqrt(x0 * x0 + y0 * y0);
+    float s1 = sqrt(x1 * x1 + y1 * y1);
+    float sp = (1.f - s) * s0 + s * s1;
+
+    float a0 = std::atan2(y0, x0);
+    float a1 = std::atan2(y1, x1);
+    float d = std::atan2(std::sin(a1 - a0), std::cos(a1 - a0));
+    float a = a0 + s * d;
+
+    return sp * glm::vec2(std::cos(a), std::sin(a));
 }

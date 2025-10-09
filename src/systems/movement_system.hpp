@@ -22,8 +22,9 @@ private:
     void apply_drag(Motion& motion, float elapsed_ms);
     void enforce_boundaries(Entity entity, Motion& motion, float elapsed_ms,
                            float window_width_px, float window_height_px);
-    float general_uniform_distribution(float lower_bound, float upper_bound);
+    inline vec2 hermite_interpolation(float p0, float m0, float p1, float m1, float t);
 
     std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;
+    glm::vec2 prev_velocity_of_enemy;
 };
