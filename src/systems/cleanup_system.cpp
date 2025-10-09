@@ -20,6 +20,12 @@ void CleanupSystem::remove_offscreen_entities(float window_width_px, float windo
         Motion &motion = motions_registry.components[i];
         Entity entity = motions_registry.entities[i];
 
+        // Don't remove player
+        if (registry.players.has(entity))
+        {
+            continue;
+        }
+
         // Remove if off any edge
         bool should_remove = motion.position.x + 2 * abs(motion.scale.x) < 0.f ||
                              motion.position.x - 2 * abs(motion.scale.x) > window_width_px ||
