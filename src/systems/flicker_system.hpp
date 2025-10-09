@@ -3,7 +3,8 @@
 #include "tiny_ecs.hpp"
 #include "components.hpp"
 
-
-struct FlickerSystem {
+class FlickerSystem {
+public:
+    FlickerSystem();
     void update_flicker(float elapsed_ms);
 };
