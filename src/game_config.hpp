@@ -17,7 +17,7 @@ namespace GameConfig {
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
     const float PLAYER_DEATH_FLOAT_SPEED = 100.f;
-    const float PLAYER_1_WIDTH = 120.f; // ÔÛÃÇplayerÏÈÔÝÊ±ÓÃÕâ¸ö¼òµ¥µÄabºÐ×öÅö×²¼ì²â    
+    const float PLAYER_1_WIDTH = 120.f; // ï¿½ï¿½ï¿½ï¿½playerï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½òµ¥µï¿½abï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×²ï¿½ï¿½ï¿½    
     const float PLAYER_1_HEIGHT = 90.f;  // 
 
     // ========== Player Shooting Config ==========
@@ -45,12 +45,11 @@ namespace GameConfig {
 
     // ========== Movement Config ==========
     const float SCREEN_BOUNDARY_MARGIN = 10.f;
-    const float CURVE_MOTION_RADIUS = 2000.0f;
-    const float LOWEST_RADIUS_OF_CIRCULAR_MOTION = CURVE_MOTION_RADIUS / 2.0f;
-    const float HIGHEST_RADIUS_OF_CIRCULAR_MOTION = CURVE_MOTION_RADIUS;
-    const float PROP_TURNS_RIGHT = 0.5f;
-    const float LOWEST_UNCERTAINTY_OF_ENEMY_VELOCITY = -0.01f;
-    const float HIGHEST_UNCERTAINTY_OF_ENEMY_VELOCITY = 0.01f;
+    const float HIGHEST_CURVE_MOTION_RADIUS = 2000.f;
+    const float LOWEST_CURVE_MOTION_RADIUS = HIGHEST_CURVE_MOTION_RADIUS / 2.0f;
+    const float PROB_TURNS_RIGHT = 0.5f;    // probability of turning right
+    const float LOWEST_ENEMY_VELOCITY_UNCERTAINTY = -0.01f;
+    const float HIGHEST_ENEMY_VELOCITY_UNCERTAINTY = 0.01f;
 
     // ========== Bullet Config ==========
     const vec2 BULLET_SIZE = vec2({ 20.f, 20.f });

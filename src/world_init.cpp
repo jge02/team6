@@ -17,7 +17,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
-	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });//	ÏÈÓÃ¼òµ¥µÄABºÐ×öÄÇ¸öÅö×²
+	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });//	ï¿½ï¿½ï¿½Ã¼òµ¥µï¿½ABï¿½ï¿½ï¿½ï¿½ï¿½Ç¸ï¿½ï¿½ï¿½×²
 
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
@@ -84,7 +84,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
 
 	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
-	curveMotion.radius = CURVE_MOTION_RADIUS;
+	curveMotion.radius = HIGHEST_CURVE_MOTION_RADIUS;
 
 	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
