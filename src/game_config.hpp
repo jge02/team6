@@ -45,7 +45,11 @@ namespace GameConfig {
 
     // ========== Movement Config ==========
     const float SCREEN_BOUNDARY_MARGIN = 10.f;
-    const float CURVE_MOTION_RADIUS = 100000.0f;
+    const float HIGHEST_CURVE_MOTION_RADIUS = 2000.f;
+    const float LOWEST_CURVE_MOTION_RADIUS = HIGHEST_CURVE_MOTION_RADIUS / 2.0f;
+    const float PROB_TURNS_RIGHT = 0.5f;    // probability of turning right
+    const float LOWEST_ENEMY_VELOCITY_UNCERTAINTY = -0.01f;
+    const float HIGHEST_ENEMY_VELOCITY_UNCERTAINTY = 0.01f;
 
     // ========== Bullet Config ==========
     const vec2 BULLET_SIZE = vec2({ 20.f, 20.f });

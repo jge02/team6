@@ -1,5 +1,6 @@
 #include "movement_system.hpp"
 #include "input_system.hpp"
+#include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include <cmath>
@@ -9,29 +10,32 @@ using namespace GameConfig;
 
 extern ECSRegistry registry;
 
-MovementSystem::MovementSystem() {}
+MovementSystem::MovementSystem(std::default_random_engine *rng)
+    : rng(rng), uniform_dist(0.f, 1.f), prev_velocity_of_enemy(0.0f, CRUISER_MOVE_SPEED) {}
 
-void MovementSystem::update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
-                                             float window_width_px, float window_height_px) {
+void MovementSystem::update_player_movement(Entity player, InputSystem *input_system, float elapsed_ms,
+                                            float window_width_px, float window_height_px)
+{
     if (!registry.motions.has(player))
         return;
-    
-    Motion& motion = registry.motions.get(player);
+
+    Motion &motion = registry.motions.get(player);
 
     if (registry.deathTimers.has(player))
         return;
-    
+
     // Update player angle to always face the mouse pointer
     vec2 mouse_pos = input_system->get_mouse_position();
     vec2 player_to_mouse = mouse_pos - motion.position;
     float distance_squared = player_to_mouse.x * player_to_mouse.x + player_to_mouse.y * player_to_mouse.y;
-    if (distance_squared > 0.001f) {
+    if (distance_squared > 0.001f)
+    {
         motion.angle = atan2f(player_to_mouse.y, player_to_mouse.x);
     }
-    
+
     // Get movement input from input system
     auto key_states = input_system->get_movement_keys();
-    vec2 input_vel_dir = { 0.f, 0.f };  // velocity input for direction only
+    vec2 input_vel_dir = {0.f, 0.f}; // velocity input for direction only
 
     if (key_states.right)
         input_vel_dir += vec2(1.f, 0.f);
@@ -43,11 +47,13 @@ void MovementSystem::update_player_movement(Entity player, InputSystem* input_sy
         input_vel_dir += vec2(0.f, 1.f);
 
     float magnitude = length(input_vel_dir);
-    if (magnitude > 0.f) {
-        input_vel_dir /= magnitude;  // normalize
+    if (magnitude > 0.f)
+    {
+        input_vel_dir /= magnitude; // normalize
         motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
     }
-    else {
+    else
+    {
         // Apply drag when no input
         apply_drag(motion, elapsed_ms);
     }
@@ -60,43 +66,79 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 {
     for (uint i = 0; i < registry.curveMotions.components.size(); i++)
     {
-        CurveMotion& curve_motion = registry.curveMotions.components[i];
+        CurveMotion &curve_motion = registry.curveMotions.components[i];
         Entity entity = registry.curveMotions.entities[i];
-        
+
         if (!registry.motions.has(entity))
             continue;
 
-
         const float v_target = CRUISER_MOVE_SPEED;
-
         // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
-        const float omega = v_target / std::max(1e-6f, curve_motion.radius);
+        const float augular_velocity = v_target / std::max(1e-6f, curve_motion.radius);
+        curve_motion.angle += augular_velocity * (elapsed_ms / 1000.f);
 
-        curve_motion.theta += omega * (elapsed_ms / 1000.f);
+        Motion &motion = registry.motions.get(entity);
 
-        Motion& motion = registry.motions.get(entity);
+        // radius is in U(LOWEST_CURVE_MOTION_RADIUS, HIGHEST_CURVE_MOTION_RADIUS)
+        curve_motion.radius = uniform_dist(*rng) * (HIGHEST_CURVE_MOTION_RADIUS - LOWEST_CURVE_MOTION_RADIUS) + LOWEST_CURVE_MOTION_RADIUS;
 
-        curve_motion.radius = WINDOW_HEIGHT_PX;
-        motion.velocity = { -curve_motion.radius * omega * sin(curve_motion.theta),
-            curve_motion.radius * omega * cos(curve_motion.theta)};
+        if (curve_motion.direction == 0)
+        {
+            if (uniform_dist(*rng) < PROB_TURNS_RIGHT)
+            {
+                curve_motion.direction = 1;
+            }
+            else
+            {
+                curve_motion.direction = 2;
+            }
+        }
+
+        // relative_uncertainty is in U(LOWEST_ENEMY_VELOCITY_UNCERTAINTY, HIGHEST_ENEMY_VELOCITY_UNCERTAINTY)
+        float relative_uncertainty = uniform_dist(*rng) * (HIGHEST_ENEMY_VELOCITY_UNCERTAINTY - LOWEST_ENEMY_VELOCITY_UNCERTAINTY) + (LOWEST_ENEMY_VELOCITY_UNCERTAINTY + 1);
+
+        vec2 next_velocity_of_enemy;
+
+        if (curve_motion.direction == 1)
+        {
+            next_velocity_of_enemy = {-curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
+                                      curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty}; // turn right
+        }
+        else
+        {
+            next_velocity_of_enemy = {curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
+                                      curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty}; // turn left
+        }
+
+        // Doing interpolation
+        float elapsed_sec = elapsed_ms / 1000.f;
+        motion.velocity = hermite_interpolation(prev_velocity_of_enemy.x, prev_velocity_of_enemy.y,
+                                                next_velocity_of_enemy.x, next_velocity_of_enemy.y, elapsed_sec);
+
+        // Update prev_velocity_of_enemy
+        prev_velocity_of_enemy = next_velocity_of_enemy;
     }
 }
 
-void MovementSystem::apply_drag(Motion& motion, float elapsed_ms) {
+void MovementSystem::apply_drag(Motion &motion, float elapsed_ms)
+{
     float elapsed_sec = elapsed_ms / 1000.f;
-    if (motion.drag_coef > 0.f && elapsed_sec > 0.f) {  // validate to be positive
+    if (motion.drag_coef > 0.f && elapsed_sec > 0.f)
+    { // validate to be positive
         float speed = length(motion.velocity);
-        if (speed > 0.f) {
+        if (speed > 0.f)
+        {
             float drag_factor = std::max(0.f, 1.f - motion.drag_coef * elapsed_sec);
             motion.velocity *= drag_factor;
-            if (length(motion.velocity) < 1.f)  // threshold to zero
+            if (length(motion.velocity) < 1.f) // threshold to zero
                 motion.velocity -= motion.velocity;
         }
     }
 }
 
-void MovementSystem::enforce_boundaries(Entity entity, Motion& motion, float elapsed_ms,
-                                         float window_width_px, float window_height_px) {
+void MovementSystem::enforce_boundaries(Entity entity, Motion &motion, float elapsed_ms,
+                                        float window_width_px, float window_height_px)
+{
     float half_width = abs(motion.scale.x) * 0.5f;
     float half_height = abs(motion.scale.y) * 0.5f;
 
@@ -112,21 +154,42 @@ void MovementSystem::enforce_boundaries(Entity entity, Motion& motion, float ela
     float next_y = motion.position.y + motion.velocity.y * step_seconds;
 
     // If moving out of bounds, stop movement in that direction
-    if (next_x < min_x) {
+    if (next_x < min_x)
+    {
         motion.position.x = min_x;
         motion.velocity.x = 0.f;
     }
-    else if (next_x > max_x) {
+    else if (next_x > max_x)
+    {
         motion.position.x = max_x;
         motion.velocity.x = 0.f;
     }
 
-    if (next_y < min_y) {
+    if (next_y < min_y)
+    {
         motion.position.y = min_y;
         motion.velocity.y = 0.f;
     }
-    else if (next_y > max_y) {
+    else if (next_y > max_y)
+    {
         motion.position.y = max_y;
         motion.velocity.y = 0.f;
     }
+}
+
+// Hermite helper
+inline vec2 MovementSystem::hermite_interpolation(float x0, float y0, float x1, float y1, float delta_t)
+{
+    float s = delta_t * delta_t * (3.f - 2.f * delta_t);
+
+    float s0 = sqrt(x0 * x0 + y0 * y0);
+    float s1 = sqrt(x1 * x1 + y1 * y1);
+    float sp = (1.f - s) * s0 + s * s1;
+
+    float a0 = std::atan2(y0, x0);
+    float a1 = std::atan2(y1, x1);
+    float d = std::atan2(std::sin(a1 - a0), std::cos(a1 - a0));
+    float a = a0 + s * d;
+
+    return sp * glm::vec2(std::cos(a), std::sin(a));
 }
