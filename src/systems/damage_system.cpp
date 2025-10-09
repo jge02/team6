@@ -71,6 +71,7 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 {
 	if (!registry.deathTimers.has(player)) {
 		registry.deathTimers.emplace(player);
+		registry.lightUps.remove(player); // remove light up on death
 		
 		if (audio_system != nullptr) {
 			audio_system->play_sound("death");
@@ -84,6 +85,10 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		}
 		
 		if (registry.colors.has(player)) {
+			registry.colors.get(player) = PLAYER_DEATH_COLOR;
+		}
+		else {
+			registry.colors.emplace(player, PLAYER_DEATH_COLOR);
 			registry.colors.get(player) = PLAYER_DEATH_COLOR;
 		}
 	}
