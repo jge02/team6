@@ -101,6 +101,15 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 			GEOMETRY_BUFFER_ID::SPRITE
 		});
 
+
+	
+	FlickerOpacity& f = registry.flickerOpacities.emplace(entity);
+	f.period_ms = 1200.f;
+	f.minimum_alpha = 0.15f;
+	f.maximum_alpha = 1.0f;
+	f.enabled = true;
+	f.alpha = 1.f; 
+
 	return entity;
 }
 

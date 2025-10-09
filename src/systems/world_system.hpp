@@ -12,6 +12,7 @@
 #include <SDL_mixer.h>
 
 #include "render_system.hpp"
+#include "flicker_system.hpp"
 
 // Forward declarations
 class DamageSystem;
@@ -22,6 +23,7 @@ class AudioSystem;
 class MovementSystem;
 class CleanupSystem;
 class ScoreSystem;
+class FlickerSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -69,6 +71,7 @@ private:
 	CleanupSystem* cleanup_system;
 	ScoreSystem* score_system;
 	AudioSystem* audio_system;
+	FlickerSystem* flicker_system;
 	float current_speed;
 	Entity player;
 
