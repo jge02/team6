@@ -17,7 +17,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
-	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });//	���ü򵥵�AB�����Ǹ���ײ
+	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });
 
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
@@ -175,13 +175,13 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::EGG,
+			TEXTURE_ASSET_ID::BULLET_1, //change to BULLET_1 or BULLET_XXX for future new type of bullet
+			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		});
 	
 	// Set bullet color
-	registry.colors.insert(entity, vec3(1.f, 0.8f, 0.2f));
+	registry.colors.insert(entity, vec3(1.f));
 
 	return entity;
 }

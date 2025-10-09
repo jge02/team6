@@ -7,11 +7,11 @@ uniform float darken_screen_factor;
 in vec2 texcoord;
 
 layout(location = 0) out vec4 color;
-
+	
 vec2 distort(vec2 uv) 
 {
-	float wave_x = sin(uv.x + time * 1.5) * 0.0003;
-	float wave_y = cos(uv.y + time * 2.0) * 0.0003;
+	float wave_x = 0.001 * sin(time * 0.5 + uv.x);
+	float wave_y = 0.001 * cos(time * 0.25 + uv.y);
 
 	// Fade out distortion near edges
 	float edge_x = smoothstep(0.01, 0.15, uv.x) * smoothstep(0.01, 0.15, 1.0 - uv.x);

@@ -35,7 +35,9 @@ class RenderSystem {
 			textures_path("player_1.png"),
 			textures_path("dark_stars.png"),
 			textures_path("plants.png"),
-			textures_path("background_1.png")
+			textures_path("background_1.png"),
+			textures_path("bullet_1.png"),
+			textures_path("bullet_2.png")
 			};
 
 	std::array<GLuint, effect_count> effects;
