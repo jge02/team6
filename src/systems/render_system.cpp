@@ -42,6 +42,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	{
 		GLint in_position_loc = glGetAttribLocation(program, "in_position");
 		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+		GLint alpha_uloc = glGetUniformLocation(program, "alpha");
+
 		gl_has_errors();
 		assert(in_texcoord_loc >= 0);
 
@@ -55,6 +57,15 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex),
 			(void *)sizeof(
 				vec3)); // note the stride to skip the preceeding vertex position
+
+		
+		float alpha = 1.0f; 
+		if (registry.flickerOpacities.has(entity)) { 
+			alpha = registry.flickerOpacities.get(entity).alpha;
+		}
+		if (alpha_uloc >= 0) glUniform1f(alpha_uloc, alpha);
+
+		gl_has_errors();
 
 		// Enabling and binding texture to slot 0
 		glActiveTexture(GL_TEXTURE0);

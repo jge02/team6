@@ -124,6 +124,16 @@ struct ScrollSpeed
 	float horizontal = 0.f;
 };
 
+// Enable for adjusting transparency
+struct FlickerOpacity {
+	float alpha = 1.f;      
+	float elapsed_ms = 0.f;     
+	float period_ms = 1200.f;  
+	float minimum_alpha = 0.25f;   
+	float maximum_alpha = 1.0f;   
+	bool  enabled = true;   
+};
+
 
 /**
  * The following enumerators represent global identifiers refering to graphic
