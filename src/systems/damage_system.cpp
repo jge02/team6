@@ -80,7 +80,7 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		if (registry.motions.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.angle = (float)M_PI;
-			motion.velocity = { 0.f, PLAYER_DEATH_SINK_SPEED };
+			motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
 		}
 		
 		// Ensure death color is set (insert if doesn't exist, robustness)
