@@ -51,8 +51,9 @@ struct Motion {
 };
 
 struct CurveMotion {
-	float radius = 100000.0f;
-	float theta = 0.0f;
+	float radius = HIGHEST_CURVE_MOTION_RADIUS;
+	float angle = 0.0f;
+	int direction = 0; // 0 for no direction, 1 for turning right, 2 for turning left
 };
 
 // Edge for 2D mesh-based collision detection
@@ -137,6 +138,16 @@ struct ScrollSpeed
 {
 	float vertical = 0.f;
 	float horizontal = 0.f;
+};
+
+// Enable for adjusting transparency
+struct FlickerOpacity {
+	float alpha = 1.f;      
+	float elapsed_ms = 0.f;     
+	float period_ms = 1200.f;  
+	float minimum_alpha = 0.25f;   
+	float maximum_alpha = 1.0f;   
+	bool  enabled = true;   
 };
 
 

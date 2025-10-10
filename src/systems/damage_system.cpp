@@ -95,6 +95,7 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 {
 	if (!registry.deathTimers.has(player)) {
 		registry.deathTimers.emplace(player);
+		registry.lightUps.remove(player); // remove light up on death
 		
 		if (audio_system != nullptr) {
 			audio_system->play_sound("death");
@@ -104,7 +105,7 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		if (registry.motions.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.angle = (float)M_PI;
-			motion.velocity = { 0.f, -PLAYER_DEATH_FLOAT_SPEED };
+			motion.velocity = { 0.f, PLAYER_DEATH_SINK_SPEED };
 		}
 		
 		// Ensure death color is set (insert if doesn't exist, robustness)
@@ -112,6 +113,10 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 			registry.colors.get(player) = PLAYER_DEATH_COLOR;
 		} else {
 			registry.colors.insert(player, PLAYER_DEATH_COLOR);
+		}
+		else {
+			registry.colors.emplace(player, PLAYER_DEATH_COLOR);
+			registry.colors.get(player) = PLAYER_DEATH_COLOR;
 		}
 	}
 }

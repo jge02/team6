@@ -19,7 +19,9 @@
 #include "cleanup_system.hpp"
 #include "score_system.hpp"
 #include "audio_system.hpp"
+#include "flicker_system.hpp"
 #include "game_config.hpp"
+
 
 using namespace GameConfig;
 
@@ -35,10 +37,11 @@ WorldSystem::WorldSystem() {
 	spawning_system = new SpawningSystem(&rng);
 	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
-	movement_system = new MovementSystem();
+	movement_system = new MovementSystem(&rng);
 	cleanup_system = new CleanupSystem();
 	score_system = nullptr; // Initialized in create_window
 	audio_system = new AudioSystem();
+	flicker_system = new FlickerSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -52,6 +55,7 @@ WorldSystem::~WorldSystem() {
 	delete cleanup_system;
 	delete score_system;
 	delete audio_system;
+	delete flicker_system;
 
 	Mix_CloseAudio();
 
@@ -190,6 +194,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Update and remove expired light-up effects
 	cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
+
+	flicker_system->update_flicker(elapsed_ms_since_last_update);
+
 
 	return true;
 }
