@@ -112,9 +112,6 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		if (registry.colors.has(player)) {
 			registry.colors.get(player) = PLAYER_DEATH_COLOR;
 		} else {
-			registry.colors.insert(player, PLAYER_DEATH_COLOR);
-		}
-		else {
 			registry.colors.emplace(player, PLAYER_DEATH_COLOR);
 			registry.colors.get(player) = PLAYER_DEATH_COLOR;
 		}

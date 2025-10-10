@@ -43,6 +43,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		GLint in_position_loc = glGetAttribLocation(program, "in_position");
 		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
 		GLint alpha_uloc = glGetUniformLocation(program, "alpha");
+		GLint light_up_uloc = glGetUniformLocation(program, "light_up");
 
 		gl_has_errors();
 		assert(in_texcoord_loc >= 0);
@@ -64,6 +65,10 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			alpha = registry.flickerOpacities.get(entity).alpha;
 		}
 		if (alpha_uloc >= 0) glUniform1f(alpha_uloc, alpha);
+
+		// Set light up uniform
+		int is_light_up = registry.lightUps.has(entity) ? 1 : 0;
+		if (light_up_uloc >= 0) glUniform1i(light_up_uloc, is_light_up);
 
 		gl_has_errors();
 
