@@ -257,6 +257,7 @@ void WorldSystem::handle_collisions() {
 		Entity entity_other = collisionsRegistry.components[i].other;
 
 		// Handle Player - Eatable collisions
+		// Check both directions since collision is only added once
 		if (registry.players.has(entity) && registry.eatables.has(entity_other)) {
 			if (!registry.deathTimers.has(entity)) {
 				// eat sound, award point, set the LightUp timer
@@ -269,6 +270,23 @@ void WorldSystem::handle_collisions() {
 				}
 				else {
 					LightUp& glow = registry.lightUps.emplace(entity);
+					glow.counter_ms = LIGHTUP_DURATION_MS;
+				}
+			}
+		}
+		// Check reverse direction: eatable entity vs player
+		else if (registry.eatables.has(entity) && registry.players.has(entity_other)) {
+			if (!registry.deathTimers.has(entity_other)) {
+				// eat sound, award point, set the LightUp timer
+				registry.remove_all_components_of(entity);
+				audio_system->play_sound("eat");
+				score_system->add_points(1);
+
+				if (registry.lightUps.has(entity_other)) {
+					registry.lightUps.get(entity_other).counter_ms = LIGHTUP_DURATION_MS;
+				}
+				else {
+					LightUp& glow = registry.lightUps.emplace(entity_other);
 					glow.counter_ms = LIGHTUP_DURATION_MS;
 				}
 			}

@@ -118,3 +118,38 @@ bool Mesh::loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out
 
 	return true;
 }
+
+// Generate a 2D mesh-based bounding box from vertex data and indices
+// Extracts edges from triangles and calculates 2D edge normals
+MeshBoundingBox generateMeshBoundingBox(const std::vector<ColoredVertex>& vertices, const std::vector<uint16_t>& indices)
+{
+	MeshBoundingBox bbox;
+	
+	// Process triangles (indices are in groups of 3) and extract their edges
+	for (size_t i = 0; i + 2 < indices.size(); i += 3)
+	{
+		// Get the three vertices of the triangle (use only x,y for 2D)
+		vec2 v0 = vec2(vertices[indices[i]].position.x, vertices[indices[i]].position.y);
+		vec2 v1 = vec2(vertices[indices[i + 1]].position.x, vertices[indices[i + 1]].position.y);
+		vec2 v2 = vec2(vertices[indices[i + 2]].position.x, vertices[indices[i + 2]].position.y);
+		
+		// Create three edges from the triangle
+		Edge edges[3];
+		edges[0].vertices[0] = v0; edges[0].vertices[1] = v1;
+		edges[1].vertices[0] = v1; edges[1].vertices[1] = v2;
+		edges[2].vertices[0] = v2; edges[2].vertices[1] = v0;
+		
+		// Calculate edge normals (perpendicular to edge, pointing outward)
+		for (int j = 0; j < 3; j++)
+		{
+			vec2 edge_vec = edges[j].vertices[1] - edges[j].vertices[0];
+			// Normal is perpendicular to edge (rotate 90 degrees counter-clockwise)
+			vec2 normal = vec2(-edge_vec.y, edge_vec.x);
+			edges[j].normal = glm::normalize(normal);
+			
+			bbox.edges.push_back(edges[j]);
+		}
+	}
+	
+	return bbox;
+}

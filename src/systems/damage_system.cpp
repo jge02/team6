@@ -24,6 +24,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		Entity entity_other = collisionsRegistry.components[i].other;
 
 		// Bullet collisions with entities who has Survivable component
+		// Check both directions since collision is only added once
 		if (registry.bullets.has(entity) && registry.survivables.has(entity_other)) {
 			Bullet& bullet = registry.bullets.get(entity);
 			
@@ -45,8 +46,31 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				handle_entity_death(entity_other, audio_system, score_system);
 			}
 		}
+		// Check reverse direction: survivable entity vs bullet
+		else if (registry.survivables.has(entity) && registry.bullets.has(entity_other)) {
+			Bullet& bullet = registry.bullets.get(entity_other);
+			
+			// Skip if bullet is hitting its owner
+			if (bullet.owner == entity) {
+				continue;
+			}
+			
+			Survivable& survivable = registry.survivables.get(entity);
+			
+			// Apply damage
+			survivable.health -= bullet.damage;
+			
+			// Remove the bullet
+			registry.remove_all_components_of(entity_other);
+			
+			// Check if entity died
+			if (survivable.health <= 0) {
+				handle_entity_death(entity, audio_system, score_system);
+			}
+		}
 
         // Deadly collisions with player
+        // Check both directions since collision is only added once
         else if ((registry.deadlys.has(entity) && registry.players.has(entity_other)) ||
                  (registry.players.has(entity) && registry.deadlys.has(entity_other))) {
             Entity player = registry.players.has(entity) ? entity : entity_other;
