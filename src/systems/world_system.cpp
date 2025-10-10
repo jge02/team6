@@ -125,13 +125,14 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to open audio device");
 		return nullptr;
 	}
+	
 
 	// Load audio using audio system
-	if (!audio_system->load_music("background", audio_path("music.wav"))) {
+	if (!audio_system->load_music("background", audio_path("background_music.wav"))) {
 		fprintf(stderr, "Failed to load background music\n");
 		return nullptr;
 	}
-	if (!audio_system->load_sound("death", audio_path("death.wav"))) {
+	if (!audio_system->load_sound("death", audio_path("player_death.wav"))) {
 		fprintf(stderr, "Failed to load death sound\n");
 		return nullptr;
 	}
@@ -143,7 +144,11 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
-
+	if (!audio_system->load_sound("enemyDeath", audio_path("enemy_death.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+	
 	score_system = new ScoreSystem(window);
 
 	return window;
