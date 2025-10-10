@@ -4,6 +4,16 @@
 
 using namespace GameConfig;
 
+// Helper function to attach a mesh bounding box to an entity
+void attachMeshBoundingBox(Entity entity, const Mesh& mesh)
+{
+	if (mesh.vertices.size() > 0 && mesh.vertex_indices.size() > 0)
+	{
+		MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+		registry.meshBoundingBoxes.emplace(entity, bbox);
+	}
+}
+
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
@@ -25,6 +35,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.health = PLAYER_MAX_HEALTH;
+	
+	// Attach mesh bounding box for collision detection
+	attachMeshBoundingBox(entity, mesh);
 	
 	registry.renderRequests.insert(
 		entity,
@@ -55,6 +68,10 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 	// Create an (empty) Bug component to be able to refer to all bug
 	registry.eatables.emplace(entity);
+	
+	// Attach mesh bounding box for collision detection
+	attachMeshBoundingBox(entity, mesh);
+	
 	registry.renderRequests.insert(
 		entity,
 		{
@@ -92,6 +109,9 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.health = CRUISER_MAX_HEALTH;
+	
+	// Attach mesh bounding box for collision detection
+	attachMeshBoundingBox(entity, mesh);
 	
 	registry.renderRequests.insert(
 		entity,
@@ -179,6 +199,9 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	// Create a Bullet component to identify this entity as a bullet
 	Bullet& bullet = registry.bullets.emplace(entity);
 	bullet.owner = owner;
+	
+	// Attach mesh bounding box for collision detection
+	attachMeshBoundingBox(entity, mesh);
 
 	/// TODO: Implement bullet rendering
 	registry.renderRequests.insert(
@@ -221,6 +244,9 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = { window_width_px, window_height_px };
+	
+	// Backgrounds don't need collision
+	// attachMeshBoundingBox(entity, mesh);
 
 	registry.renderRequests.insert(entity, {
 		texture,

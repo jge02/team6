@@ -9,6 +9,100 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
+// Transform a 2D point from local space to world space using motion data
+vec2 transformPoint2D(const vec2& localPoint, const Motion& motion)
+{
+	float cos_angle = cos(motion.angle);
+	float sin_angle = sin(motion.angle);
+	
+	// Apply scale
+	vec2 scaled = localPoint * motion.scale;
+	
+	// Apply rotation
+	vec2 rotated = vec2(
+		scaled.x * cos_angle - scaled.y * sin_angle,
+		scaled.x * sin_angle + scaled.y * cos_angle
+	);
+	
+	// Apply translation
+	return rotated + motion.position;
+}
+
+// Transform a 2D vector (like a normal) with rotation only
+vec2 transformVector2D(const vec2& localVector, const Motion& motion)
+{
+	float cos_angle = cos(motion.angle);
+	float sin_angle = sin(motion.angle);
+	
+	// Apply rotation only (no scale or translation for normals)
+	return vec2(
+		localVector.x * cos_angle - localVector.y * sin_angle,
+		localVector.x * sin_angle + localVector.y * cos_angle
+	);
+}
+
+// Check if two 2D line segments intersect
+bool segmentsIntersect(const vec2& a1, const vec2& a2, const vec2& b1, const vec2& b2)
+{
+	vec2 r = a2 - a1;
+	vec2 s = b2 - b1;
+	vec2 q_p = b1 - a1;
+	
+	float r_cross_s = r.x * s.y - r.y * s.x;
+	float q_p_cross_r = q_p.x * r.y - q_p.y * r.x;
+	
+	// Parallel or collinear
+	if (abs(r_cross_s) < 0.0001f) return false;
+	
+	float t = (q_p.x * s.y - q_p.y * s.x) / r_cross_s;
+	float u = q_p_cross_r / r_cross_s;
+	
+	return (t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f);
+}
+
+// 2D Mesh-based collision detection using edges
+bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
+                      const Motion& motion2, const MeshBoundingBox& bbox2,
+                      std::pair<vec2, vec2>& collision_normals)
+{
+	if (!bbox1.is_active || !bbox2.is_active)
+		return false;
+	
+	// Test each edge from bbox1 against each edge from bbox2
+	for (const Edge& edge1 : bbox1.edges)
+	{
+		// Transform edge1 to world space
+		vec2 e1_v0_world = transformPoint2D(edge1.vertices[0], motion1);
+		vec2 e1_v1_world = transformPoint2D(edge1.vertices[1], motion1);
+		
+		for (const Edge& edge2 : bbox2.edges)
+		{
+			// Transform edge2 to world space
+			vec2 e2_v0_world = transformPoint2D(edge2.vertices[0], motion2);
+			vec2 e2_v1_world = transformPoint2D(edge2.vertices[1], motion2);
+			
+			// Check if edges intersect
+			if (segmentsIntersect(e1_v0_world, e1_v1_world, e2_v0_world, e2_v1_world))
+			{
+				// Store the edge normals from both colliding edges
+				// Transform normals to world space (rotation only)
+				vec2 normal1_world = transformVector2D(edge1.normal, motion1);
+				vec2 normal2_world = transformVector2D(edge2.normal, motion2);
+				
+				// Normalize to ensure unit length
+				normal1_world = glm::normalize(normal1_world);
+				normal2_world = glm::normalize(normal2_world);
+				
+				// Store as pair: first from entity1, second from entity2
+				collision_normals = std::make_pair(normal1_world, normal2_world);
+				return true;
+			}
+		}
+	}
+	
+	return false;
+}
+
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
 // if the center point of either object is inside the other's bounding-box-circle. You can
 // surely implement a more accurate detection
@@ -38,7 +132,6 @@ void PhysicsSystem::step(float elapsed_ms)
 		motion.position += motion.velocity * step_seconds;
 	}
 
-	/// TODO: Collision handling
 	// Check for collisions between all moving entities
     ComponentContainer<Motion> &motion_container = registry.motions;
 	for(uint i = 0; i<motion_container.components.size(); i++)
@@ -50,13 +143,37 @@ void PhysicsSystem::step(float elapsed_ms)
 		for(uint j = i+1; j<motion_container.components.size(); j++)
 		{
 			Motion& motion_j = motion_container.components[j];
-			if (collides(motion_i, motion_j))
+			Entity entity_j = motion_container.entities[j];
+			
+			bool collision_detected = false;
+			std::pair<vec2, vec2> collision_normals = std::make_pair(vec2(0), vec2(0));
+			
+			// Check if both entities have mesh bounding boxes
+			bool has_mesh_i = registry.meshBoundingBoxes.has(entity_i);
+			bool has_mesh_j = registry.meshBoundingBoxes.has(entity_j);
+			
+			if (has_mesh_i && has_mesh_j)
 			{
-				Entity entity_j = motion_container.entities[j];
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				// Use 2D mesh-based collision detection with edge normals
+				MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
+				MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
+				collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals);
+			}
+			else
+			{
+				// Fall back to simple circular collision detection
+				collision_detected = collides(motion_i, motion_j);
+			}
+			
+			if (collision_detected)
+			{
+				// Create collision event only once for entity_i
+				// collision_normals.first = normal from entity_i's edge
+				// collision_normals.second = normal from entity_j's edge
+				// Assume: Collision resolution systems will handle both ways appropriately
+				Collision collision_i(entity_j);
+				collision_i.collision_normals = collision_normals;
+				registry.collisions.emplace_with_duplicates(entity_i, collision_i);
 			}
 		}
 	}

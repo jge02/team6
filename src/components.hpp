@@ -56,12 +56,25 @@ struct CurveMotion {
 	int direction = 0; // 0 for no direction, 1 for turning right, 2 for turning left
 };
 
+// Edge for 2D mesh-based collision detection
+struct Edge {
+	vec2 vertices[2]; // Two vertices of the edge (2D)
+	vec2 normal;      // Edge normal for collision response
+};
+
+// Mesh-based bounding box component for 2D polygon collision detection
+struct MeshBoundingBox {
+	std::vector<Edge> edges; // Edges forming the collision mesh boundary
+	bool is_active = true;   // Whether mesh collision detection is active
+};
+
 // Stucture to store collision information
 struct Collision
 {
 	// Note, the first object is stored in the ECS container.entities
 	Entity other; // the second object involved in the collision
-	Collision(Entity& other) { this->other = other; };
+	std::pair<vec2, vec2> collision_normals; // first from this entity, second from other entity
+	Collision(Entity& other) : other(other), collision_normals(vec2(0), vec2(0)) {};
 };
 
 // Data structure for toggling debug mode
@@ -116,6 +129,9 @@ struct Mesh
 	std::vector<ColoredVertex> vertices;
 	std::vector<uint16_t> vertex_indices;
 };
+
+// Generate a mesh-based bounding box from <Mesh>.obj
+MeshBoundingBox generateMeshBoundingBox(const std::vector<ColoredVertex>& vertices, const std::vector<uint16_t>& indices);
 
 // Speed of scrolling backgrounds
 struct ScrollSpeed 
