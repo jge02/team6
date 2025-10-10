@@ -22,5 +22,5 @@ private:
 	void kill_player(Entity player, AudioSystem* audio_system);
 	
 	// Helper
-	void kill_enemy(Entity enemy, ScoreSystem* score_system);
+	void kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSystem* audio_system);
 };
