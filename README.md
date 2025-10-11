@@ -40,10 +40,12 @@ The game features smooth movement, collision feedback, audio cues, and layered p
 ### **Screenshot**
 
 ![Milestone 1 Overview](doc/screenshots/screenshot1.png)
-
 *Shows player and enemy ships in the active battle scene.  
 Enemies spawn randomly from the top of the screen, and the red cruisers follow curved and linear motion paths.  
+The player can move freely using **W/A/S/D**, restart the game with **R**, and exit with **Esc**.  
 The background uses layered parallax scrolling, and enemy bullets fire toward the player with б└30бу dispersion.*
+
+
 
 ![Milestone 1 Overview](doc/screenshots/flicker_opacity.png)
 
@@ -65,6 +67,9 @@ This demonstrates basic 2D transformations (rotation), randomized coded actions,
 *The player ship (center) has turned red after colliding with an enemy bullet(Dead).
 This demonstrates collision detection, damage response, and the color transition*
 
+![Milestone 1 Overview](doc/screenshots/death_with_enemy.png)
+
+*The player ship collides with a red enemy cruiser and turns red upon death.*
 
 ---
 
