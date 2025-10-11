@@ -51,7 +51,7 @@ The background uses layered parallax scrolling, and enemy bullets fire toward th
 
 ![Milestone 1 Overview](doc/screenshots/boundary.png)
 *The player ship (bottom left) is positioned at the edge of the playable area.
-All four sides 〞 top, bottom, left, and right 〞 have collision boundaries.
+All four sides (top, bottom, left, and right) have collision boundaries.
 The player cannot move outside the 1440 &times; 850 px game window (with a 10 px safety margin defined in GameConfig).*
 
 ![Milestone 1 Overview](doc/screenshots/shoot.png)
@@ -94,16 +94,16 @@ This demonstrates collision detection, damage response, and the color transition
 |  [8] | Stability            | **Stable Frame Rate (5 pts)**                        | Frame rate stable &asymp;60 FPS on Windows and macOS. Optimized water effect and texture draw calls to minimize lag.                                                                                  |
 |  [9] | README               | **All Sections Completed (5 pts)**                   | README includes team info, description, user inputs, screenshot, required + creative elements, and build instructions.                                                                          |
 | [10] | Software Engineering | **Test Plan (5 pts)**                                | `/doc/test-plan.pdf` covers all gameplay features and expected results, including angle dispersion and opacity interpolation tests.                                               |
-| [11] | Reporting            | **GitHub Issues (5 pts)**                            | All bugs and enhancements recorded under GitHub Issues with severity tags (P0每P5) and assigned members.                                                                                         |
+| [11] | Reporting            | **GitHub Issues (5 pts)**                            | All bugs and enhancements recorded under GitHub Issues with severity tags (P0 to P5) and assigned members.                                                                                         |
 
 ---
 
 ### **Creative Elements**
- * [1] Simple Rendering Effects 每 Fragment shader receives a dynamic uniform float alpha from C++ to control entity transparency. Produces smooth fade-in/fade-out and short invisibility effects.
+ * [1] Simple Rendering Effects  Fragment shader receives a dynamic uniform float alpha from C++ to control entity transparency. Produces smooth fade-in/fade-out and short invisibility effects.
 
- * [2] Parallax Scrolling Backgrounds 每 Three textured layers (stars, nebula, stone) scroll at different speeds to create real depth instead of flat translation.
+ * [2] Parallax Scrolling Backgrounds  Three textured layers (stars, nebula, stone) scroll at different speeds to create real depth instead of flat translation.
 
- * [23] Audio Feedback 每 Event-based audio system with shooting, collision, and death sounds, plus looping background music.
+ * [23] Audio Feedback Event-based audio system with shooting, collision, and death sounds, plus looping background music.
 
 
 |   #  | Feature                            | Level | Description / Implementation in *Space Defender*                                                                                                                                                                                                                                                                             |
