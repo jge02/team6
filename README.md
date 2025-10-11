@@ -114,16 +114,5 @@ This demonstrates collision detection, damage response, and the color transition
 |  [2] | **Parallax Scrolling Backgrounds** | Basic | Three independent texture layers (stars, nebula, water) scroll at distinct speeds using the `ScrollSpeed` component. Combined movement creates a **depth illusion** instead of simple translation, implementing true parallax scrolling.                                                                                     |
 | [23] | **Audio Feedback**                 | Basic | Added background music and multiple sound effects via `SDL2_mixer`: (1) player shooting, (2) enemy explosion, (3) player death. Background track reflects the battle atmosphere. All sounds are event-triggered within `AudioSystem`.                                                                             |
 
-### **Build & Run**
 
-**Dependencies**  C++14, CMake ¡Ý 3.5, OpenGL, GLFW, GLM, GL3W, stb_image, SDL2_mixer
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-./build/space_defender        # (macOS / Linux)
-build\space_defender.exe      # (Windows)
-```
-
----
 
