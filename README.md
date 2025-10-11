@@ -1,8 +1,6 @@
-
-
 # **Space Defender**
 
-### Team 06 ¨C CPSC 427 Video Game Programming (Fall 2025)
+### Team 06 - CPSC 427 Video Game Programming (Fall 2025)
 
 **Team Members**
 - Ryan Ge (78444452)
@@ -17,7 +15,7 @@
 
 *Space Defender* is a 2D side-scrolling survival shooter built in C++ and OpenGL.
 The player controls a fighter ship using keyboard and mouse to evade enemy cruisers and destroy them before being overrun.
-Enemies spawn periodically with curved or circular motion patterns and fire bullets with ¡À30¡ã dispersion.
+Enemies spawn periodically with curved or circular motion patterns and fire bullets with &plusmn;30&deg; dispersion.
 The game features smooth movement, collision feedback, audio cues, and layered parallax backgrounds.
 
 ---
@@ -43,7 +41,7 @@ The game features smooth movement, collision feedback, audio cues, and layered p
 *Shows player and enemy ships in the active battle scene.  
 Enemies spawn randomly from the top of the screen, and the red cruisers follow curved and linear motion paths.  
 The player can move freely using **W/A/S/D**, restart the game with **R**, and exit with **Esc**.  
-The background uses layered parallax scrolling, and enemy bullets fire toward the player with ¡À30¡ã dispersion.*
+The background uses layered parallax scrolling, and enemy bullets fire toward the player with &plusmn;30&deg; dispersion.*
 
 
 
@@ -54,10 +52,10 @@ The background uses layered parallax scrolling, and enemy bullets fire toward th
 ![Milestone 1 Overview](doc/screenshots/boundary.png)
 *The player ship (bottom left) is positioned at the edge of the playable area.
 All four sides ¡ª top, bottom, left, and right ¡ª have collision boundaries.
-The player cannot move outside the 1440 ¡Á 850 px game window (with a 10 px safety margin defined in GameConfig).*
+The player cannot move outside the 1440 &times; 850 px game window (with a 10 px safety margin defined in GameConfig).*
 
 ![Milestone 1 Overview](doc/screenshots/shoot.png)
-*The player ship rotates toward the aiming direction and fires bullets with a ¡À5¡ã random spread.
+*The player ship rotates toward the aiming direction and fires bullets with a &plusmn;5&deg; random spread.
 When bullets collide with enemies, the enemies take damage and disappear upon destruction.
 This demonstrates basic 2D transformations (rotation), randomized coded actions, and simple collision detection with resolution.*
 
@@ -88,12 +86,12 @@ This demonstrates collision detection, damage response, and the color transition
 | :--: | :------------------- | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |  [1] | Rendering            | **Textured geometry (10 pts)**                       | All entities (player, cruiser, bullets) are textured quads loaded via `stb_image`. Each entity uses a `sampler2D` in the fragment shader for texture sampling.                                  |
 |  [2] | Rendering            | **Basic 2D transformations (10 pts)**                | Entities use translation, rotation, and scaling through the model matrix in `RenderSystem`. Enemies rotate along their velocity vector and bullets scale by `vec2(20, 20)` from `GameConfig`.   |
-|  [3] | Rendering            | **Key-frame / State Interpolation (10 pts)**         | Implemented `FlickerSystem` which smoothly interpolates opacity (¦Á) between 0.25 and 1.0 using a sinusoidal function. This creates a periodic fade / invisibility effect over ¡Ö1.2 s per cycle. |
+|  [3] | Rendering            | **Key-frame / State Interpolation (10 pts)**         | Implemented `FlickerSystem` which smoothly interpolates opacity (&alpha;) between 0.25 and 1.0 using a sinusoidal function. This creates a periodic fade / invisibility effect over &asymp;1.2 s per cycle. |
 |  [4] | Gameplay             | **Keyboard / Mouse Control (5 pts)**                 | Player movement controlled with `WASD`; aim follows mouse position; left mouse fires bullets. Keys `R` and `Esc` restart and exit respectively.                                    |
-|  [5] | Gameplay             | **Random / Coded Action (5 pts)**                    | Randomized bullet spread: player ¡À5¡ã (`PLAYER_SHOOT_SPREAD_DEG`), enemy ¡À30¡ã (`ENEMY_SHOOT_SPREAD_DEG`). Random spawn timing adds variation to enemy waves.                                     |
-|  [6] | Gameplay             | **Well-defined Game-space Boundaries (10 pts)**      | All entities are clamped within `WINDOW_WIDTH ¡Á WINDOW_HEIGHT` (1440¡Á850) with `SCREEN_BOUNDARY_MARGIN = 10 f`. Projectiles despawn when leaving screen bounds.                                 |
+|  [5] | Gameplay             | **Random / Coded Action (5 pts)**                    | Randomized bullet spread: player &plusmn;5&deg; (`PLAYER_SHOOT_SPREAD_DEG`), enemy &plusmn;30&deg; (`ENEMY_SHOOT_SPREAD_DEG`). Random spawn timing adds variation to enemy waves.                                     |
+|  [6] | Gameplay             | **Well-defined Game-space Boundaries (10 pts)**      | All entities are clamped within `WINDOW_WIDTH &times; WINDOW_HEIGHT` (1440&times;850) with `SCREEN_BOUNDARY_MARGIN = 10 f`. Projectiles despawn when leaving screen bounds.                                 |
 |  [7] | Gameplay             | **Simple Collision Detection & Resolution (10 pts)** | Axis-aligned bounding-box (AABB) collision between sprites handled in `PhysicsSystem`. On collision: damage applied and entities marked for cleanup.                                            |
-|  [8] | Stability            | **Stable Frame Rate (5 pts)**                        | Frame rate stable ¡Ö60 FPS on Windows and macOS. Optimized water effect and texture draw calls to minimize lag.                                                                                  |
+|  [8] | Stability            | **Stable Frame Rate (5 pts)**                        | Frame rate stable &asymp;60 FPS on Windows and macOS. Optimized water effect and texture draw calls to minimize lag.                                                                                  |
 |  [9] | README               | **All Sections Completed (5 pts)**                   | README includes team info, description, user inputs, screenshot, required + creative elements, and build instructions.                                                                          |
 | [10] | Software Engineering | **Test Plan (5 pts)**                                | `/doc/test-plan.pdf` covers all gameplay features and expected results, including angle dispersion and opacity interpolation tests.                                               |
 | [11] | Reporting            | **GitHub Issues (5 pts)**                            | All bugs and enhancements recorded under GitHub Issues with severity tags (P0¨CP5) and assigned members.                                                                                         |
@@ -113,6 +111,3 @@ This demonstrates collision detection, damage response, and the color transition
 |  [1] | **Simple Rendering Effects**       | Basic | Implemented `FlickerOpacity` system that passes a dynamic `uniform float alpha` to the fragment shader. The shader multiplies the sprite¡¯s color by `alpha`, causing smooth transparency oscillation over time. This produces a periodic **fade / invisibility effect**, satisfying the fragment-shader uniform requirement. |
 |  [2] | **Parallax Scrolling Backgrounds** | Basic | Three independent texture layers (stars, nebula, water) scroll at distinct speeds using the `ScrollSpeed` component. Combined movement creates a **depth illusion** instead of simple translation, implementing true parallax scrolling.                                                                                     |
 | [23] | **Audio Feedback**                 | Basic | Added background music and multiple sound effects via `SDL2_mixer`: (1) player shooting, (2) enemy explosion, (3) player death. Background track reflects the battle atmosphere. All sounds are event-triggered within `AudioSystem`.                                                                             |
-
-
-
