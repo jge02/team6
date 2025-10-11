@@ -47,7 +47,7 @@ The background uses layered parallax scrolling, and enemy bullets fire toward th
 
 ![Milestone 1 Overview](doc/screenshots/flicker_opacity.png)
 
-*Demonstrates the simple rendering + key-frame interpolation feature: the red cruiser¡¯s transparency oscillates smoothly between visible and invisible states.*
+*Demonstrates the simple rendering + key-frame interpolation feature: the red cruiser transparency oscillates smoothly between visible and invisible states.*
 
 ![Milestone 1 Overview](doc/screenshots/boundary.png)
 *The player ship (bottom left) is positioned at the edge of the playable area.
