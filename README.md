@@ -55,6 +55,7 @@ All four sides (top, bottom, left, and right) have collision boundaries.
 The player cannot move outside the 1440 &times; 850 px game window (with a 10 px safety margin defined in GameConfig).*
 
 ![Milestone 1 Overview](doc/screenshots/shoot.png)
+
 *The player ship rotates toward the aiming direction and fires bullets with a &plusmn;5&deg; random spread.
 When bullets collide with enemies, the enemies take damage and disappear upon destruction.
 This demonstrates basic 2D transformations (rotation), randomized coded actions, and simple collision detection with resolution.*
@@ -62,6 +63,7 @@ This demonstrates basic 2D transformations (rotation), randomized coded actions,
 
 
 ![Milestone 1 Overview](doc/screenshots/death.png)
+
 *The player ship (center) has turned red after colliding with an enemy bullet(Dead).
 This demonstrates collision detection, damage response, and the color transition*
 
@@ -108,6 +110,6 @@ This demonstrates collision detection, damage response, and the color transition
 
 |   #  | Feature                            | Level | Description / Implementation in *Space Defender*                                                                                                                                                                                                                                                                             |
 | :--: | :--------------------------------- | :---- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  [1] | **Simple Rendering Effects**       | Basic | Implemented `FlickerOpacity` system that passes a dynamic `uniform float alpha` to the fragment shader. The shader multiplies the sprite¡¯s color by `alpha`, causing smooth transparency oscillation over time. This produces a periodic **fade / invisibility effect**, satisfying the fragment-shader uniform requirement. |
+|  [1] | **Simple Rendering Effects**       | Basic | Implemented `FlickerOpacity` system that passes a dynamic `uniform float alpha` to the fragment shader. The shader multiplies the sprites color by `alpha`, causing smooth transparency oscillation over time. This produces a periodic **fade / invisibility effect**, satisfying the fragment-shader uniform requirement. |
 |  [2] | **Parallax Scrolling Backgrounds** | Basic | Three independent texture layers (stars, nebula, water) scroll at distinct speeds using the `ScrollSpeed` component. Combined movement creates a **depth illusion** instead of simple translation, implementing true parallax scrolling.                                                                                     |
 | [23] | **Audio Feedback**                 | Basic | Added background music and multiple sound effects via `SDL2_mixer`: (1) player shooting, (2) enemy explosion, (3) player death. Background track reflects the battle atmosphere. All sounds are event-triggered within `AudioSystem`.                                                                             |
