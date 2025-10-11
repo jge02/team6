@@ -87,7 +87,7 @@ void DamageSystem::handle_entity_death(Entity entity, AudioSystem* audio_system,
 	}
 	// Enemy
 	else if (registry.deadlys.has(entity)) {
-		kill_enemy(entity, score_system);
+		kill_enemy(entity, score_system, audio_system);
 	}
 }
 
@@ -118,8 +118,11 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 	}
 }
 
-void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system)
+void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSystem* audio_system)
 {
+	if (audio_system != nullptr) {
+		audio_system->play_sound("enemyDeath");
+	}
 	registry.remove_all_components_of(enemy);
 	score_system->add_points(1); // Award point
 }
