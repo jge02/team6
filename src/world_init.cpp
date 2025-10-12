@@ -88,8 +88,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CRUISER);
 
 	// Initialize the motion
 	auto& motion = registry.motions.emplace(entity);
@@ -110,8 +109,12 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.health = CRUISER_MAX_HEALTH;
 	
-	// Attach mesh bounding box for collision detection
-	attachMeshBoundingBox(entity, mesh);
+	// Add armor component
+	registry.armors.emplace(entity);
+	
+	// Attach mesh bounding box for collision detection using textured mesh
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
 	
 	registry.renderRequests.insert(
 		entity,
@@ -184,8 +187,7 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BULLET_1);
 
 	// Initialize the motion
 	auto& motion = registry.motions.emplace(entity);
@@ -203,13 +205,12 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
 
-	/// TODO: Implement bullet rendering
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::BULLET_1, //change to BULLET_1 or BULLET_XXX for future new type of bullet
+			TEXTURE_ASSET_ID::BULLET_1,
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
+			GEOMETRY_BUFFER_ID::BULLET_1
 		});
 	
 	// Set bullet color

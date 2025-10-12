@@ -30,6 +30,7 @@ public:
 	ComponentContainer<Survivable> survivables;
 	ComponentContainer<ScrollSpeed> scrollSpeeds;
 	ComponentContainer<FlickerOpacity> flickerOpacities;
+	ComponentContainer<Armor> armors;
 	
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -54,6 +55,7 @@ public:
 		registry_list.push_back(&survivables);
 		registry_list.push_back(&scrollSpeeds);
 		registry_list.push_back(&flickerOpacities);
+		registry_list.push_back(&armors);
 	}
 
 	void clear_all_components() {

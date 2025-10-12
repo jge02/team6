@@ -32,6 +32,8 @@ struct Bullet
 {
 	float damage = 1;
 	Entity owner = Entity(); // The entity that fired this bullet
+	Entity last_ricochet_entity = Entity(); // Last entity the bullet ricocheted off
+	int last_ricochet_edge_index = -1; // Index of the last edge that caused ricochet (-1 means none)
 };
 
 // Gun Point
@@ -39,6 +41,11 @@ struct GunPoint
 {
 	vec2 position = { 0,0 };
 	float angle = 0;
+};
+
+// Armor component - entities with this are involved in armor mechanics
+struct Armor
+{
 };
 
 // All data relevant to the shape and motion of entities
@@ -74,6 +81,8 @@ struct Collision
 	// Note, the first object is stored in the ECS container.entities
 	Entity other; // the second object involved in the collision
 	std::pair<vec2, vec2> collision_normals; // first from this entity, second from other entity
+	int edge_index_entity = -1; // Edge index from the first entity that collided (-1 if not applicable)
+	int edge_index_other = -1; // Edge index from the other entity that collided (-1 if not applicable)
 	Collision(Entity& other) : other(other), collision_normals(vec2(0), vec2(0)) {};
 };
 
@@ -121,17 +130,17 @@ struct TexturedVertex
 	vec2 texcoord;
 };
 
-// Mesh datastructure for storing vertex and index buffers
+// Mesh datastructure for storing vertex and index buffers with texture coordinates
 struct Mesh
 {
-	static bool loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size);
+	static bool loadFromOBJFile(std::string obj_path, std::vector<TexturedVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size, float rotation_angle = 0.f);
 	vec2 original_size = {1,1};
-	std::vector<ColoredVertex> vertices;
+	std::vector<TexturedVertex> vertices;
 	std::vector<uint16_t> vertex_indices;
 };
 
-// Generate a mesh-based bounding box from <Mesh>.obj
-MeshBoundingBox generateMeshBoundingBox(const std::vector<ColoredVertex>& vertices, const std::vector<uint16_t>& indices);
+// Generate a mesh-based bounding box from textured vertex data
+MeshBoundingBox generateMeshBoundingBox(const std::vector<TexturedVertex>& vertices, const std::vector<uint16_t>& indices);
 
 // Speed of scrolling backgrounds
 struct ScrollSpeed 
@@ -200,10 +209,11 @@ enum class EFFECT_ASSET_ID {
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
 enum class GEOMETRY_BUFFER_ID {
-	SALMON = 0,
-	SPRITE = SALMON + 1,
+	SPRITE = 0,
 	EGG = SPRITE + 1,
-	DEBUG_LINE = EGG + 1,
+	CRUISER = EGG + 1,
+	BULLET_1 = CRUISER + 1,
+	DEBUG_LINE = BULLET_1 + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
 	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
 };
