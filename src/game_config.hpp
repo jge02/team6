@@ -56,4 +56,10 @@ namespace GameConfig {
 
     // ========== Visual Effects Config ==========
     const float LIGHTUP_DURATION_MS = 1000.f;
+
+	// ========== AI Config ==========
+	const float AI_DECISION_PERIOD_MS = 500.f;  // how often to re-evaluate the best action
+	const float HYSTERESIS_BOUNS = 0.2f;        // extra score if same intent as last frame
+	const float NOISE_AMP = 0.05f;              // small randomness for variety
+
 }

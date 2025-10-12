@@ -158,6 +158,31 @@ struct FlickerOpacity {
 	float maximum_alpha = 1.0f;   
 	bool  enabled = true;   
 };
+// AI Intentions for enemies
+enum class AIIntent { NONE, ATTACK, CHASE, RETREAT, DODGE};
+
+// AI Component for enemies
+struct AIComponent {
+	//Current and previous decision states
+	AIIntent intent = AIIntent::NONE;
+	AIIntent last_intent = AIIntent::NONE;
+
+	//how often the AI thinks
+	float decision_timer_ms = 0.f;        // time since last decision
+	float decide_interval_ms = AI_DECISION_PERIOD_MS;     // think every 0.5 seconds
+
+	//Stability parameters
+	float hysteresis_bonus = HYSTERESIS_BOUNS;        // extra score if same intent as last frame
+	float noise_amp = NOISE_AMP;					  // small randomness for variety
+
+	//Perception signals
+	float hp_norm = 1.f;                  // normalized HP [0 .. 1]
+	float dist_norm = 1.f;                // normalized distance to player [0 .. 1]
+	float incoming_threat = 0.f;          // nearby bullets [0 .. 1]
+
+	//target position used for predictive shooting
+	vec2  target_position = { 0, 0 };
+};
 
 
 /**

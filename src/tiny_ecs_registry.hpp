@@ -31,7 +31,7 @@ public:
 	ComponentContainer<ScrollSpeed> scrollSpeeds;
 	ComponentContainer<FlickerOpacity> flickerOpacities;
 	ComponentContainer<Armor> armors;
-	
+	ComponentContainer<AIComponent> aiComponents;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -56,6 +56,7 @@ public:
 		registry_list.push_back(&scrollSpeeds);
 		registry_list.push_back(&flickerOpacities);
 		registry_list.push_back(&armors);
+		registry_list.push_back(&aiComponents);
 	}
 
 	void clear_all_components() {
