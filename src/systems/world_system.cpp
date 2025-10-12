@@ -184,6 +184,46 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	// Visualize mesh bounding boxes in debug mode
+	if (debugging.in_debug_mode) {
+		for (Entity entity : registry.meshBoundingBoxes.entities) {
+			if (registry.motions.has(entity)) {
+				Motion& motion = registry.motions.get(entity);
+				MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
+				
+				// Create transformation matrix
+				Transform transform;
+				transform.mat = { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f } };
+				transform.translate(motion.position);
+				transform.rotate(motion.angle);
+				transform.scale(motion.scale);
+				
+				// Draw each edge of the mesh bounding box
+				for (const Edge& edge : bbox.edges) {
+					// Transform edge vertices to world space
+					vec3 v0_local = vec3(edge.vertices[0], 1.f);
+					vec3 v1_local = vec3(edge.vertices[1], 1.f);
+					vec3 v0_world = transform.mat * v0_local;
+					vec3 v1_world = transform.mat * v1_local;
+					
+					// Calculate line position, angle and scale
+					vec2 line_start = vec2(v0_world.x, v0_world.y);
+					vec2 line_end = vec2(v1_world.x, v1_world.y);
+					vec2 line_center = (line_start + line_end) / 2.f;
+					vec2 line_vector = line_end - line_start;
+					float line_length = glm::length(line_vector);
+					float line_angle = atan2(line_vector.y, line_vector.x);
+					
+					// Create debug line entity
+					Entity line_entity = createLine(line_center, vec2(line_length, 3.f));
+					if (registry.motions.has(line_entity)) {
+						registry.motions.get(line_entity).angle = line_angle;
+					}
+				}
+			}
+		}
+	}
+
 	// Cleanup off-screen entities
 	cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
@@ -334,12 +374,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
         restart_game();
 	}
 
-	// Debugging
-	if (key == GLFW_KEY_D) {
-		if (action == GLFW_RELEASE)
-			debugging.in_debug_mode = false;
-		else
-			debugging.in_debug_mode = true;
+	// Debugging - toggle with backslash key
+	if (key == GLFW_KEY_BACKSLASH && action == GLFW_PRESS) {
+		debugging.in_debug_mode = !debugging.in_debug_mode;
 	}
 
 	// Control the current speed with `<` `>`
