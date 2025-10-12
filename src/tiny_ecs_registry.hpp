@@ -35,6 +35,7 @@ public:
 	ComponentContainer<UIButton> uiButtons;
 	ComponentContainer<MenuState> menuStates;
 	
+	ComponentContainer<AIComponent> aiComponents;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -62,6 +63,7 @@ public:
 		registry_list.push_back(&texts);
 		registry_list.push_back(&uiButtons);
 		registry_list.push_back(&menuStates);
+		registry_list.push_back(&aiComponents);
 	}
 
 	void clear_all_components() {
