@@ -18,7 +18,8 @@ struct Deadly
 
 struct Survivable
 {
-	int health = 1;
+	float max_health = 1;
+	float health = 1;
 };
 
 // anything the player can eat
