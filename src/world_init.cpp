@@ -34,6 +34,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = PLAYER_MAX_HEALTH;
 	survivable.health = PLAYER_MAX_HEALTH;
 	
 	// Attach mesh bounding box for collision detection
@@ -107,6 +108,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = CRUISER_MAX_HEALTH;
 	survivable.health = CRUISER_MAX_HEALTH;
 	
 	// Add armor component

@@ -21,6 +21,7 @@
 #include "audio_system.hpp"
 #include "flicker_system.hpp"
 #include "game_config.hpp"
+#include "ai_system.hpp"
 
 
 using namespace GameConfig;
@@ -42,6 +43,7 @@ WorldSystem::WorldSystem() {
 	score_system = nullptr; // Initialized in create_window
 	audio_system = new AudioSystem();
 	flicker_system = new FlickerSystem();
+	ai_system = new AISystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -56,6 +58,7 @@ WorldSystem::~WorldSystem() {
 	delete score_system;
 	delete audio_system;
 	delete flicker_system;
+	delete ai_system;
 
 	Mix_CloseAudio();
 
@@ -166,6 +169,10 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
+
+	//Update AI system
+
+	ai_system->update_decision(elapsed_ms_since_last_update, player);
 
 	// Update movement
 	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
