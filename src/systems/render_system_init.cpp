@@ -122,13 +122,23 @@ void RenderSystem::initializeGlMeshes()
 {
 	for (uint i = 0; i < mesh_paths.size(); i++)
 	{
-		// Initialize meshes
+		// Initialize meshes - load all as textured meshes
 		GEOMETRY_BUFFER_ID geom_index = mesh_paths[i].first;
 		std::string name = mesh_paths[i].second;
+		
+		// Apply rotations to align mesh with texture
+		float rotation = 0.f;
+		if (geom_index == GEOMETRY_BUFFER_ID::CRUISER) {
+			rotation = -M_PI / 2.f; // -90 degrees
+		} else if (geom_index == GEOMETRY_BUFFER_ID::BULLET_1) {
+			rotation = M_PI; // 180 degrees
+		}
+		
 		Mesh::loadFromOBJFile(name, 
 			meshes[(int)geom_index].vertices,
 			meshes[(int)geom_index].vertex_indices,
-			meshes[(int)geom_index].original_size);
+			meshes[(int)geom_index].original_size,
+			rotation);
 
 		bindVBOandIBO(geom_index,
 			meshes[(int)geom_index].vertices, 
@@ -184,10 +194,7 @@ void RenderSystem::initializeGlGeometryBuffers()
 		egg_indices.push_back((uint16_t)((i + 1) % NUM_TRIANGLES));
 		egg_indices.push_back((uint16_t)NUM_TRIANGLES);
 	}
-	int geom_index = (int)GEOMETRY_BUFFER_ID::EGG;
-	meshes[geom_index].vertices = egg_vertices;
-	meshes[geom_index].vertex_indices = egg_indices;
-	bindVBOandIBO(GEOMETRY_BUFFER_ID::EGG, meshes[geom_index].vertices, meshes[geom_index].vertex_indices);
+	bindVBOandIBO(GEOMETRY_BUFFER_ID::EGG, egg_vertices, egg_indices);
 
 	//////////////////////////////////
 	// Initialize debug line
@@ -207,10 +214,6 @@ void RenderSystem::initializeGlGeometryBuffers()
 
 	// Two triangles
 	line_indices = {0, 1, 3, 1, 2, 3};
-	
-	geom_index = (int)GEOMETRY_BUFFER_ID::DEBUG_LINE;
-	meshes[geom_index].vertices = line_vertices;
-	meshes[geom_index].vertex_indices = line_indices;
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::DEBUG_LINE, line_vertices, line_indices);
 
 	///////////////////////////////////////////////////////

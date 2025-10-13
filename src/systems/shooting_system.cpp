@@ -61,7 +61,7 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
     if (distance_squared > 0.000001f) {
         direction = glm::normalize(direction);
         
-        shoot_bullet(player, gun_world_pos, direction, PLAYER_BULLET_SPEED, PLAYER_SHOOT_SPREAD_DEG, renderer);
+        shoot_bullet(player, gun_world_pos, direction, BULLET_SPEED, PLAYER_SHOOT_SPREAD_DEG, renderer);
 
         // Set firing cooldown and play sound
         player_shoot_timer_ms = PLAYER_FIRING_COOLDOWN_MS;
@@ -112,7 +112,7 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
         if (distance_squared > 0.000001f) {
             direction = glm::normalize(direction);
 
-            Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, CRUISER_BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
+            Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
 
             // Mark enemy bullets as deadly to the player
             registry.deadlys.emplace(bullet);

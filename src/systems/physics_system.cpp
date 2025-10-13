@@ -63,18 +63,21 @@ bool segmentsIntersect(const vec2& a1, const vec2& a2, const vec2& b1, const vec
 // 2D Mesh-based collision detection using edges
 bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
                       const Motion& motion2, const MeshBoundingBox& bbox2,
-                      std::pair<vec2, vec2>& collision_normals)
+                      std::pair<vec2, vec2>& collision_normals,
+                      int& edge_index1, int& edge_index2)
 {
 	if (!bbox1.is_active || !bbox2.is_active)
 		return false;
 	
 	// Test each edge from bbox1 against each edge from bbox2
+	int idx1 = 0;
 	for (const Edge& edge1 : bbox1.edges)
 	{
 		// Transform edge1 to world space
 		vec2 e1_v0_world = transformPoint2D(edge1.vertices[0], motion1);
 		vec2 e1_v1_world = transformPoint2D(edge1.vertices[1], motion1);
 		
+		int idx2 = 0;
 		for (const Edge& edge2 : bbox2.edges)
 		{
 			// Transform edge2 to world space
@@ -95,9 +98,16 @@ bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
 				
 				// Store as pair: first from entity1, second from entity2
 				collision_normals = std::make_pair(normal1_world, normal2_world);
+				
+				// Store edge indices
+				edge_index1 = idx1;
+				edge_index2 = idx2;
+				
 				return true;
 			}
+			idx2++;
 		}
+		idx1++;
 	}
 	
 	return false;
@@ -122,10 +132,11 @@ bool collides(const Motion& motion1, const Motion& motion2)
 
 void PhysicsSystem::step(float elapsed_ms)
 {
-	// Move fish based on how much time has passed, this is to (partially) avoid
+	// Move entities based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
 	const float step_seconds = elapsed_ms / 1000.f;
+	
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		Motion& motion = motion_registry.components[i];
@@ -147,6 +158,8 @@ void PhysicsSystem::step(float elapsed_ms)
 			
 			bool collision_detected = false;
 			std::pair<vec2, vec2> collision_normals = std::make_pair(vec2(0), vec2(0));
+			int edge_index_i = -1;
+			int edge_index_j = -1;
 			
 			// Check if both entities have mesh bounding boxes
 			bool has_mesh_i = registry.meshBoundingBoxes.has(entity_i);
@@ -157,7 +170,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				// Use 2D mesh-based collision detection with edge normals
 				MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
 				MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
-				collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals);
+				collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);
 			}
 			else
 			{
@@ -173,6 +186,8 @@ void PhysicsSystem::step(float elapsed_ms)
 				// Assume: Collision resolution systems will handle both ways appropriately
 				Collision collision_i(entity_j);
 				collision_i.collision_normals = collision_normals;
+				collision_i.edge_index_entity = edge_index_i;
+				collision_i.edge_index_other = edge_index_j;
 				registry.collisions.emplace_with_duplicates(entity_i, collision_i);
 			}
 		}
