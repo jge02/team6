@@ -168,6 +168,13 @@ struct AIComponent {
 	AIIntent intent = AIIntent::NONE;
 	AIIntent last_intent = AIIntent::NONE;
 
+	float attack_score = 0.f;
+	float chase_score = 0.f;
+	float retreat_score = 0.f;
+	float dodge_score = 0.f;
+
+	float smooth_alpha = 0.5f;
+
 	//how often the AI thinks
 	float decision_timer_ms = 0.f;        // time since last decision
 	float decide_interval_ms = AI_DECISION_PERIOD_MS;     // think every 0.5 seconds
