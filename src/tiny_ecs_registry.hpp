@@ -31,6 +31,9 @@ public:
 	ComponentContainer<ScrollSpeed> scrollSpeeds;
 	ComponentContainer<FlickerOpacity> flickerOpacities;
 	ComponentContainer<Armor> armors;
+	ComponentContainer<Text> texts;
+	ComponentContainer<UIButton> uiButtons;
+	ComponentContainer<MenuState> menuStates;
 	
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -56,6 +59,9 @@ public:
 		registry_list.push_back(&scrollSpeeds);
 		registry_list.push_back(&flickerOpacities);
 		registry_list.push_back(&armors);
+		registry_list.push_back(&texts);
+		registry_list.push_back(&uiButtons);
+		registry_list.push_back(&menuStates);
 	}
 
 	void clear_all_components() {
