@@ -26,7 +26,7 @@ namespace GameConfig {
 
     // ========== Enemy Config ==========
     const size_t MAX_NUM_DEADLYS = 100; // on screen
-    const int CRUISER_MAX_HEALTH = 1;
+    const int CRUISER_MAX_HEALTH = 5;
     const float CRUISER_SPAWN_DELAY_MS = 3000.f;
     const float CRUISER_MOVE_SPEED = 300.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };

@@ -112,10 +112,10 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
         if (distance_squared > 0.000001f) {
             direction = glm::normalize(direction);
 
-            Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
+           /* Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);*/
 
             // Mark enemy bullets as deadly to the player
-            registry.deadlys.emplace(bullet);
+           /* registry.deadlys.emplace(bullet);*/
         }
     }
     cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
