@@ -159,37 +159,47 @@ struct FlickerOpacity {
 	float maximum_alpha = 1.0f;   
 	bool  enabled = true;   
 };
-// AI Intentions for enemies
-enum class AIIntent { NONE, ATTACK, CHASE, RETREAT, DODGE};
+// ossible AI behavior states
+enum class AIIntent { ATTACK, CHASE, RETREAT, DODGE };
 
-// AI Component for enemies
+
+// Rewards: 3-parameter model directly mapping to perception
+
+struct Rewards {
+	float aggression = +1.0f;  // reward for attacking / approaching player
+	float fear = 18.0f;  // penalty for nearby bullets (danger)
+	float survival = 7.0f;  // penalty for low HP (self-preservation)
+};
+
+
+// AIComponent: perception and decision data per entity
+
 struct AIComponent {
-	//Current and previous decision states
-	AIIntent intent = AIIntent::NONE;
-	AIIntent last_intent = AIIntent::NONE;
+	float decision_timer_ms = 0.f;
+	float decide_interval_ms = 400.f;
 
+	// Perception signals [0,1]
+	float hp_norm = 1.f;           // health ratio
+	float dist_norm = 1.f;         // 0=close, 1=far
+	float incoming_threat = 0.f;   // 0=safe, 1=danger
+
+	// Utility scores
 	float attack_score = 0.f;
 	float chase_score = 0.f;
 	float retreat_score = 0.f;
 	float dodge_score = 0.f;
 
-	float smooth_alpha = 0.5f;
+	// Smoothing and stability 
+	float smooth_alpha = 0.7f;
+	float hysteresis_bonus = 0.05f;
+	float noise_amp = 0.25f;
 
-	//how often the AI thinks
-	float decision_timer_ms = 0.f;        // time since last decision
-	float decide_interval_ms = AI_DECISION_PERIOD_MS;     // think every 0.5 seconds
+	AIIntent intent = AIIntent::CHASE;
+	AIIntent last_intent = AIIntent::CHASE;
 
-	//Stability parameters
-	float hysteresis_bonus = HYSTERESIS_BOUNS;        // extra score if same intent as last frame
-	float noise_amp = NOISE_AMP;					  // small randomness for variety
+	vec2 target_position = { 0, 0 };
 
-	//Perception signals
-	float hp_norm = 1.f;                  // normalized HP [0 .. 1]
-	float dist_norm = 1.f;                // normalized distance to player [0 .. 1]
-	float incoming_threat = 0.f;          // nearby bullets [0 .. 1]
-
-	//target position used for predictive shooting
-	vec2  target_position = { 0, 0 };
+	Rewards rewards;  
 };
 
 // Text rendering component

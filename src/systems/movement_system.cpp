@@ -110,6 +110,9 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
                                       curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty}; // turn left
         }
 
+
+        
+
         // Doing interpolation
         float elapsed_sec = elapsed_ms / 1000.f;
         motion.velocity = hermite_interpolation(prev_velocity_of_enemy.x, prev_velocity_of_enemy.y,
@@ -117,6 +120,37 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
         // Update prev_velocity_of_enemy
         prev_velocity_of_enemy = next_velocity_of_enemy;
+
+
+
+        if (registry.aiComponents.has(entity))
+        {
+            AIComponent& ai = registry.aiComponents.get(entity);
+
+            switch (ai.intent)
+            {
+            case AIIntent::ATTACK:
+                motion.velocity = vec2(0.f, -60.f);
+                break;
+
+            case AIIntent::CHASE:
+             
+                motion.velocity = vec2(0.f, 200.f);
+                break;
+
+            case AIIntent::RETREAT:
+               
+                motion.velocity = vec2(-40.f,-40.f);
+                break;
+
+            case AIIntent::DODGE:
+              
+                motion.velocity = vec2(0,400.f);
+                break;
+            default:
+                break;
+            }
+        }
     }
 }
 
