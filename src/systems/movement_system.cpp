@@ -130,7 +130,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             switch (ai.intent)
             {
             case AIIntent::ATTACK:
-                motion.velocity = vec2(0.f, -60.f);
+                motion.velocity = vec2(0.f, 60.f);
                 break;
 
             case AIIntent::CHASE:
@@ -145,7 +145,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
             case AIIntent::DODGE:
               
-                motion.velocity = vec2(0,400.f);
+                motion.velocity = vec2(0,-250.f);
                 break;
             default:
                 break;

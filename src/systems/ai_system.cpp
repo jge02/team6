@@ -103,9 +103,9 @@ void AISystem::update_decision(float elapsed_ms, Entity player)
         ai.target_position = player_motion.position + player_vel * time_to_reach;
 
         // Debug print
-        /*printf("E:%d atk:%.2f cha:%.2f ret:%.2f dod:%.2f | HP:%.2f Dist:%.2f Th:%.2f | I:%s\n",
+        printf("E:%d atk:%.2f cha:%.2f ret:%.2f dod:%.2f | HP:%.2f Dist:%.2f Th:%.2f | I:%s\n",
             (int)e, ai.attack_score, ai.chase_score, ai.retreat_score, ai.dodge_score,
-            ai.hp_norm, ai.dist_norm, ai.incoming_threat, intent_name(ai.intent));*/
+            ai.hp_norm, ai.dist_norm, ai.incoming_threat, intent_name(ai.intent));
     }
 }
 
@@ -131,8 +131,8 @@ float AISystem::compute_threat(Entity e, const Motion& motion, Entity& player) c
 
         const Motion& m = registry.motions.get(b);
         float d = length(m.position - motion.position);
-        if (d < motion.scale.y / 2) continue;
-        total_threat += 1.f - clamp(d / 600.f, 0.f, 1.f);
+        if (d > motion.scale.y + 50.f ) continue;
+        total_threat += 1.f - clamp(d / (motion.scale.y + 50.f), 0.f, 1.f);
     }
     return 1.f - exp(-1.2f * total_threat);
 }
