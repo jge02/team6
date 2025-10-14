@@ -135,6 +135,11 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	f.enabled = true;
 	f.alpha = 1.f; 
 
+
+	AIComponent& ai = registry.aiComponents.emplace(entity);
+	ai.intent = AIIntent::RETREAT;          
+	ai.last_intent = AIIntent::RETREAT;
+
 	return entity;
 }
 

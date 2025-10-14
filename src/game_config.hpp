@@ -61,7 +61,7 @@ namespace GameConfig {
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
 	// ========== AI Config ==========
 	const float AI_DECISION_PERIOD_MS = 500.f;  // how often to re-evaluate the best action
-	const float HYSTERESIS_BOUNS = 0.2f;        // extra score if same intent as last frame
+	const float HYSTERESIS_BOUNS = 0.1f;        // extra score if same intent as last frame
 	const float NOISE_AMP = 0.05f;              // small randomness for variety
 
 }
