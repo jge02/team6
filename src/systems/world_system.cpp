@@ -20,6 +20,7 @@
 #include "score_system.hpp"
 #include "audio_system.hpp"
 #include "flicker_system.hpp"
+#include "menu_system.hpp"
 #include "game_config.hpp"
 
 
@@ -42,6 +43,7 @@ WorldSystem::WorldSystem() {
 	score_system = nullptr; // Initialized in create_window
 	audio_system = new AudioSystem();
 	flicker_system = new FlickerSystem();
+	menu_system = new MenuSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -56,6 +58,7 @@ WorldSystem::~WorldSystem() {
 	delete score_system;
 	delete audio_system;
 	delete flicker_system;
+	delete menu_system;
 
 	Mix_CloseAudio();
 
@@ -160,32 +163,53 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	audio_system->play_music();
 	fprintf(stderr, "Loaded music\n");
 
-	// Set all states to default
-    restart_game();
+	// Initialize menu system
+	menu_system->init(renderer_arg);
+
+	// Don't start game immediately - let menu system handle it
+	// restart_game() will be called when player chooses to start
 }
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
-	// Update movement
-	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
-	                                        window_width_px, window_height_px);
-
-	movement_system->update_enemies_movement(elapsed_ms_since_last_update);
-
-	// Update shooting systems
-	vec2 mouse_pos = input_system->get_mouse_position();
-	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
-	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
-	                                        mouse_held, renderer, audio_system);
-	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+	// Check current game state
+	GameState current_state = menu_system->getCurrentState();
 	
-	// Remove debug info from the last step
-	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+	// Update menu system
+	menu_system->step(elapsed_ms_since_last_update);
+	
+	// Handle state transitions - check if we just entered the game
+	static GameState previous_state = GameState::MAIN_MENU;
+	if (current_state == GameState::IN_GAME && previous_state != GameState::IN_GAME) {
+		// Just entered game - initialize it
+		restart_game();
+	}
+	previous_state = current_state;
+	
+	// Handle state-specific updates
+	if (current_state == GameState::IN_GAME) {
+		// Only run game logic if we're in game state
+		
+		// Update movement
+		movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
+		                                        window_width_px, window_height_px);
 
-	// Visualize mesh bounding boxes in debug mode
-	if (debugging.in_debug_mode) {
+		movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+
+		// Update shooting systems
+		vec2 mouse_pos = input_system->get_mouse_position();
+		bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
+		shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
+		                                        mouse_held, renderer, audio_system);
+		shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+		
+		// Remove debug info from the last step
+		while (registry.debugComponents.entities.size() > 0)
+		    registry.remove_all_components_of(registry.debugComponents.entities.back());
+
+		// Visualize mesh bounding boxes in debug mode
+		if (debugging.in_debug_mode) {
 		for (Entity entity : registry.meshBoundingBoxes.entities) {
 			if (registry.motions.has(entity)) {
 				Motion& motion = registry.motions.get(entity);
@@ -224,24 +248,24 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	// Cleanup off-screen entities
-	cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
+		// Cleanup off-screen entities
+		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
-	// Spawn entities
-	spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
-	                                  window_width_px, window_height_px);
+		// Spawn entities
+		spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
+		                                  window_width_px, window_height_px);
 
-	// Process death timers and check for game restart
-	if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) {
-		restart_game();
-		return true;
-	}
+		// Process death timers and check for game restart
+		if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) {
+			restart_game();
+			return true;
+		}
 
-	// Update and remove expired light-up effects
-	cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
+		// Update and remove expired light-up effects
+		cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
 
-	flicker_system->update_flicker(elapsed_ms_since_last_update);
-
+		flicker_system->update_flicker(elapsed_ms_since_last_update);
+	} // End of IN_GAME state check
 
 	return true;
 }
@@ -359,10 +383,21 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// key is of 'type' GLFW_KEY_
 	// action can be GLFW_PRESS GLFW_RELEASE GLFW_REPEAT
 
+	// Check current game state and delegate input appropriately
+	GameState current_state = menu_system->getCurrentState();
+	
+	if (current_state != GameState::IN_GAME) {
+		// In menu - delegate to menu system
+		menu_system->onKey(key, action, mod);
+		return;
+	}
+
+	// In game - handle normally
 	input_system->handle_keyboard(key, action, mod);
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-		glfwSetWindowShouldClose(window, 1);
+		// Return to menu instead of closing immediately
+		menu_system->switchToState(GameState::MAIN_MENU);
 		return;
 	}
 
@@ -392,11 +427,26 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
-	input_system->handle_mouse_move(mouse_position);
+	// Always update menu system for button hover effects
+	menu_system->onMouseMove(mouse_position);
+	
+	// Also update input system if in game
+	GameState current_state = menu_system->getCurrentState();
+	if (current_state == GameState::IN_GAME) {
+		input_system->handle_mouse_move(mouse_position);
+	}
 }
 
 void WorldSystem::on_mouse_button(int button, int action, int mods) {
-	input_system->handle_mouse_button(button, action, mods);
+	GameState current_state = menu_system->getCurrentState();
+	
+	if (current_state != GameState::IN_GAME) {
+		// In menu - delegate to menu system
+		menu_system->onMouseButton(button, action, mods);
+	} else {
+		// In game - handle normally
+		input_system->handle_mouse_button(button, action, mods);
+	}
 }
 
 void WorldSystem::switch_to_advanced_mode() {
