@@ -50,6 +50,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS 0)
 # External header-only libraries in the ext/
 target_include_directories(${PROJECT_NAME} PUBLIC ext/stb_image/)
 target_include_directories(${PROJECT_NAME} PUBLIC ext/gl3w)
+target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/freetype-windows-binaries-master/include/)
 
 # Find OpenGL
 find_package(OpenGL REQUIRED)
@@ -94,18 +95,22 @@ elseif (IS_OS_WINDOWS)
         set(GLFW_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3dll-x64.lib")
         set(SDL2_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.lib")
 	set(SDL2MIXER_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.lib")
+	set(FREETYPE_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/freetype-windows-binaries-master/release dll/win64/freetype.lib")
 
 	set(GLFW_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3-x64.dll")
 	set(SDL2_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.dll")
 	set(SDL2MIXER_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.dll")
+	set(FREETYPE_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/freetype-windows-binaries-master/release dll/win64/freetype.dll")
     else()
         set(GLFW_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3dll-x86.lib")
         set(SDL2_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x86.lib")
 	set(SDL2MIXER_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x86.lib")
+	set(FREETYPE_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/freetype-windows-binaries-master/release dll/win32/freetype.lib")
 
 	set(GLFW_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3-x86.dll")
 	set(SDL2_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x86.dll")
 	set(SDL2MIXER_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x86.dll")
+	set(FREETYPE_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/freetype-windows-binaries-master/release dll/win32/freetype.dll")
     endif()
 
     # Copy and rename dlls
@@ -121,23 +126,39 @@ elseif (IS_OS_WINDOWS)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${SDL2MIXER_DLL}"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${FREETYPE_DLL}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/freetype.dll")
 
-    target_compile_options(${PROJECT_NAME} PUBLIC
-        # increase warning level
-        "/W4"
+    # Check if we're using MSVC or MinGW
+    if(MSVC)
+        target_compile_options(${PROJECT_NAME} PUBLIC
+            # increase warning level
+            "/W4"
 
-        # Turn warning "not all control paths return a value" into an error
-        "/we4715"
+            # Turn warning "not all control paths return a value" into an error
+            "/we4715"
 
-        # use sane exception handling, rather than trying to catch segfaults and allowing resource
-        # leaks and UB. Yup... See "Default exception handling behavior" at
-        # https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=vs-2019
-        "/EHsc"
+            # use sane exception handling, rather than trying to catch segfaults and allowing resource
+            # leaks and UB. Yup... See "Default exception handling behavior" at
+            # https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=vs-2019
+            "/EHsc"
 
-        # turn warning C4239 (non-standard extension that allows temporaries to be bound to
-        # non-const references, yay microsoft) into an error
-        "/we4239"
-    )
+            # turn warning C4239 (non-standard extension that allows temporaries to be bound to
+            # non-const references, yay microsoft) into an error
+            "/we4239"
+        )
+    else()
+        # MinGW/GCC flags
+        target_compile_options(${PROJECT_NAME} PUBLIC
+            # increase warning level
+            "-Wall"
+            "-Wextra"
+            # Turn missing return statements into errors
+            "-Werror=return-type"
+        )
+    endif()
 endif()
 
 # Can't find the include and lib. Quit.
@@ -152,7 +173,7 @@ endif()
 target_include_directories(${PROJECT_NAME} PUBLIC ${GLFW_INCLUDE_DIRS})
 target_include_directories(${PROJECT_NAME} PUBLIC ${SDL2_INCLUDE_DIRS})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} glm::glm)
+target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} ${FREETYPE_LIBRARIES} glm::glm)
 
 # Needed to add this
 if(IS_OS_LINUX)

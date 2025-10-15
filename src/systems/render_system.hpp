@@ -38,7 +38,8 @@ class RenderSystem {
 			textures_path("plants.png"),
 			textures_path("background_1.png"),
 			textures_path("bullet_1.png"),
-			textures_path("bullet_2.png")
+			textures_path("bullet_2.png"),
+			"" // Font atlas will be generated programmatically
 			};
 
 	std::array<GLuint, effect_count> effects;
@@ -49,7 +50,8 @@ class RenderSystem {
 		shader_path("salmon"),
 		shader_path("textured"),
 		shader_path("water"),
-		shader_path("scrolling_background") };
+		shader_path("scrolling_background"),
+		shader_path("text") };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
@@ -80,6 +82,12 @@ public:
 
 	// Draw all entities
 	void draw();
+
+	// Draw text
+	void drawText(Entity entity, const mat3& projection);
+
+	// Create font atlas texture
+	void createFontAtlas();
 
 	mat3 createProjectionMatrix();
 

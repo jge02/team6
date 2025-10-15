@@ -159,6 +159,41 @@ struct FlickerOpacity {
 	bool  enabled = true;   
 };
 
+// Text rendering component
+struct Text {
+	std::string content = "";
+	vec3 color = {1.0f, 1.0f, 1.0f}; // White by default
+	float scale = 1.0f;
+	bool centered = false;
+};
+
+// UI Button component
+struct UIButton {
+	std::string text = "";
+	vec3 normal_color = {0.7f, 0.7f, 0.7f};
+	vec3 hover_color = {1.0f, 1.0f, 1.0f};
+	vec3 current_color = {0.7f, 0.7f, 0.7f};
+	bool is_hovered = false;
+	bool is_pressed = false;
+	int button_id = 0; // For identifying which button was clicked
+};
+
+// Menu state and navigation
+enum class GameState {
+	MAIN_MENU = 0,
+	IN_GAME = 1,
+	TUTORIAL = 2,
+	SCORE_LIST = 3,
+	PAUSED = 4
+};
+
+struct MenuState {
+	GameState current_state = GameState::MAIN_MENU;
+	GameState previous_state = GameState::MAIN_MENU;
+	int selected_button = 0;
+	int total_buttons = 0;
+};
+
 
 /**
  * The following enumerators represent global identifiers refering to graphic
@@ -193,7 +228,8 @@ enum class TEXTURE_ASSET_ID {
 	BACKGROUND_1 = PLANTS + 1,
 	BULLET_1 = BACKGROUND_1 + 1,
 	BULLET_2 = BULLET_1 + 1,
-	TEXTURE_COUNT = BULLET_2 + 1
+	FONT_ATLAS = BULLET_2 + 1,
+	TEXTURE_COUNT = FONT_ATLAS + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -204,7 +240,8 @@ enum class EFFECT_ASSET_ID {
 	TEXTURED = SALMON + 1,
 	WATER = TEXTURED + 1,
 	SCROLLING_BACKGROUND = WATER + 1,
-	EFFECT_COUNT = SCROLLING_BACKGROUND + 1
+	TEXT = SCROLLING_BACKGROUND + 1,
+	EFFECT_COUNT = TEXT + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
@@ -215,7 +252,8 @@ enum class GEOMETRY_BUFFER_ID {
 	BULLET_1 = CRUISER + 1,
 	DEBUG_LINE = BULLET_1 + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	TEXT_QUAD = SCREEN_TRIANGLE + 1,
+	GEOMETRY_COUNT = TEXT_QUAD + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
