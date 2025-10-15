@@ -3,6 +3,12 @@
 
 #include <array>
 #include <fstream>
+#include <cmath>
+#include <algorithm>
+
+// FreeType headers
+#include <ft2build.h>
+#include FT_FREETYPE_H
 
 #include "../ext/stb_image/stb_image.h"
 
@@ -71,6 +77,12 @@ void RenderSystem::initializeGlTextures()
     {
 		const std::string& path = texture_paths[i];
 		ivec2& dimensions = texture_dimensions[i];
+
+		// Special case for font atlas - generate programmatically
+		if (i == (uint)TEXTURE_ASSET_ID::FONT_ATLAS) {
+			createFontAtlas();
+			continue;
+		}
 
 		stbi_uc* data;
 		data = stbi_load(path.c_str(), &dimensions.x, &dimensions.y, NULL, 4);
@@ -226,6 +238,13 @@ void RenderSystem::initializeGlGeometryBuffers()
 	// Counterclockwise as it's the default opengl front winding direction.
 	const std::vector<uint16_t> screen_indices = { 0, 1, 2 };
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE, screen_vertices, screen_indices);
+
+	//////////////////////////
+	// Initialize text quad (will be dynamically updated)
+	std::vector<TexturedVertex> text_vertices;
+	std::vector<uint16_t> text_indices;
+	// Start with empty geometry, will be populated during text rendering
+	bindVBOandIBO(GEOMETRY_BUFFER_ID::TEXT_QUAD, text_vertices, text_indices);
 }
 
 RenderSystem::~RenderSystem()
@@ -378,5 +397,113 @@ bool loadEffectFromFile(
 	gl_has_errors();
 
 	return true;
+}
+
+void RenderSystem::createFontAtlas() {
+    // Initialize FreeType for font atlas generation
+    FT_Library ft;
+    if (FT_Init_FreeType(&ft)) {
+        std::cerr << "ERROR::FREETYPE: Could not init FreeType Library" << std::endl;
+        return;
+    }
+    
+    // Load a font face
+    FT_Face face;
+    std::vector<std::string> font_paths = {
+        "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/calibri.ttf", 
+        "C:/Windows/Fonts/segoeui.ttf",
+        fonts_path("arial.ttf")
+    };
+    
+    bool font_loaded = false;
+    for (const std::string& font_path : font_paths) {
+        if (FT_New_Face(ft, font_path.c_str(), 0, &face) == 0) {
+            font_loaded = true;
+            std::cout << "Using font: " << font_path << std::endl;
+            break;
+        }
+    }
+    
+    if (!font_loaded) {
+        std::cerr << "ERROR::FREETYPE: Failed to load font" << std::endl;
+        FT_Done_FreeType(ft);
+        return;
+    }
+    
+    // Set font size
+    FT_Set_Pixel_Sizes(face, 0, 48);
+    
+    // Create atlas parameters
+    const int atlas_width = 1024;
+    const int atlas_height = 1024;
+    std::vector<unsigned char> atlas_data(atlas_width * atlas_height, 0);
+    
+    // Pack characters into atlas using FreeType
+    int char_width = 64;  // Max character width
+    int char_height = 64; // Max character height
+    int chars_per_row = atlas_width / char_width;
+    int current_row = 0;
+    int current_col = 0;
+    
+    // Render printable ASCII characters (32-126)
+    for (int ascii = 32; ascii <= 126; ascii++) {
+        char c = (char)ascii;
+        
+        // Load character glyph
+        if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
+            std::cerr << "ERROR::FREETYPE: Failed to load character '" << c << "'" << std::endl;
+            continue;
+        }
+        
+        // Calculate position in atlas
+        int start_x = current_col * char_width;
+        int start_y = current_row * char_height;
+        
+        // Copy glyph bitmap to atlas
+        FT_Bitmap& bitmap = face->glyph->bitmap;
+        for (unsigned int y = 0; y < bitmap.rows; y++) {
+            for (unsigned int x = 0; x < bitmap.width; x++) {
+                int atlas_x = start_x + x;
+                int atlas_y = start_y + y;
+                
+                if (atlas_x < atlas_width && atlas_y < atlas_height) {
+                    atlas_data[atlas_y * atlas_width + atlas_x] = bitmap.buffer[y * bitmap.width + x];
+                }
+            }
+        }
+        
+        // Move to next position
+        current_col++;
+        if (current_col >= chars_per_row) {
+            current_col = 0;
+            current_row++;
+        }
+        
+        // Safety check - don't overflow atlas
+        if (current_row * char_height >= atlas_height) {
+            break;
+        }
+    }
+    
+    // Clean up FreeType
+    FT_Done_Face(face);
+    FT_Done_FreeType(ft);
+    
+    // Create OpenGL texture
+    GLuint& font_texture = texture_gl_handles[(uint)TEXTURE_ASSET_ID::FONT_ATLAS];
+    ivec2& dimensions = texture_dimensions[(uint)TEXTURE_ASSET_ID::FONT_ATLAS];
+    
+    dimensions.x = atlas_width;
+    dimensions.y = atlas_height;
+    
+    glBindTexture(GL_TEXTURE_2D, font_texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, atlas_width, atlas_height, 0, GL_RED, GL_UNSIGNED_BYTE, atlas_data.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // Use nearest for crisp pixel art
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    
+    gl_has_errors();
 }
 
