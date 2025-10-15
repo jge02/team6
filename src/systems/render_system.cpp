@@ -1,5 +1,6 @@
 // internal
 #include "render_system.hpp"
+#include "font_system.hpp"
 #include <SDL.h>
 #include <iostream>
 
@@ -153,6 +154,43 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	
 	}
 
+	else if (render_request.used_effect == EFFECT_ASSET_ID::TEXT)
+	{
+		GLint in_position_loc = glGetAttribLocation(program, "in_position");
+		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_position_loc);
+		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)0);
+		glEnableVertexAttribArray(in_texcoord_loc);
+		glVertexAttribPointer(in_texcoord_loc, 2, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)sizeof(vec3));
+		gl_has_errors();
+
+		// Bind font atlas texture
+		glActiveTexture(GL_TEXTURE0);
+		GLuint texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::FONT_ATLAS];
+		glBindTexture(GL_TEXTURE_2D, texture_id);
+		gl_has_errors();
+
+		// Set text color uniform
+		if (registry.texts.has(entity)) {
+			const Text& text_comp = registry.texts.get(entity);
+			GLint text_color_loc = glGetUniformLocation(program, "text_color");
+			glUniform3fv(text_color_loc, 1, (float*)&text_comp.color);
+		}
+
+		// Set alpha uniform
+		float alpha = 1.0f;
+		if (registry.flickerOpacities.has(entity)) {
+			alpha = registry.flickerOpacities.get(entity).alpha;
+		}
+		GLint alpha_loc = glGetUniformLocation(program, "alpha");
+		if (alpha_loc >= 0) glUniform1f(alpha_loc, alpha);
+
+		gl_has_errors();
+	}
 	else
 	{
 		assert(false && "Type of render request not supported");
@@ -250,6 +288,97 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 }
 
+void RenderSystem::drawText(Entity entity, const mat3& projection) {
+	// This function handles text-specific rendering logic
+	if (!registry.texts.has(entity) || !registry.motions.has(entity)) {
+		return;
+	}
+
+	const Text& text_comp = registry.texts.get(entity);
+	const Motion& motion = registry.motions.get(entity);
+
+	// Skip empty text
+	if (text_comp.content.empty()) {
+		return;
+	}
+
+	// Create font system instance (should be a member in a real implementation)
+	static FontSystem font_system;
+	static bool font_initialized = false;
+	if (!font_initialized) {
+		font_system.init();
+		font_initialized = true;
+	}
+
+	// Generate text geometry
+	std::vector<TexturedVertex> vertices;
+	std::vector<uint16_t> indices;
+	
+	font_system.createTextGeometry(text_comp.content, motion.position, text_comp.scale, text_comp.centered, vertices, indices);
+
+	if (vertices.empty()) return;
+
+	// Update the text quad buffer with new geometry
+	GLuint vbo = vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::TEXT_QUAD];
+	GLuint ibo = index_buffers[(GLuint)GEOMETRY_BUFFER_ID::TEXT_QUAD];
+
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(TexturedVertex) * vertices.size(), vertices.data(), GL_DYNAMIC_DRAW);
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint16_t) * indices.size(), indices.data(), GL_DYNAMIC_DRAW);
+
+	gl_has_errors();
+
+	// Use identity transform for text (positions are already in world space)
+	Transform transform;
+
+	// Set up text rendering
+	const RenderRequest& render_request = registry.renderRequests.get(entity);
+	const GLuint program = effects[(GLuint)render_request.used_effect];
+
+	glUseProgram(program);
+	gl_has_errors();
+
+	// Set uniforms
+	GLint transform_loc = glGetUniformLocation(program, "transform");
+	GLint projection_loc = glGetUniformLocation(program, "projection");
+	glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&transform.mat);
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+
+	// Set text-specific uniforms
+	GLint text_color_loc = glGetUniformLocation(program, "text_color");
+	glUniform3fv(text_color_loc, 1, (float*)&text_comp.color);
+
+	GLint alpha_loc = glGetUniformLocation(program, "alpha");
+	float alpha = registry.flickerOpacities.has(entity) ? registry.flickerOpacities.get(entity).alpha : 1.0f;
+	glUniform1f(alpha_loc, alpha);
+
+	// Set up vertex attributes
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+
+	GLint in_position_loc = glGetAttribLocation(program, "in_position");
+	GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+
+	glEnableVertexAttribArray(in_position_loc);
+	glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+	
+	glEnableVertexAttribArray(in_texcoord_loc);
+	glVertexAttribPointer(in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)sizeof(vec3));
+
+	// Bind font atlas texture
+	glActiveTexture(GL_TEXTURE0);
+	GLuint texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::FONT_ATLAS];
+	glBindTexture(GL_TEXTURE_2D, texture_id);
+
+	gl_has_errors();
+
+	// Draw the text
+	glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_SHORT, nullptr);
+	gl_has_errors();
+}
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -279,9 +408,17 @@ void RenderSystem::draw()
 	{
 		if (!registry.motions.has(entity))
 			continue;
-		// Note, its not very efficient to access elements indirectly via the entity
-		// albeit iterating through all Sprites in sequence. A good point to optimize
-		drawTexturedMesh(entity, projection_2D);
+			
+		const RenderRequest& render_request = registry.renderRequests.get(entity);
+		
+		// Handle text entities separately
+		if (render_request.used_effect == EFFECT_ASSET_ID::TEXT) {
+			drawText(entity, projection_2D);
+		} else {
+			// Note, its not very efficient to access elements indirectly via the entity
+			// albeit iterating through all Sprites in sequence. A good point to optimize
+			drawTexturedMesh(entity, projection_2D);
+		}
 	}
 
 	// Truely render to the screen

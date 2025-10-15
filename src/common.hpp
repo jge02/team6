@@ -6,7 +6,9 @@
 #include <vector>
 
 // glfw (OpenGL)
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <gl3w.h>
 #include <GLFW/glfw3.h>
 
@@ -31,6 +33,7 @@ inline std::string shader_path(const std::string& name) {return std::string(PROJ
 inline std::string textures_path(const std::string& name) {return data_path() + "/textures/" + std::string(name);};
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
+inline std::string fonts_path(const std::string& name) {return data_path() + "/fonts/" + std::string(name);};
 
 const int window_width_px = WINDOW_WIDTH_PX;
 const int window_height_px = WINDOW_HEIGHT_PX;
