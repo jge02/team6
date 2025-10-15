@@ -7,5 +7,4 @@ cmake_install.cmake
 space_defender
 /out
 /.vs
-/ext
 /.vscode
