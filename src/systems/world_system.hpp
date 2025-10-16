@@ -83,4 +83,5 @@ private:
 
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
+	Entity createText(const std::string& content, vec2 position, float scale, vec3 color, bool centered);
 };

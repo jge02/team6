@@ -27,6 +27,12 @@
 using namespace GameConfig;
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
+bool is_fps_shown = false;
+bool is_fps_changes = false;
+float accumulated_time = 0.f;
+int frame_count = 0;
+float fps_prev_interval = 0.f;
+Entity fps_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -267,6 +273,30 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
 	} // End of IN_GAME state check
 
+	auto key_states = input_system->get_movement_keys();
+	if (key_states.toggle_fps_display) {
+		is_fps_shown = !is_fps_shown;
+	}
+
+	// Calculate fps of the previos interval
+	accumulated_time += elapsed_ms_since_last_update;
+	frame_count++;
+	if (accumulated_time >= FPS_UPDATE_INTERVAL_MS) {
+		fps_prev_interval = ((float)frame_count) / (accumulated_time / 1000.f);
+		accumulated_time = 0.f;
+		frame_count = 0;
+		is_fps_changes = true;
+	}
+
+	if (is_fps_shown && is_fps_changes) {
+		// TODO: delete the statement below and display fps on screen
+		registry.texts.remove(fps_display);
+		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
+			{ 120.0f, 100.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
+		is_fps_changes = false;
+		// std::cout << "FPS: " << (int)fps_prev_interval << "\r" << std::endl;
+	}
+
 	return true;
 }
 
@@ -473,4 +503,28 @@ void WorldSystem::switch_to_basic_mode() {
 		return;
 	Motion& motion = registry.motions.get(player);
 	motion.drag_coef = player_drag_coef;
+}
+
+Entity WorldSystem::createText(const std::string& content, vec2 position, float scale, vec3 color, bool centered) {
+	Entity text_entity = Entity();
+
+	// Add motion component
+	Motion& motion = registry.motions.emplace(text_entity);
+	motion.position = position;
+	motion.scale = { scale, scale };
+
+	// Add text component
+	Text& text = registry.texts.emplace(text_entity);
+	text.content = content;
+	text.color = color;
+	text.scale = scale;
+	text.centered = centered;
+
+	// Add render request
+	RenderRequest& render_request = registry.renderRequests.emplace(text_entity);
+	render_request.used_texture = TEXTURE_ASSET_ID::FONT_ATLAS;
+	render_request.used_effect = EFFECT_ASSET_ID::TEXT;
+	render_request.used_geometry = GEOMETRY_BUFFER_ID::TEXT_QUAD;
+
+	return text_entity;
 }
