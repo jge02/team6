@@ -80,6 +80,19 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 			GEOMETRY_BUFFER_ID::SPRITE
 		});
 
+
+	SpriteSheet ss;
+	ss.cols = 9;      
+	ss.rows = 1;
+	ss.startFrame = 0;
+	ss.endFrame = 8; 
+	ss.fps = 12.f;
+	ss.loop = true;
+	ss.pingpong = false;
+	ss.cur = 0;
+	registry.spriteSheets.emplace(entity, ss);
+
+
 	return entity;
 }
 
