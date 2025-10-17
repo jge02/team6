@@ -24,6 +24,7 @@ public:
         bool down = false;
         bool left = false;
         bool right = false;
+        bool toggle_fps_display = false;
     };
     KeyState get_movement_keys() const;
     

@@ -56,4 +56,8 @@ namespace GameConfig {
 
     // ========== Visual Effects Config ==========
     const float LIGHTUP_DURATION_MS = 1000.f;
+
+	// ========== FPS Config ==========
+	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
+
 }
