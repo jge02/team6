@@ -274,8 +274,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	} // End of IN_GAME state check
 
 	auto key_states = input_system->get_movement_keys();
-	if (key_states.toggle_fps_display) {
+	static bool prev_toggle_fps = false;
+
+	if (key_states.toggle_fps_display && !prev_toggle_fps) {
 		is_fps_shown = !is_fps_shown;
+	}
+
+	prev_toggle_fps = key_states.toggle_fps_display;
+
+	if (!is_fps_shown) {
+		registry.texts.remove(fps_display);
 	}
 
 	// Calculate fps of the previos interval
@@ -289,12 +297,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (is_fps_shown && is_fps_changes) {
-		// TODO: delete the statement below and display fps on screen
 		registry.texts.remove(fps_display);
 		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
 			{ 120.0f, 100.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 		is_fps_changes = false;
-		// std::cout << "FPS: " << (int)fps_prev_interval << "\r" << std::endl;
 	}
 
 	return true;
@@ -349,6 +355,12 @@ void WorldSystem::restart_game() {
 	GunPoint& player_gunPoint = registry.gunPoints.emplace(player);
 	player_gunPoint.position = PLAYER_GUNPOINT_OFFSET;
 	player_gunPoint.angle = 0.f;
+
+	if (is_fps_shown) {
+		registry.texts.remove(fps_display);
+		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
+			{ 120.0f, 100.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
+	}
 }
 
 // Compute collisions between entities
