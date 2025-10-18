@@ -194,7 +194,7 @@ struct MenuState {
 	int total_buttons = 0;
 };
 
-// SrpiteSheet for animation
+// SpriteSheet for animation
 struct SpriteSheet {
 	int cols = 1;
 	int rows = 1;
