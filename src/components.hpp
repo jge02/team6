@@ -168,9 +168,9 @@ enum class AIIntent { ATTACK, CHASE, RETREAT, DODGE };
 // Rewards: 3-parameter model directly mapping to perception
 
 struct Rewards {
-	float aggression = 6.0f;  // reward for attacking / approaching player
-	float fear = 5.0f;  // penalty for nearby bullets (danger)
-	float survival = 8.0f;  // penalty for low HP (self-preservation)
+	float aggression = 1.0f;  // reward for attacking / approaching player
+	float fear = 12.0f;  // penalty for nearby bullets (danger)
+	float survival = 5.0f;  // penalty for low HP (self-preservation)
 };
 
 

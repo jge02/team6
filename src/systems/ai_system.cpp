@@ -183,6 +183,6 @@ float AISystem::eval_dodge(const AIComponent& ai) const
 {
     const Rewards& R = ai.rewards;
     float u = 0.f;
-    u += R.fear * ai.incoming_threat * 1.2f;
+    u += R.fear * ai.incoming_threat * 1.4f;
     return u;
 }

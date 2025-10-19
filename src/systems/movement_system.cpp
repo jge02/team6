@@ -134,16 +134,17 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             {
                 // Move away from player (target position)
                 vec2 dir = normalize(motion.position - ai.target_position);
-                next_velocity = dir * (base_speed * 0.8f);
+                next_velocity = dir * base_speed;
                 break;
+
             }
 
             case AIIntent::DODGE:
             {
                 // Move sideways (perpendicular to player direction)
                 vec2 dir = normalize(ai.target_position - motion.position);
-                vec2 dodge_dir = { -dir.y, dir.x }; // Perpendicular
-                next_velocity = dodge_dir * (base_speed * 1.2f);
+                vec2 dodge_dir = {-dir.x, 0}; // Perpendicular
+                next_velocity = dodge_dir * (base_speed * 2.0f);
                 break;
             }
 
@@ -152,6 +153,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
                 // Directly charge towards player
                 vec2 dir = normalize(ai.target_position - motion.position);
                 next_velocity = dir * (base_speed * 1.5f);
+             
                 break;
             }
 
