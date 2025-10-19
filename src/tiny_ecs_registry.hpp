@@ -34,6 +34,8 @@ public:
 	ComponentContainer<Text> texts;
 	ComponentContainer<UIButton> uiButtons;
 	ComponentContainer<MenuState> menuStates;
+	ComponentContainer<SpriteSheet> spriteSheets;
+	ComponentContainer<SubtextureUV> subtextureUVs;
 	
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -62,6 +64,8 @@ public:
 		registry_list.push_back(&texts);
 		registry_list.push_back(&uiButtons);
 		registry_list.push_back(&menuStates);
+		registry_list.push_back(&spriteSheets);
+		registry_list.push_back(&subtextureUVs);
 	}
 
 	void clear_all_components() {
