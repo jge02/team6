@@ -54,8 +54,10 @@ struct Motion {
 	vec2 position = { 0, 0 };
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
+	vec2 prev_velocity = { 0, 0 };
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
+
 };
 
 struct CurveMotion {
@@ -166,9 +168,9 @@ enum class AIIntent { ATTACK, CHASE, RETREAT, DODGE };
 // Rewards: 3-parameter model directly mapping to perception
 
 struct Rewards {
-	float aggression = +1.0f;  // reward for attacking / approaching player
-	float fear = 18.0f;  // penalty for nearby bullets (danger)
-	float survival = 7.0f;  // penalty for low HP (self-preservation)
+	float aggression = 6.0f;  // reward for attacking / approaching player
+	float fear = 5.0f;  // penalty for nearby bullets (danger)
+	float survival = 8.0f;  // penalty for low HP (self-preservation)
 };
 
 

@@ -1,4 +1,4 @@
-#include "movement_system.hpp"
+﻿#include "movement_system.hpp"
 #include "input_system.hpp"
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
@@ -64,95 +64,119 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
 
 void MovementSystem::update_enemies_movement(float elapsed_ms)
 {
+    float elapsed_sec = elapsed_ms / 1000.f;
+
     for (uint i = 0; i < registry.curveMotions.components.size(); i++)
     {
-        CurveMotion &curve_motion = registry.curveMotions.components[i];
+        CurveMotion& curve_motion = registry.curveMotions.components[i];
         Entity entity = registry.curveMotions.entities[i];
 
         if (!registry.motions.has(entity))
             continue;
 
-        const float v_target = CRUISER_MOVE_SPEED;
-        // Uniform circular motion: omega = v / r, where omega is the angular velocity, in rad/s
-        const float augular_velocity = v_target / std::max(1e-6f, curve_motion.radius);
-        curve_motion.angle += augular_velocity * (elapsed_ms / 1000.f);
-
-        Motion &motion = registry.motions.get(entity);
-
-        // radius is in U(LOWEST_CURVE_MOTION_RADIUS, HIGHEST_CURVE_MOTION_RADIUS)
-        curve_motion.radius = uniform_dist(*rng) * (HIGHEST_CURVE_MOTION_RADIUS - LOWEST_CURVE_MOTION_RADIUS) + LOWEST_CURVE_MOTION_RADIUS;
-
-        if (curve_motion.direction == 0)
-        {
-            if (uniform_dist(*rng) < PROB_TURNS_RIGHT)
-            {
-                curve_motion.direction = 1;
-            }
-            else
-            {
-                curve_motion.direction = 2;
-            }
-        }
-
-        // relative_uncertainty is in U(LOWEST_ENEMY_VELOCITY_UNCERTAINTY, HIGHEST_ENEMY_VELOCITY_UNCERTAINTY)
-        float relative_uncertainty = uniform_dist(*rng) * (HIGHEST_ENEMY_VELOCITY_UNCERTAINTY - LOWEST_ENEMY_VELOCITY_UNCERTAINTY) + (LOWEST_ENEMY_VELOCITY_UNCERTAINTY + 1);
-
-        vec2 next_velocity_of_enemy;
-
-        if (curve_motion.direction == 1)
-        {
-            next_velocity_of_enemy = {-curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
-                                      curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty}; // turn right
-        }
-        else
-        {
-            next_velocity_of_enemy = {curve_motion.radius * augular_velocity * sin(curve_motion.angle) * relative_uncertainty,
-                                      curve_motion.radius * augular_velocity * cos(curve_motion.angle) * relative_uncertainty}; // turn left
-        }
-
-
-        
-
-        // Doing interpolation
-        float elapsed_sec = elapsed_ms / 1000.f;
-        motion.velocity = hermite_interpolation(prev_velocity_of_enemy.x, prev_velocity_of_enemy.y,
-                                                next_velocity_of_enemy.x, next_velocity_of_enemy.y, elapsed_sec);
-
-        // Update prev_velocity_of_enemy
-        prev_velocity_of_enemy = next_velocity_of_enemy;
-
-
+        Motion& motion = registry.motions.get(entity);
 
         if (registry.aiComponents.has(entity))
         {
             AIComponent& ai = registry.aiComponents.get(entity);
 
+            // --- Handle state transition to CHASE ---
+            if (ai.intent != ai.last_intent && ai.intent == AIIntent::CHASE && registry.curveMotions.has(entity))
+            {
+                CurveMotion& curve = registry.curveMotions.get(entity);
+
+                // Initialize curve motion parameters
+                curve.angle = M_PI / 2.f;
+                curve.direction = (uniform_dist(*rng) < PROB_TURNS_RIGHT) ? 1 : 2;
+
+                // Initialize previous velocity
+                motion.prev_velocity = { 0.f, CRUISER_MOVE_SPEED };
+                motion.velocity = motion.prev_velocity;
+            }
+
+            vec2 next_velocity = { 0.f, 0.f };
+            const float base_speed = CRUISER_MOVE_SPEED;
+
+            // --- Determine movement based on AI intent ---
             switch (ai.intent)
             {
-            case AIIntent::ATTACK:
-                motion.velocity = vec2(0.f, 60.f);
-                break;
-
             case AIIntent::CHASE:
-             
-                motion.velocity = vec2(0.f, 200.f);
-                break;
+            {
+                // Curve-based movement
+                if (registry.curveMotions.has(entity))
+                {
+                    CurveMotion& curve = registry.curveMotions.get(entity);
+                    const float angular_velocity = base_speed / std::max(1e-6f, curve.radius);
+                    curve.angle += angular_velocity * elapsed_sec;
+                    // radius is in U(LOWEST_CURVE_MOTION_RADIUS, HIGHEST_CURVE_MOTION_RADIUS)
+                    curve.radius = uniform_dist(*rng) * (HIGHEST_CURVE_MOTION_RADIUS - LOWEST_CURVE_MOTION_RADIUS) + LOWEST_CURVE_MOTION_RADIUS;
 
-            case AIIntent::RETREAT:
-               
-                motion.velocity = vec2(-40.f,-40.f);
-                break;
+                    // Assign random direction if not yet set
+                    if (curve.direction == 0)
+                        curve.direction = (uniform_dist(*rng) < PROB_TURNS_RIGHT) ? 1 : 2;
 
-            case AIIntent::DODGE:
-              
-                motion.velocity = vec2(0,-250.f);
-                break;
-            default:
+                    // Compute curved velocity (left/right)
+                    if (curve.direction == 1)
+                        next_velocity = {
+                            -curve.radius * angular_velocity * sin(curve.angle),
+                             curve.radius * angular_velocity * cos(curve.angle)
+                    };
+                    else
+                        next_velocity = {
+                             curve.radius * angular_velocity * sin(curve.angle),
+                             curve.radius * angular_velocity * cos(curve.angle)
+                    };
+                }
                 break;
             }
+
+            case AIIntent::RETREAT:
+            {
+                // Move away from player (target position)
+                vec2 dir = normalize(motion.position - ai.target_position);
+                next_velocity = dir * (base_speed * 0.8f);
+                break;
+            }
+
+            case AIIntent::DODGE:
+            {
+                // Move sideways (perpendicular to player direction)
+                vec2 dir = normalize(ai.target_position - motion.position);
+                vec2 dodge_dir = { -dir.y, dir.x }; // Perpendicular
+                next_velocity = dodge_dir * (base_speed * 1.2f);
+                break;
+            }
+
+            case AIIntent::ATTACK:
+            {
+                // Directly charge towards player
+                vec2 dir = normalize(ai.target_position - motion.position);
+                next_velocity = dir * (base_speed * 1.5f);
+                break;
+            }
+
+            default:
+            {
+                // Idle or undefined state
+                next_velocity = vec2(0.f);
+                break;
+            }
+            }
+
+            // --- Smooth interpolation between previous and next velocity ---
+            motion.velocity = hermite_interpolation(
+                motion.prev_velocity.x, motion.prev_velocity.y,
+                next_velocity.x, next_velocity.y, elapsed_sec);
+
+            // Update previous velocity for next frame
+            motion.prev_velocity = motion.velocity;
         }
     }
 }
+
+       
+
+
 
 void MovementSystem::apply_drag(Motion &motion, float elapsed_ms)
 {
@@ -214,8 +238,11 @@ void MovementSystem::enforce_boundaries(Entity entity, Motion &motion, float ela
 // Hermite helper
 inline vec2 MovementSystem::hermite_interpolation(float x0, float y0, float x1, float y1, float delta_t)
 {
-    float s = delta_t * delta_t * (3.f - 2.f * delta_t);
 
+    float normalized_t = glm::clamp(delta_t * 40.f, 0.f, 1.f);
+    float s = normalized_t * normalized_t * (3.f - 2.f * normalized_t);
+
+ 
     float s0 = sqrt(x0 * x0 + y0 * y0);
     float s1 = sqrt(x1 * x1 + y1 * y1);
     float sp = (1.f - s) * s0 + s * s1;

@@ -103,9 +103,9 @@ void AISystem::update_decision(float elapsed_ms, Entity player)
         ai.target_position = player_motion.position + player_vel * time_to_reach;
 
         // Debug print
-        printf("E:%d atk:%.2f cha:%.2f ret:%.2f dod:%.2f | HP:%.2f Dist:%.2f Th:%.2f | I:%s\n",
+       /* printf("E:%d atk:%.2f cha:%.2f ret:%.2f dod:%.2f | HP:%.2f Dist:%.2f Th:%.2f | I:%s\n",
             (int)e, ai.attack_score, ai.chase_score, ai.retreat_score, ai.dodge_score,
-            ai.hp_norm, ai.dist_norm, ai.incoming_threat, intent_name(ai.intent));
+            ai.hp_norm, ai.dist_norm, ai.incoming_threat, intent_name(ai.intent));*/
     }
 }
 
