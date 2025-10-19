@@ -21,6 +21,7 @@
 #include "audio_system.hpp"
 #include "flicker_system.hpp"
 #include "menu_system.hpp"
+#include"animation_system.hpp"
 #include "game_config.hpp"
 #include "ai_system.hpp"
 
@@ -52,6 +53,7 @@ WorldSystem::WorldSystem() {
 	flicker_system = new FlickerSystem();
 	menu_system = new MenuSystem();
 	ai_system = new AISystem();
+	animation_system = new AnimationSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -68,6 +70,7 @@ WorldSystem::~WorldSystem() {
 	delete flicker_system;
 	delete menu_system;
 	delete ai_system;
+	delete animation_system;
 
 	Mix_CloseAudio();
 
@@ -289,7 +292,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Update and remove expired light-up effects
 		cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
 
+		// Update flicker effects
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
+
+		// Update animation
+		animation_system->update_animation(elapsed_ms_since_last_update);
 	} // End of IN_GAME state check
 
 	auto key_states = input_system->get_movement_keys();

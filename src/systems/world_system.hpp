@@ -26,6 +26,7 @@ class ScoreSystem;
 class FlickerSystem;
 class MenuSystem;
 class AISystem;
+class AnimationSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -76,6 +77,8 @@ private:
 	FlickerSystem* flicker_system;
 	MenuSystem* menu_system;
 	AISystem* ai_system;
+	AnimationSystem* animation_system;
+
 	float current_speed;
 	Entity player;
 

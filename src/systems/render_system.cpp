@@ -45,6 +45,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
 		GLint alpha_uloc = glGetUniformLocation(program, "alpha");
 		GLint light_up_uloc = glGetUniformLocation(program, "light_up");
+		GLint locScale = glGetUniformLocation(program, "uUvScale");
+		GLint locOffset = glGetUniformLocation(program, "uUvOffset");
 
 		gl_has_errors();
 		assert(in_texcoord_loc >= 0);
@@ -61,6 +63,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 				vec3)); // note the stride to skip the preceeding vertex position
 
 		
+		// Set flickerOpacity's alpha uniform
 		float alpha = 1.0f; 
 		if (registry.flickerOpacities.has(entity)) { 
 			alpha = registry.flickerOpacities.get(entity).alpha;
@@ -70,6 +73,20 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		// Set light up uniform
 		int is_light_up = registry.lightUps.has(entity) ? 1 : 0;
 		if (light_up_uloc >= 0) glUniform1i(light_up_uloc, is_light_up);
+
+		//set information for animation
+		float sx = 1.f, sy = 1.f;
+		float ox = 0.f, oy = 0.f;
+
+		if (registry.subtextureUVs.has(entity)) {
+			const auto& st = registry.subtextureUVs.get(entity);
+			sx = st.uvScale.x;  sy = st.uvScale.y;
+			ox = st.uvOffset.x; oy = st.uvOffset.y;
+		}
+
+		if (locScale >= 0) glUniform2f(locScale, sx, sy);
+		if (locOffset >= 0) glUniform2f(locOffset, ox, oy);
+		gl_has_errors();
 
 		gl_has_errors();
 

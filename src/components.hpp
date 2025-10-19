@@ -239,6 +239,25 @@ struct MenuState {
 	int total_buttons = 0;
 };
 
+// SpriteSheet for animation
+struct SpriteSheet {
+	int cols = 1;
+	int rows = 1;
+	int startFrame = 0;
+	int endFrame = 0;
+	float fps = 12.f;
+	bool loop = true, pingpong = false, playing = true;
+	float acc_ms = 0.f;
+	int cur = 0;
+	int dir = 1;
+};
+
+// UV information of subtexture for animation 
+struct SubtextureUV {
+	vec2 uvScale = { 1.f, 1.f }; 
+	vec2 uvOffset = { 0.f, 0.f };
+};
+
 
 /**
  * The following enumerators represent global identifiers refering to graphic
