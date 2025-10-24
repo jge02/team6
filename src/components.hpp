@@ -75,7 +75,13 @@ struct MeshBoundingBox {
 	bool is_active = true;   // Whether mesh collision detection is active
 };
 
-// Stucture to store collision information
+// AABB rectangle generated/updating from its MeshBoundingBox
+struct AxisAlignedBoundingBox {
+	vec2 min = {0, 0}; // top-left coordinate (world space)
+	vec2 max = {0, 0}; // bottom-right coordinate (world space)
+};
+
+// Structure to store collision information
 struct Collision
 {
 	// Note, the first object is stored in the ECS container.entities

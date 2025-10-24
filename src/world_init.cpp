@@ -11,6 +11,7 @@ void attachMeshBoundingBox(Entity entity, const Mesh& mesh)
 	{
 		MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
 		registry.meshBoundingBoxes.emplace(entity, bbox);
+		registry.aabb.emplace(entity);
 	}
 }
 
@@ -128,6 +129,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
 	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
 	
 	registry.renderRequests.insert(
 		entity,
