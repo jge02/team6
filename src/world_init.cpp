@@ -151,7 +151,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createLine(vec2 position, vec2 scale)
+Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
 	Entity entity = Entity();
 
@@ -170,8 +170,39 @@ Entity createLine(vec2 position, vec2 scale)
 	motion.position = position;
 	motion.scale = scale;
 
+	registry.colors.insert(entity, color);
+
 	registry.debugComponents.emplace(entity);
 	return entity;
+}
+
+void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color)
+{
+	// Draw the four edges of the AABB rectangle
+	vec2 top_left = min_corner;
+	vec2 top_right = vec2(max_corner.x, min_corner.y);
+	vec2 bottom_left = vec2(min_corner.x, max_corner.y);
+	vec2 bottom_right = max_corner;
+	
+	// top
+	vec2 top_center = (top_left + top_right) * 0.5f;
+	vec2 top_scale = vec2(max_corner.x - min_corner.x, 2.f); // 2 px thick
+	Entity line1 = createLine(top_center, top_scale, color);
+
+	// right
+	vec2 right_center = (top_right + bottom_right) * 0.5f;
+	vec2 right_scale = vec2(2.f, max_corner.y - min_corner.y); // 2 px thick
+	Entity line2 = createLine(right_center, right_scale, color);
+	
+	// bottom
+	vec2 bottom_center = (bottom_left + bottom_right) * 0.5f;
+	vec2 bottom_scale = vec2(max_corner.x - min_corner.x, 2.f); // 2 px thick
+	Entity line3 = createLine(bottom_center, bottom_scale, color);
+	
+	// left
+	vec2 left_center = (top_left + bottom_left) * 0.5f;
+	vec2 left_scale = vec2(2.f, max_corner.y - min_corner.y); // 2 px thick
+	Entity line4 = createLine(left_center, left_scale, color);
 }
 
 Entity createEgg(vec2 pos, vec2 size)

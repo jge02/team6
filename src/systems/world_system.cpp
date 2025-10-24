@@ -224,6 +224,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Motion& motion = registry.motions.get(entity);
 				MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
 				
+				// Draw AABB rectangle if has one
+				if (registry.aabb.has(entity)) {
+					AxisAlignedBoundingBox& aabb = registry.aabb.get(entity);
+					drawAABB(aabb.min, aabb.max, vec3(1.f, 1.f, 0.f)); // Yellow
+				}
+				
 				// Create transformation matrix
 				Transform transform;
 				transform.mat = { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f } };
@@ -248,7 +254,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					float line_angle = atan2(line_vector.y, line_vector.x);
 					
 					// Create debug line entity
-					Entity line_entity = createLine(line_center, vec2(line_length, 3.f));
+					Entity line_entity = createLine(line_center, vec2(line_length, 3.f), vec3(1.f, 0.f, 0.f));	 // Red
 					if (registry.motions.has(line_entity)) {
 						registry.motions.get(line_entity).angle = line_angle;
 					}
