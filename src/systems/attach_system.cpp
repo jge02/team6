@@ -33,10 +33,10 @@ void AttachSystem::update_attachment(float elapsed_ms) {
         if (!registry.motions.has(child))
             continue;
 
-        Motion& cm = registry.motions.get(child);
-        const Motion& pm = registry.motions.get(at.parent);
+        Motion& cm = registry.motions.get(child); //child's motion
+        const Motion& pm = registry.motions.get(at.parent); // parent's motion
 
-        vec2 local = at.local_offset;
+        vec2 local = at.local_offset; // local offset of child compare to parent
         vec2 childScale = at.base_scale;
         switch (at.inherit_scale) {
             case Attach::ScaleInherit::None:
@@ -53,8 +53,7 @@ void AttachSystem::update_attachment(float elapsed_ms) {
 
         if (at.inherit_position)
             cm.position = pm.position + rotate(local, pm.angle);
-
-        cm.angle = (at.inherit_angle ? pm.angle : 0.f) + at.local_angle;
-        cm.scale = childScale;
+            cm.angle = (at.inherit_angle ? pm.angle : 0.f) + at.local_angle;
+            cm.scale = childScale;
     }
 }
