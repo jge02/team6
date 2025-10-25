@@ -35,6 +35,7 @@ float accumulated_time = 0.f;
 int frame_count = 0;
 float fps_prev_interval = 0.f;
 Entity fps_display;
+Entity bullet_type_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -318,7 +319,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (is_fps_shown && is_fps_changes) {
 		registry.texts.remove(fps_display);
 		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
-			{ 120.0f, 100.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
+			{ 120.0f, 50.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 		is_fps_changes = false;
 	}
 
@@ -384,6 +385,9 @@ void WorldSystem::restart_game() {
 		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
 			{ 120.0f, 100.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 	}
+
+	bullet_type_display = createText("Shell Type: AP",
+		{ window_width_px - 250.0f, window_height_px - 50.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 }
 
 // Compute collisions between entities
@@ -501,6 +505,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, ap_weapon);
 			}
 			printf("Switched to AP shells\n");
+			registry.texts.remove(bullet_type_display);
+			bullet_type_display = createText("Shell Type: AP",
+				{ window_width_px - 250.0f, window_height_px - 50.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 		}
 		else if (key == GLFW_KEY_2) {
 			// Switch to HE
@@ -511,6 +518,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, he_weapon);
 			}
 			printf("Switched to HE shells\n");
+			registry.texts.remove(bullet_type_display);
+			bullet_type_display = createText("Shell Type: HE",
+				{ window_width_px - 250.0f, window_height_px - 50.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 		}
 		else if (key == GLFW_KEY_3) {
 		// Switch to Bullet
@@ -521,6 +531,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, bullet_weapon);
 			}
 			printf("Switched to Bullet shells\n");
+			registry.texts.remove(bullet_type_display);
+			bullet_type_display = createText("Shell Type: Bullet",
+				{ window_width_px - 250.0f, window_height_px - 50.0f }, 1.0f, { 1.0f, 1.0f, 1.0f }, true);
 		}
 	}
 }
