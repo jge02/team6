@@ -20,8 +20,11 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createCruiser(RenderSystem* renderer, vec2 position);
 
-// a red line for debugging purposes
-Entity createLine(vec2 position, vec2 size);
+// a line for debugging purposes
+Entity createLine(vec2 position, vec2 size, vec3 color);
+
+// AABB rectangle for debugging purposes
+void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color);
 
 // a egg
 Entity createEgg(vec2 pos, vec2 size);

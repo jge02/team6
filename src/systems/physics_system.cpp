@@ -60,6 +60,42 @@ bool segmentsIntersect(const vec2& a1, const vec2& a2, const vec2& b1, const vec
 	return (t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f);
 }
 
+// Update AABB rectangle from MeshBoundingBox
+void updateAABBFromMesh(Entity entity, const Motion& motion, const MeshBoundingBox& meshBB)
+{
+	if (!registry.aabb.has(entity))
+		return;
+	
+	AxisAlignedBoundingBox& aabb = registry.aabb.get(entity);
+	
+	// Initialize to extreme
+	aabb.min = vec2(std::numeric_limits<float>::max());
+	aabb.max = vec2(std::numeric_limits<float>::lowest());
+	
+	// Transform all edge vertices to world space and find min/max
+	for (const Edge& edge : meshBB.edges)
+	{
+		vec2 v0_world = transformPoint2D(edge.vertices[0], motion);
+		vec2 v1_world = transformPoint2D(edge.vertices[1], motion);
+		
+		// Update min and max
+		aabb.min.x = std::min(aabb.min.x, std::min(v0_world.x, v1_world.x));
+		aabb.min.y = std::min(aabb.min.y, std::min(v0_world.y, v1_world.y));
+		aabb.max.x = std::max(aabb.max.x, std::max(v0_world.x, v1_world.x));
+		aabb.max.y = std::max(aabb.max.y, std::max(v0_world.y, v1_world.y));
+	}
+}
+
+// AABB rectangle collision detection
+bool collidesAABB(const AxisAlignedBoundingBox& aabb1, const AxisAlignedBoundingBox& aabb2)
+{
+	// Check for overlap on both axes
+	bool x_overlap = (aabb1.min.x <= aabb2.max.x) && (aabb1.max.x >= aabb2.min.x);
+	bool y_overlap = (aabb1.min.y <= aabb2.max.y) && (aabb1.max.y >= aabb2.min.y);
+	
+	return x_overlap && y_overlap;
+}
+
 // 2D Mesh-based collision detection using edges
 bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
                       const Motion& motion2, const MeshBoundingBox& bbox2,
@@ -140,7 +176,17 @@ void PhysicsSystem::step(float elapsed_ms)
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		Motion& motion = motion_registry.components[i];
+		Entity entity = motion_registry.entities[i];
+		
+		// Update position
 		motion.position += motion.velocity * step_seconds;
+		
+		// Update AABB rectangle for entities who have MeshBoundingBox
+		if (registry.meshBoundingBoxes.has(entity) && registry.aabb.has(entity))
+		{
+			const MeshBoundingBox& meshBB = registry.meshBoundingBoxes.get(entity);
+			updateAABBFromMesh(entity, motion, meshBB);
+		}
 	}
 
 	// Check for collisions between all moving entities
@@ -167,10 +213,28 @@ void PhysicsSystem::step(float elapsed_ms)
 			
 			if (has_mesh_i && has_mesh_j)
 			{
-				// Use 2D mesh-based collision detection with edge normals
-				MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
-				MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
-				collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);
+				// Multi-step collision detection:
+				// AABB rectangle broad-phase
+				bool aabb_collision = false;
+				if (registry.aabb.has(entity_i) && registry.aabb.has(entity_j))
+				{
+					const AxisAlignedBoundingBox& aabb_i = registry.aabb.get(entity_i);
+					const AxisAlignedBoundingBox& aabb_j = registry.aabb.get(entity_j);
+					aabb_collision = collidesAABB(aabb_i, aabb_j);
+				}
+				else
+				{
+					// If AABB not available (should not happen, just in case), assume potential collision
+					aabb_collision = true;
+				}
+				
+				// AABB collision detected -> mesh-mesh collision narrow-phase
+				if (aabb_collision)
+				{
+					MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
+					MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
+					collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);
+				}
 			}
 			else
 			{
