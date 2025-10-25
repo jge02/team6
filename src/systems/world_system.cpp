@@ -23,6 +23,7 @@
 #include "menu_system.hpp"
 #include"animation_system.hpp"
 #include "game_config.hpp"
+#include "attach_system.hpp" 
 
 
 using namespace GameConfig;
@@ -52,6 +53,7 @@ WorldSystem::WorldSystem() {
 	flicker_system = new FlickerSystem();
 	menu_system = new MenuSystem();
 	animation_system = new AnimationSystem();
+	attach_system = new AttachSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -68,6 +70,7 @@ WorldSystem::~WorldSystem() {
 	delete flicker_system;
 	delete menu_system;
 	delete animation_system;
+	delete attach_system;
 
 	Mix_CloseAudio();
 
@@ -276,6 +279,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Update flicker effects
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
 
+		// Update attachment
+		attach_system->update_attachment(elapsed_ms_since_last_update);
+
 		// Update animation
 		animation_system->update_animation(elapsed_ms_since_last_update);
 	} // End of IN_GAME state check
@@ -352,6 +358,10 @@ void WorldSystem::restart_game() {
 	// create a new Player
 	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
 	registry.colors.insert(player, PLAYER_ALIVE_COLOR);
+	
+	// create a flame that will attach on player
+	Entity flame = createFlame(renderer, player);
+
 	// restore player drag_coef
 	if (registry.motions.has(player)) {
 		Motion& motion = registry.motions.get(player);

@@ -36,6 +36,9 @@ public:
 	ComponentContainer<MenuState> menuStates;
 	ComponentContainer<SpriteSheet> spriteSheets;
 	ComponentContainer<SubtextureUV> subtextureUVs;
+	ComponentContainer<RenderLayer> renderLayers;
+	ComponentContainer<Attach> attaches;
+
 	
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -66,6 +69,8 @@ public:
 		registry_list.push_back(&menuStates);
 		registry_list.push_back(&spriteSheets);
 		registry_list.push_back(&subtextureUVs);
+		registry_list.push_back(&renderLayers);
+		registry_list.push_back(&attaches);
 	}
 
 	void clear_all_components() {

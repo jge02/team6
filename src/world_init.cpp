@@ -273,3 +273,48 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 	return entity;
 }
 
+Entity createFlame(RenderSystem* renderer, Entity parent)
+{
+	Entity entity;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = registry.motions.get(parent).position;
+	motion.angle = registry.motions.get(parent).angle;
+	motion.scale = vec2({ 42.f, 42.f }); 
+
+	registry.renderRequests.insert(entity, {
+		TEXTURE_ASSET_ID::FLAME_1,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	// set flame animation
+	SpriteSheet ss;
+	ss.cols = 3;
+	ss.rows = 1;
+	ss.startFrame = 0;
+	ss.endFrame = 2;
+	ss.fps = 12.f;
+	ss.loop = true;
+	ss.pingpong = false;
+	ss.cur = 0;
+	registry.spriteSheets.emplace(entity, ss);
+
+	// attach flame on player
+	Attach at;
+	at.parent = parent;
+	at.local_offset = vec2({ -GameConfig::PLAYER_1_WIDTH * 0.7f, 0.f }); 
+	at.local_angle = 0.f;
+	at.inherit_position = true;
+	at.inherit_angle = true;
+	at.inherit_scale = Attach::ScaleInherit::FlipXOnly; 
+	at.base_scale = motion.scale; 
+	registry.attaches.emplace(entity, at);
+
+	return entity;
+}
+
+

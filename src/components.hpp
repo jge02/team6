@@ -214,6 +214,39 @@ struct SubtextureUV {
 };
 
 
+struct RenderLayer {
+	int layer = 0; 
+};
+
+// Enable to attach on another entity
+struct Attach {
+	Entity parent{};         
+	vec2   local_offset{ 0,0 };
+	float  local_angle = 0.f;
+
+	enum class ScaleInherit { 
+		None,
+		Multiply,
+		FlipXOnly };
+
+	ScaleInherit inherit_scale = ScaleInherit::FlipXOnly;
+
+	bool inherit_angle = true; 
+	bool inherit_position = true; 
+
+
+	enum class OnParentMissing {
+		DestroyWithParent,
+		DetachKeepWorld,
+		FreezeInPlace };
+
+	OnParentMissing on_parent_missing = OnParentMissing::DestroyWithParent;
+
+	vec2 base_scale{ 1.f, 1.f };
+};
+
+
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -247,7 +280,8 @@ enum class TEXTURE_ASSET_ID {
 	BACKGROUND_1 = PLANTS + 1,
 	BULLET_1 = BACKGROUND_1 + 1,
 	BULLET_2 = BULLET_1 + 1,
-	FONT_ATLAS = BULLET_2 + 1,
+	FLAME_1 = BULLET_2 + 1,
+	FONT_ATLAS = FLAME_1 + 1,
 	TEXTURE_COUNT = FONT_ATLAS + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
