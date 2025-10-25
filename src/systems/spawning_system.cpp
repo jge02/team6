@@ -17,13 +17,13 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
 }
 
 void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed,
-                                      float window_width_px, float window_height_px) {
-    spawn_cruisers(elapsed_ms, renderer, current_speed, window_width_px, window_height_px);
-    spawn_fish(elapsed_ms, renderer, current_speed, window_width_px, window_height_px);
+                                      float window_width, float window_height) {
+    spawn_cruisers(elapsed_ms, renderer, current_speed, window_width, window_height);
+    spawn_fish(elapsed_ms, renderer, current_speed, window_width, window_height);
 }
 
 void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
-                                     float window_width_px, float window_height_px) {
+                                     float window_width, float /*window_height*/) {
     next_cruiser_spawn -= elapsed_ms * current_speed;
     
     if (registry.deadlys.components.size() <= MAX_NUM_DEADLYS && next_cruiser_spawn < 0.f) {
@@ -31,7 +31,7 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
         next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (CRUISER_SPAWN_DELAY_MS / 2);
         
         // Create cruiser with random initial position, moving top to bottom
-        float spawn_x = 50.f + uniform_dist(*rng) * (window_width_px - 100.f);
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
         Entity cruiser = createCruiser(renderer, vec2(spawn_x, spawn_y));
         
@@ -49,7 +49,7 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
 }
 
 void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
-                                 float window_width_px, float window_height_px) {
+                                 float window_width, float /*window_height*/) {
     next_fish_spawn -= elapsed_ms * current_speed;
     
     if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
@@ -57,7 +57,7 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
         next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
         
         // Create fish spawning from top, moving downward
-        float spawn_x = 50.f + uniform_dist(*rng) * (window_width_px - 100.f);
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
         Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
         

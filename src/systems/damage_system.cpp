@@ -7,70 +7,160 @@
 
 using namespace GameConfig;
 
-DamageSystem::DamageSystem() = default;
+DamageSystem::DamageSystem(std::default_random_engine* rng)
+	: rng(rng)
+	, uniform_dist(0.f, 1.f) {
+}
 
 DamageSystem::~DamageSystem() = default;
 
-// Helper function to handle bullet ricochet logic
-bool DamageSystem::try_bullet_ricochet(Entity bullet_entity, Entity armored_entity, 
-                                        vec2 collision_normal, int colliding_edge_index)
+float DamageSystem::calc_incident_angle(Entity shell_entity, vec2 collision_normal)
 {
-	if (!registry.bullets.has(bullet_entity) || !registry.armors.has(armored_entity)) {
-		return false;
+	if (!registry.motions.has(shell_entity)) {
+		return -1.0f; // Invalid angle
 	}
 	
-	Bullet& bullet = registry.bullets.get(bullet_entity);
-	
-	// Check if this is the same edge the bullet just ricocheted from (prevent jittering)
-	if (bullet.last_ricochet_entity == armored_entity && 
-	    bullet.last_ricochet_edge_index == colliding_edge_index &&
-	    colliding_edge_index != -1) {
-		return true; // Skip
-	}
-	
-	if (!registry.motions.has(bullet_entity)) {
-		return false;
-	}
-	
-	Motion& bullet_motion = registry.motions.get(bullet_entity);
+	Motion& shell_motion = registry.motions.get(shell_entity);
 	
 	// Ensure collision normal is valid and normalized
 	const float normal_length_sq = glm::dot(collision_normal, collision_normal);
 	if (normal_length_sq < 0.0001f) {
-		return false; // invalid normal
+		return -1.0f; // Invalid normal
 	}
-	// Normalize if not already normalized (good practice)
+	// Normalize if not already normalized
 	if (normal_length_sq < 0.99f || normal_length_sq > 1.01f) {
 		collision_normal = glm::normalize(collision_normal);
 	}
 	
-	// Calculate incident angle using dot product
-	const float velocity_length = glm::length(bullet_motion.velocity);
+	const float velocity_length = glm::length(shell_motion.velocity);
 	if (velocity_length < 0.0001f) {
-		return false; // zero velocity
+		return -1.0f; // Zero velocity
 	}
 	
-	const vec2 velocity_dir = bullet_motion.velocity / velocity_length;
+	// Calculate incident angle from surface normal
+	// θ = arccos(|v·n|) where v is velocity direction and n is surface normal
+	const vec2 velocity_dir = shell_motion.velocity / velocity_length;
 	const float cos_incident_angle = abs(glm::dot(velocity_dir, collision_normal));
 	const float incident_angle_deg = acos(glm::clamp(cos_incident_angle, 0.0f, 1.0f)) * (180.0f / M_PI);
 	
-	// Ricochet if incident angle is GREATER than threshold
-	if (incident_angle_deg > BULLET_RICOCHET_ANGLE_DEG) {
-		// Reflect the velocity vector: v' = v - 2(v·n)n
-		const float dot_vn = glm::dot(bullet_motion.velocity, collision_normal);
-		bullet_motion.velocity -= 2.0f * dot_vn * collision_normal;
-		
-		// Update bullet angle to match new velocity direction
-		bullet_motion.angle = atan2f(bullet_motion.velocity.y, bullet_motion.velocity.x);
-		
-		// Store ricochet information to prevent immediate re-collision
-		bullet.last_ricochet_entity = armored_entity;
-		bullet.last_ricochet_edge_index = colliding_edge_index;
-		
-		return true; // Ricochet!
+	return incident_angle_deg;
+}
+
+// Helper function to handle shell ricochet logic
+bool DamageSystem::handle_ricochet(Entity shell_entity, Entity armored_entity, 
+                                       vec2 collision_normal, int colliding_edge_index, float incident_angle_deg)
+{
+	if (!registry.shells.has(shell_entity) || !registry.armors.has(armored_entity)) {
+		return false;
 	}
 	
+	Shell& shell = registry.shells.get(shell_entity);
+	
+	// Check if this shell can ricochet
+	if (!shell.can_ricochet) {
+		return false;
+	}
+	
+	// Check if this is the same edge the shell just ricocheted from (prevent jittering)
+	if (shell.last_ricochet_entity == armored_entity && 
+	    shell.last_ricochet_edge_index == colliding_edge_index &&
+	    colliding_edge_index != -1) {
+		return true; // Skip
+	}
+	
+	// Check if incident angle is valid (calc_incident_angle has checked motion)
+	if (incident_angle_deg < 0.0f) {
+		return false;
+	}
+	
+	// Ricochet if incident angle is GREATER than threshold
+	if (incident_angle_deg > shell.ricochet_angle_deg) {
+		Motion& shell_motion = registry.motions.get(shell_entity);
+		
+		// Normalize collision normal for reflection calculation
+		const float normal_length_sq = glm::dot(collision_normal, collision_normal);
+		if (normal_length_sq < 0.99f || normal_length_sq > 1.01f) {
+			collision_normal = glm::normalize(collision_normal);
+		}
+		
+		// Reflect the velocity vector: v' = v - 2(v·n)n
+		const float dot_vn = glm::dot(shell_motion.velocity, collision_normal);
+		shell_motion.velocity -= 2.0f * dot_vn * collision_normal;
+		
+		// Update shell angle to match new velocity direction
+		shell_motion.angle = atan2f(shell_motion.velocity.y, shell_motion.velocity.x);
+		
+		// Reduce penetration after ricochet
+		shell.penetration *= shell.ricochet_pen_factor;
+		
+		// Store ricochet information to prevent immediate re-collision
+		shell.last_ricochet_entity = armored_entity;
+		shell.last_ricochet_edge_index = colliding_edge_index;
+
+		return true; // Ricochet!
+	}
+
 	return false; // No ricochet
+}
+
+bool DamageSystem::is_penetrated(Entity shell_entity, Entity target_entity, float incident_angle_deg)
+{
+	if (!registry.shells.has(shell_entity)) {
+		return false;
+	}
+	
+	const Shell& shell = registry.shells.get(shell_entity);
+	
+	// Get armor thickness if target has armor
+	float armor_thickness = 0.0f;
+	if (registry.armors.has(target_entity)) {
+		armor_thickness = registry.armors.get(target_entity).thickness;
+	}
+	
+	// No armor -> penetration
+	if (armor_thickness <= 0.0f) {
+		return true;
+	}
+	
+	// Check if incident angle is valid
+	if (incident_angle_deg < 0.0f) {
+		// Invalid angle, assume perpendicular hit
+		return shell.penetration > armor_thickness;
+	}
+	
+	// Convert incident angle to radians
+	float incident_angle_rad = incident_angle_deg * (M_PI / 180.0f);
+	
+	float cos_theta = cosf(incident_angle_rad);
+	
+	// Clamp to avoid division by zero or very small values
+	cos_theta = glm::max(cos_theta, 0.01f);
+	
+	// Calculate effective armor Ea = a / cos(θ)
+	float effective_armor = armor_thickness / cos_theta;
+	return shell.penetration > effective_armor;
+}
+
+float DamageSystem::calc_shell_damage(const Shell& shell, bool penetrated)
+{
+	// Calculate base damage based on penetration and shell type
+	float effective_dmg_base = shell.dmg_base;
+	
+	if (!penetrated) {
+		// Not penetrated
+		if (shell.type == ShellType::HE) {
+			// HE shells do reduced damage even if not penetrated
+			effective_dmg_base *= HE_NON_PENETRATION_DAMAGE_RATIO;
+		} else {
+			// AP and Bullet shells do 0 damage if not penetrated
+			effective_dmg_base = 0.0f;
+		}
+	}
+	
+	// Apply random damage bonus
+	float damage_multiplier = 1.0f + uniform_dist(*rng) * shell.dmg_bonus_range;
+	
+	return effective_dmg_base * damage_multiplier;
 }
 
 void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSystem* score_system)
@@ -82,20 +172,20 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		Entity entity_other = collisionsRegistry.components[i].other;
 		Collision& collision = collisionsRegistry.components[i];
 
-		// Determine which is bullet and which is target
-		Entity bullet_entity = Entity();
+		// Determine which is shell and which is target
+		Entity shell_entity = Entity();
 		Entity target_entity = Entity();
 		vec2 collision_normal = vec2(0);
 		int colliding_edge_index = -1;
 		
-		if (registry.bullets.has(entity) && registry.survivables.has(entity_other)) {
-			bullet_entity = entity;
+		if (registry.shells.has(entity) && registry.survivables.has(entity_other)) {
+			shell_entity = entity;
 			target_entity = entity_other;
 			collision_normal = collision.collision_normals.second;
 			colliding_edge_index = collision.edge_index_other;
 		}
-		else if (registry.survivables.has(entity) && registry.bullets.has(entity_other)) {
-			bullet_entity = entity_other;
+		else if (registry.survivables.has(entity) && registry.shells.has(entity_other)) {
+			shell_entity = entity_other;
 			target_entity = entity;
 			collision_normal = collision.collision_normals.first;
 			colliding_edge_index = collision.edge_index_entity;
@@ -111,30 +201,37 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			continue; // No relevant collision
 		}
 		
-		// Handle bullet collision
-		Bullet& bullet = registry.bullets.get(bullet_entity);
+		// Handle shell collision
+		Shell& shell = registry.shells.get(shell_entity);
 		
-		// Skip if bullet is hitting its owner
-		if (bullet.owner == target_entity) {
+		// Skip if shell is hitting its owner
+		if (shell.owner == target_entity) {
 			continue;
 		}
 		
+		float incident_angle_deg = calc_incident_angle(shell_entity, collision_normal);
+		
 		// Try ricochet if target has armor
-		if (try_bullet_ricochet(bullet_entity, target_entity, collision_normal, colliding_edge_index)) {
+		if (handle_ricochet(shell_entity, target_entity, collision_normal, colliding_edge_index, incident_angle_deg)) {
 			continue; // Ricochet!
 		}
 		
+		bool penetrated = is_penetrated(shell_entity, target_entity, incident_angle_deg);
+		float damage = calc_shell_damage(shell, penetrated);
+		
 		// Apply damage
-		Survivable& survivable = registry.survivables.get(target_entity);
-		survivable.health -= bullet.damage;
-		
-		// Remove the bullet
-		registry.remove_all_components_of(bullet_entity);
-		
-		// Check if entity died
-		if (survivable.health <= 0) {
-			handle_entity_death(target_entity, audio_system, score_system);
+		if (damage > 0.0f) {
+			Survivable& survivable = registry.survivables.get(target_entity);
+			survivable.health -= (int)damage;
+			
+			// Check if entity died
+			if (survivable.health <= 0) {
+				handle_entity_death(target_entity, audio_system, score_system);
+			}
 		}
+		
+		// Remove the shell
+		registry.remove_all_components_of(shell_entity);
 	}
 }
 

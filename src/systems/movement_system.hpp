@@ -14,14 +14,14 @@ public:
     
     // Update player movement based on user input
     void update_player_movement(Entity player, InputSystem* input_system, float elapsed_ms,
-                                float window_width_px, float window_height_px);
+                                float window_width, float window_height);
 
     void update_enemies_movement(float elapsed_ms);
     
 private:
     void apply_drag(Motion& motion, float elapsed_ms);
-    void enforce_boundaries(Entity entity, Motion& motion, float elapsed_ms,
-                           float window_width_px, float window_height_px);
+    void enforce_boundaries(Motion& motion, float elapsed_ms,
+                           float window_width, float window_height);
     inline vec2 hermite_interpolation(float p0, float m0, float p1, float m1, float t);
 
     std::default_random_engine* rng;

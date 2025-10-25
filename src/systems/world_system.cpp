@@ -41,7 +41,7 @@ WorldSystem::WorldSystem() {
 	rng = std::default_random_engine(std::random_device()());
 	
 	// Create systems
-	damage_system = new DamageSystem();
+	damage_system = new DamageSystem(&rng);
 	spawning_system = new SpawningSystem(&rng);
 	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
@@ -479,6 +479,40 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		printf("Current speed = %f\n", current_speed);
 	}
 	current_speed = fmax(0.f, current_speed);
+
+	// Shell switching for player
+	if (action == GLFW_PRESS && registry.players.has(player)) {
+		if (key == GLFW_KEY_1) {
+			// Switch to AP
+			Weapon ap_weapon = WeaponPrototypes::create_weapon(ShellType::AP);
+			if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = ap_weapon;
+			} else {
+				registry.weapons.emplace(player, ap_weapon);
+			}
+			printf("Switched to AP shells\n");
+		}
+		else if (key == GLFW_KEY_2) {
+			// Switch to HE
+			Weapon he_weapon = WeaponPrototypes::create_weapon(ShellType::HE);
+			if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = he_weapon;
+			} else {
+				registry.weapons.emplace(player, he_weapon);
+			}
+			printf("Switched to HE shells\n");
+		}
+		else if (key == GLFW_KEY_3) {
+		// Switch to Bullet
+		Weapon bullet_weapon = WeaponPrototypes::create_weapon(ShellType::Bullet);
+		if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = bullet_weapon;
+			} else {
+				registry.weapons.emplace(player, bullet_weapon);
+			}
+			printf("Switched to Bullet shells\n");
+		}
+	}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
