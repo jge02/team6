@@ -37,3 +37,7 @@ Entity createGunPoint(vec2 offset);
 
 // a scrolling background
 Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID texture, float vertical_speed);
+
+// a flame
+Entity createFlame(RenderSystem* renderer, Entity parent);
+
