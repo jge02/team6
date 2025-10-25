@@ -97,4 +97,13 @@ namespace GameConfig {
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
 
+    // ========== Label Config ==========
+	const vec2 FPS_LABEL_POS = vec2({ 120.0f, 50.0f }); // Top-left corner
+	const vec3 FPS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float FPS_LABEL_SIZE = 1.0f;
+
+	const vec2 SHELL_TYPE_LABEL_POS = vec2({ 1190.0f, 800.0f }); // Bottom-right corner
+	const vec3 SHELL_TYPE_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+    const float SHELL_TYPE_LABEL_SIZE = 1.0f;
+
 }
