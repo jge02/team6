@@ -2,12 +2,11 @@
 
 #include "common.hpp"
 #include "tiny_ecs.hpp"
+#include "components.hpp"
 #include <random>
 
 class RenderSystem;
 class AudioSystem;
-struct Motion;
-struct GunPoint;
 
 class ShootingSystem {
 public:
@@ -23,8 +22,8 @@ private:
     vec2 calculate_gun_world_position(const Motion& motion, const GunPoint& gunPoint);
     
     // Helper
-    Entity shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction, 
-                     float speed, float spread_deg, RenderSystem* renderer);
+    Entity shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 direction, 
+                     const Weapon& weapon, float spread_deg, RenderSystem* renderer);
     
     float player_shoot_timer_ms;
     float cruiser_shoot_timer_ms;

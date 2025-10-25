@@ -29,8 +29,8 @@ void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color);
 // a egg
 Entity createEgg(vec2 pos, vec2 size);
 
-// Spawn bullet at gun point position with the specified owner
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner);
+// Spawn shell at gun point position with the specified owner
+Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner, const Weapon& weapon);
 
 // a gun point attached to player
 Entity createGunPoint(vec2 offset);

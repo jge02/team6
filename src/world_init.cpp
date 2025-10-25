@@ -37,6 +37,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.health = PLAYER_MAX_HEALTH;
 	
+	/// TODO: Add armor component when the mesh is ready
+	
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
 	
@@ -124,7 +126,8 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	survivable.health = CRUISER_MAX_HEALTH;
 	
 	// Add armor component
-	registry.armors.emplace(entity);
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
 	
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
@@ -228,7 +231,7 @@ Entity createEgg(vec2 pos, vec2 size)
 	return entity;
 }
 
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner)
+Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner, const Weapon& weapon)
 {
 	auto entity = Entity();
 
@@ -241,12 +244,15 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	motion.velocity = velocity;
 	motion.position = position;
 	
-	// Bullet size
-	motion.scale = BULLET_SIZE;
+	// Shell size
+	motion.scale = SHELL_SIZE;
 
-	// Create a Bullet component to identify this entity as a bullet
-	Bullet& bullet = registry.bullets.emplace(entity);
-	bullet.owner = owner;
+	// Create a Shell component by instanciating (struct copy) the weapon's shell prototype
+	Shell& shell = registry.shells.emplace(entity);
+	shell = weapon.shell_proto;  // Copy
+	shell.owner = owner;
+	shell.last_ricochet_entity = Entity();  // Init ricochet record
+	shell.last_ricochet_edge_index = -1;
 	
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
@@ -259,8 +265,22 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 			GEOMETRY_BUFFER_ID::BULLET_1
 		});
 	
-	// Set bullet color
-	registry.colors.insert(entity, vec3(1.f));
+	// Set shell color based on type
+	vec3 shell_color;
+	switch (weapon.shell_proto.type) {
+		case ShellType::AP:
+			shell_color = AP_SHELL_COLOR;
+			break;
+		case ShellType::HE:
+			shell_color = HE_SHELL_COLOR;
+			break;
+		case ShellType::Bullet:
+			shell_color = BULLET_SHELL_COLOR;
+			break;
+		default:
+			shell_color = vec3(1.0f, 1.0f, 1.0f);
+	}
+	registry.colors.insert(entity, shell_color);
 
 	return entity;
 }

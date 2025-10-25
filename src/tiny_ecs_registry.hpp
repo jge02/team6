@@ -26,8 +26,9 @@ public:
 	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
-	ComponentContainer<Bullet> bullets;
+	ComponentContainer<Shell> shells;
 	ComponentContainer<GunPoint> gunPoints;
+	ComponentContainer<Weapon> weapons;
 	ComponentContainer<Survivable> survivables;
 	ComponentContainer<ScrollSpeed> scrollSpeeds;
 	ComponentContainer<FlickerOpacity> flickerOpacities;
@@ -57,8 +58,9 @@ public:
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
-		registry_list.push_back(&bullets);
+		registry_list.push_back(&shells);
 		registry_list.push_back(&gunPoints);
+		registry_list.push_back(&weapons);
 		registry_list.push_back(&survivables);
 		registry_list.push_back(&scrollSpeeds);
 		registry_list.push_back(&flickerOpacities);

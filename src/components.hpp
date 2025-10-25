@@ -27,15 +27,6 @@ struct Eatable
 
 };
 
-// Bullet projectile
-struct Bullet
-{
-	float damage = 1;
-	Entity owner = Entity(); // The entity that fired this bullet
-	Entity last_ricochet_entity = Entity(); // Last entity the bullet ricocheted off
-	int last_ricochet_edge_index = -1; // Index of the last edge that caused ricochet (-1 means none)
-};
-
 // Gun Point
 struct GunPoint
 {
@@ -46,7 +37,35 @@ struct GunPoint
 // Armor component - entities with this are involved in armor mechanics
 struct Armor
 {
+	float thickness = 1.0f;
 };
+
+struct Shell
+{
+	Entity owner = Entity();               // The entity that fired this shell
+	Entity last_ricochet_entity = Entity(); // Last entity the shell ricocheted off
+	int last_ricochet_edge_index = -1;     // Index of the last edge that caused ricochet (-1 means none)
+
+	ShellType type = ShellType::AP;
+	float penetration = 1.0f;              // Current penetration thickness
+	float base_penetration = 1.0f;         // Original penetration thickness
+	float dmg_base = 1.0f;
+	float dmg_bonus_range = 0.25f;         // actual damage caused = dmg_base * (1 + uniform[0, dmg_bonus_range])
+	float shell_speed = 600.f;
+	float ricochet_angle_deg = 30.f;       // (incident angle > this) -> ricochet
+	float ricochet_pen_factor = 0.9f;      // Penetration reduce ratio after a ricochet
+	bool can_ricochet = true;
+};
+
+struct Weapon
+{
+	Shell shell_proto;                   // Shell loaded
+	float firing_cooldown_ms = 300.f;    // Time between shots
+};
+
+namespace WeaponPrototypes {
+	Weapon create_weapon(ShellType type);
+}
 
 // All data relevant to the shape and motion of entities
 struct Motion {
