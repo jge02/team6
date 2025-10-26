@@ -33,9 +33,9 @@ namespace GameConfig {
 
     // ========== Enemy Config ==========
     const size_t MAX_NUM_DEADLYS = 100; // on screen
-    const int CRUISER_MAX_HEALTH = 1;
+    const int CRUISER_MAX_HEALTH = 3;
     const float CRUISER_SPAWN_DELAY_MS = 3000.f;
-    const float CRUISER_MOVE_SPEED = 300.f;
+    const float CRUISER_MOVE_SPEED = 250.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
     const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;
@@ -96,6 +96,10 @@ namespace GameConfig {
 
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
+	// ========== AI Config ==========
+	const float AI_DECISION_PERIOD_MS = 500.f;  // how often to re-evaluate the best action
+	const float HYSTERESIS_BOUNS = 0.1f;        // extra score if same intent as last frame
+	const float NOISE_AMP = 0.05f;              // small randomness for variety
 
     // ========== Label Config ==========
 	const vec2 FPS_LABEL_POS = vec2({ 120.0f, 50.0f }); // Top-left corner

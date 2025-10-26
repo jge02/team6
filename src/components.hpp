@@ -18,7 +18,8 @@ struct Deadly
 
 struct Survivable
 {
-	int health = 1;
+	float max_health = 1;
+	float health = 1;
 };
 
 // anything the player can eat
@@ -72,8 +73,10 @@ struct Motion {
 	vec2 position = { 0, 0 };
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
+	vec2 prev_velocity = { 0, 0 };
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
+
 };
 
 struct CurveMotion {
@@ -182,6 +185,48 @@ struct FlickerOpacity {
 	float minimum_alpha = 0.25f;   
 	float maximum_alpha = 1.0f;   
 	bool  enabled = true;   
+};
+// ossible AI behavior states
+enum class AIIntent { ATTACK, CHASE, RETREAT, DODGE };
+
+
+// Rewards: 3-parameter model directly mapping to perception
+
+struct Rewards {
+	float aggression = 1.0f;  // reward for attacking / approaching player
+	float fear = 12.0f;  // penalty for nearby bullets (danger)
+	float survival = 5.0f;  // penalty for low HP (self-preservation)
+};
+
+
+// AIComponent: perception and decision data per entity
+
+struct AIComponent {
+	float decision_timer_ms = 0.f;
+	float decide_interval_ms = 400.f;
+
+	// Perception signals [0,1]
+	float hp_norm = 1.f;           // health ratio
+	float dist_norm = 1.f;         // 0=close, 1=far
+	float incoming_threat = 0.f;   // 0=safe, 1=danger
+
+	// Utility scores
+	float attack_score = 0.f;
+	float chase_score = 0.f;
+	float retreat_score = 0.f;
+	float dodge_score = 0.f;
+
+	// Smoothing and stability 
+	float smooth_alpha = 0.7f;
+	float hysteresis_bonus = 0.05f;
+	float noise_amp = 0.25f;
+
+	AIIntent intent = AIIntent::CHASE;
+	AIIntent last_intent = AIIntent::CHASE;
+
+	vec2 target_position = { 0, 0 };
+
+	Rewards rewards;  
 };
 
 // Text rendering component

@@ -23,6 +23,7 @@
 #include "menu_system.hpp"
 #include "animation_system.hpp"
 #include "game_config.hpp"
+#include "ai_system.hpp"
 #include "attach_system.hpp" 
 
 
@@ -54,6 +55,7 @@ WorldSystem::WorldSystem() {
 	audio_system = new AudioSystem();
 	flicker_system = new FlickerSystem();
 	menu_system = new MenuSystem();
+	ai_system = new AISystem();
 	animation_system = new AnimationSystem();
 	attach_system = new AttachSystem();
 }
@@ -71,6 +73,7 @@ WorldSystem::~WorldSystem() {
 	delete audio_system;
 	delete flicker_system;
 	delete menu_system;
+	delete ai_system;
 	delete animation_system;
 	delete attach_system;
 
@@ -189,6 +192,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Check current game state
 	GameState current_state = menu_system->getCurrentState();
+	//Update AI system
+
+	ai_system->update_decision(elapsed_ms_since_last_update, player);
+
+	// Update movement
+	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
+	                                        window_width_px, window_height_px);
+
+	movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+
+	// Update shooting systems
+	vec2 mouse_pos = input_system->get_mouse_position();
+	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
+	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
+	                                        mouse_held, renderer, audio_system);
+	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
 	
 	// Update menu system
 	menu_system->step(elapsed_ms_since_last_update);

@@ -35,6 +35,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = PLAYER_MAX_HEALTH;
 	survivable.health = PLAYER_MAX_HEALTH;
 	
 	/// TODO: Add armor component when the mesh is ready
@@ -123,6 +124,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = CRUISER_MAX_HEALTH;
 	survivable.health = CRUISER_MAX_HEALTH;
 	
 	// Add armor component
@@ -150,6 +152,11 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	f.maximum_alpha = 1.0f;
 	f.enabled = true;
 	f.alpha = 1.f; 
+
+
+	AIComponent& ai = registry.aiComponents.emplace(entity);
+	ai.intent = AIIntent::RETREAT;          
+	ai.last_intent = AIIntent::RETREAT;
 
 	return entity;
 }

@@ -24,6 +24,7 @@ class CleanupSystem;
 class ScoreSystem;
 class FlickerSystem;
 class MenuSystem;
+class AISystem;
 class AnimationSystem;
 class AttachSystem;
 
@@ -75,6 +76,7 @@ private:
 	AudioSystem* audio_system;
 	FlickerSystem* flicker_system;
 	MenuSystem* menu_system;
+	AISystem* ai_system;
 	AnimationSystem* animation_system;
 	AttachSystem* attach_system;
 
