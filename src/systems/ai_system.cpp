@@ -123,10 +123,10 @@ float AISystem::hysteresis(AIIntent current, AIIntent last, float bonus) const
 float AISystem::compute_threat(Entity e, const Motion& motion, Entity& player) const
 {
     float total_threat = 0.f;
-    for (Entity b : registry.bullets.entities)
+    for (Entity b : registry.shells.entities)
     {
         if (!registry.motions.has(b)) continue;
-        Bullet& bullet = registry.bullets.get(b);
+        Shell& bullet = registry.shells.get(b);
         if (bullet.owner != player) continue;
 
         const Motion& m = registry.motions.get(b);
@@ -134,7 +134,8 @@ float AISystem::compute_threat(Entity e, const Motion& motion, Entity& player) c
         if (d > motion.scale.y + 50.f ) continue;
         total_threat += 1.f - clamp(d / (motion.scale.y + 50.f), 0.f, 1.f);
     }
-    return 1.f - exp(-1.2f * total_threat);
+  /*  return 1.f - exp(-1.2f * total_threat);*/
+    return 0;
 }
 
 
