@@ -110,4 +110,13 @@ namespace GameConfig {
 	const vec3 SHELL_TYPE_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
     const float SHELL_TYPE_LABEL_SIZE = 1.0f;
 
+	const vec2 POINTS_LABEL_POS = vec2({ 1190.0f, 50.0f }); // Top-right corner
+    const vec3 POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float POINTS_LABEL_SIZE = 1.0f;
+
+	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -100.f, -100.f }); // Offset from enemy position
+	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float ENEMY_HP_LABEL_SIZE = 1.0f;
+	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; 
+
 }

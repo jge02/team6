@@ -32,12 +32,16 @@ using namespace GameConfig;
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 bool is_fps_shown = false;
 bool is_fps_changes = false;
-float accumulated_time = 0.f;
+float accumulated_time_for_fps = 0.f;
+float accumulated_time_for_enemy_HP = 0.f;
 int frame_count = 0;
+int prev_points = 0;
 float fps_prev_interval = 0.f;
 
 Entity fps_display;
 Entity shell_type_display;
+std::vector<Entity> enemy_HP_display;
+Entity points_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -208,7 +212,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
 	                                        mouse_held, renderer, audio_system);
 	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
-	
+
 	// Update menu system
 	menu_system->step(elapsed_ms_since_last_update);
 	
@@ -327,11 +331,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	// Calculate fps of the previos interval
-	accumulated_time += elapsed_ms_since_last_update;
+	accumulated_time_for_fps += elapsed_ms_since_last_update;
 	frame_count++;
-	if (accumulated_time >= FPS_UPDATE_INTERVAL_MS) {
-		fps_prev_interval = ((float)frame_count) / (accumulated_time / 1000.f);
-		accumulated_time = 0.f;
+	if (accumulated_time_for_fps >= FPS_UPDATE_INTERVAL_MS) {
+		fps_prev_interval = ((float)frame_count) / (accumulated_time_for_fps / 1000.f);
+		accumulated_time_for_fps = 0.f;
 		frame_count = 0;
 		is_fps_changes = true;
 	}
@@ -343,6 +347,42 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		is_fps_changes = false;
 	}
 
+	if (score_system->get_score() != prev_points) {
+		registry.texts.remove(points_display);
+		points_display = createText("Points: " + std::to_string(score_system->get_score()),
+			POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
+		prev_points = score_system->get_score();
+	}
+
+	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
+
+		for (Entity e : enemy_HP_display) {
+			registry.texts.remove(e);
+		}
+
+		enemy_HP_display.clear();
+
+		for (Entity e : registry.deadlys.entities) {
+			if (!registry.motions.has(e) || !registry.survivables.has(e)) {
+				continue;
+			}
+
+			Motion& m = registry.motions.get(e);
+			Survivable& s = registry.survivables.get(e);
+
+			vec2 pos = m.position;
+			float hp = s.health;
+			float max_hp = s.max_health;
+
+			// TODO: decrease the number of createText() calls or optimize createText()
+			enemy_HP_display.insert(enemy_HP_display.end(),
+				createText("HP: " + std::to_string((int)hp) + "/" + std::to_string((int)max_hp),
+					pos + ENEMY_HP_LABEL_OFFSET, ENEMY_HP_LABEL_SIZE, ENEMY_HP_LABEL_COLOR, true));
+			accumulated_time_for_enemy_HP = 0.f;
+
+		}
+	}
+	accumulated_time_for_enemy_HP += elapsed_ms_since_last_update;
 	return true;
 }
 
@@ -408,6 +448,11 @@ void WorldSystem::restart_game() {
 
 	shell_type_display = createText("Shell Type: AP",
 		SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
+
+	prev_points = 0;
+
+	points_display = createText("Points: 0",
+		POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
 }
 
 // Compute collisions between entities
