@@ -11,6 +11,7 @@ void attachMeshBoundingBox(Entity entity, const Mesh& mesh)
 	{
 		MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
 		registry.meshBoundingBoxes.emplace(entity, bbox);
+		registry.aabb.emplace(entity);
 	}
 }
 
@@ -36,6 +37,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.max_health = PLAYER_MAX_HEALTH;
 	survivable.health = PLAYER_MAX_HEALTH;
+	
+	/// TODO: Add armor component when the mesh is ready
 	
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
@@ -125,11 +128,13 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	survivable.health = CRUISER_MAX_HEALTH;
 	
 	// Add armor component
-	registry.armors.emplace(entity);
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
 	
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
 	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
 	
 	registry.renderRequests.insert(
 		entity,
@@ -156,7 +161,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createLine(vec2 position, vec2 scale)
+Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
 	Entity entity = Entity();
 
@@ -175,8 +180,39 @@ Entity createLine(vec2 position, vec2 scale)
 	motion.position = position;
 	motion.scale = scale;
 
+	registry.colors.insert(entity, color);
+
 	registry.debugComponents.emplace(entity);
 	return entity;
+}
+
+void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color)
+{
+	// Draw the four edges of the AABB rectangle
+	vec2 top_left = min_corner;
+	vec2 top_right = vec2(max_corner.x, min_corner.y);
+	vec2 bottom_left = vec2(min_corner.x, max_corner.y);
+	vec2 bottom_right = max_corner;
+	
+	// top
+	vec2 top_center = (top_left + top_right) * 0.5f;
+	vec2 top_scale = vec2(max_corner.x - min_corner.x, 2.f); // 2 px thick
+	Entity line1 = createLine(top_center, top_scale, color);
+
+	// right
+	vec2 right_center = (top_right + bottom_right) * 0.5f;
+	vec2 right_scale = vec2(2.f, max_corner.y - min_corner.y); // 2 px thick
+	Entity line2 = createLine(right_center, right_scale, color);
+	
+	// bottom
+	vec2 bottom_center = (bottom_left + bottom_right) * 0.5f;
+	vec2 bottom_scale = vec2(max_corner.x - min_corner.x, 2.f); // 2 px thick
+	Entity line3 = createLine(bottom_center, bottom_scale, color);
+	
+	// left
+	vec2 left_center = (top_left + bottom_left) * 0.5f;
+	vec2 left_scale = vec2(2.f, max_corner.y - min_corner.y); // 2 px thick
+	Entity line4 = createLine(left_center, left_scale, color);
 }
 
 Entity createEgg(vec2 pos, vec2 size)
@@ -202,7 +238,7 @@ Entity createEgg(vec2 pos, vec2 size)
 	return entity;
 }
 
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner)
+Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner, const Weapon& weapon)
 {
 	auto entity = Entity();
 
@@ -215,12 +251,15 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 	motion.velocity = velocity;
 	motion.position = position;
 	
-	// Bullet size
-	motion.scale = BULLET_SIZE;
+	// Shell size
+	motion.scale = SHELL_SIZE;
 
-	// Create a Bullet component to identify this entity as a bullet
-	Bullet& bullet = registry.bullets.emplace(entity);
-	bullet.owner = owner;
+	// Create a Shell component by instanciating (struct copy) the weapon's shell prototype
+	Shell& shell = registry.shells.emplace(entity);
+	shell = weapon.shell_proto;  // Copy
+	shell.owner = owner;
+	shell.last_ricochet_entity = Entity();  // Init ricochet record
+	shell.last_ricochet_edge_index = -1;
 	
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
@@ -233,8 +272,22 @@ Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity
 			GEOMETRY_BUFFER_ID::BULLET_1
 		});
 	
-	// Set bullet color
-	registry.colors.insert(entity, vec3(1.f));
+	// Set shell color based on type
+	vec3 shell_color;
+	switch (weapon.shell_proto.type) {
+		case ShellType::AP:
+			shell_color = AP_SHELL_COLOR;
+			break;
+		case ShellType::HE:
+			shell_color = HE_SHELL_COLOR;
+			break;
+		case ShellType::Bullet:
+			shell_color = BULLET_SHELL_COLOR;
+			break;
+		default:
+			shell_color = vec3(1.0f, 1.0f, 1.0f);
+	}
+	registry.colors.insert(entity, shell_color);
 
 	return entity;
 }
@@ -279,4 +332,49 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 	registry.scrollSpeeds.insert(entity, scrollSpeed);
 	return entity;
 }
+
+Entity createFlame(RenderSystem* renderer, Entity parent)
+{
+	Entity entity;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = registry.motions.get(parent).position;
+	motion.angle = registry.motions.get(parent).angle;
+	motion.scale = vec2({ 42.f, 42.f }); 
+
+	registry.renderRequests.insert(entity, {
+		TEXTURE_ASSET_ID::FLAME_1,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	// set flame animation
+	SpriteSheet ss;
+	ss.cols = 3;
+	ss.rows = 1;
+	ss.startFrame = 0;
+	ss.endFrame = 2;
+	ss.fps = 12.f;
+	ss.loop = true;
+	ss.pingpong = false;
+	ss.cur = 0;
+	registry.spriteSheets.emplace(entity, ss);
+
+	// attach flame on player
+	Attach at;
+	at.parent = parent;
+	at.local_offset = vec2({ -GameConfig::PLAYER_1_WIDTH * 0.7f, 0.f }); 
+	at.local_angle = 0.f;
+	at.inherit_position = true;
+	at.inherit_angle = true;
+	at.inherit_scale = Attach::ScaleInherit::FlipXOnly; 
+	at.base_scale = motion.scale; 
+	registry.attaches.emplace(entity, at);
+
+	return entity;
+}
+
 

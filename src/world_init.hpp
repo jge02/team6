@@ -20,17 +20,24 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createCruiser(RenderSystem* renderer, vec2 position);
 
-// a red line for debugging purposes
-Entity createLine(vec2 position, vec2 size);
+// a line for debugging purposes
+Entity createLine(vec2 position, vec2 size, vec3 color);
+
+// AABB rectangle for debugging purposes
+void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color);
 
 // a egg
 Entity createEgg(vec2 pos, vec2 size);
 
-// Spawn bullet at gun point position with the specified owner
-Entity createBullet(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner);
+// Spawn shell at gun point position with the specified owner
+Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity owner, const Weapon& weapon);
 
 // a gun point attached to player
 Entity createGunPoint(vec2 offset);
 
 // a scrolling background
 Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID texture, float vertical_speed);
+
+// a flame
+Entity createFlame(RenderSystem* renderer, Entity parent);
+

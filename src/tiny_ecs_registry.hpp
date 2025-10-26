@@ -19,14 +19,16 @@ public:
 	ComponentContainer<Player> players;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<MeshBoundingBox> meshBoundingBoxes;
+	ComponentContainer<AxisAlignedBoundingBox> aabb;
 	ComponentContainer<RenderRequest> renderRequests;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<Eatable> eatables;
 	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
-	ComponentContainer<Bullet> bullets;
+	ComponentContainer<Shell> shells;
 	ComponentContainer<GunPoint> gunPoints;
+	ComponentContainer<Weapon> weapons;
 	ComponentContainer<Survivable> survivables;
 	ComponentContainer<ScrollSpeed> scrollSpeeds;
 	ComponentContainer<FlickerOpacity> flickerOpacities;
@@ -36,6 +38,9 @@ public:
 	ComponentContainer<MenuState> menuStates;
 	ComponentContainer<SpriteSheet> spriteSheets;
 	ComponentContainer<SubtextureUV> subtextureUVs;
+	ComponentContainer<RenderLayer> renderLayers;
+	ComponentContainer<Attach> attaches;
+
 	
 	ComponentContainer<AIComponent> aiComponents;
 	// constructor that adds all containers for looping over them
@@ -50,14 +55,16 @@ public:
 		registry_list.push_back(&players);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&meshBoundingBoxes);
+		registry_list.push_back(&aabb);
 		registry_list.push_back(&renderRequests);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&eatables);
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
-		registry_list.push_back(&bullets);
+		registry_list.push_back(&shells);
 		registry_list.push_back(&gunPoints);
+		registry_list.push_back(&weapons);
 		registry_list.push_back(&survivables);
 		registry_list.push_back(&scrollSpeeds);
 		registry_list.push_back(&flickerOpacities);
@@ -68,6 +75,8 @@ public:
 		registry_list.push_back(&aiComponents);
 		registry_list.push_back(&spriteSheets);
 		registry_list.push_back(&subtextureUVs);
+		registry_list.push_back(&renderLayers);
+		registry_list.push_back(&attaches);
 	}
 
 	void clear_all_components() {

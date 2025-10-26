@@ -3,12 +3,61 @@
 #include "render_system.hpp"
 #include "audio_system.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "components.hpp"
 #include "game_config.hpp"
 #include <cmath>
 
 using namespace GameConfig;
 
 extern ECSRegistry registry;
+
+namespace WeaponPrototypes {
+    Weapon create_weapon(ShellType type) {
+        Weapon weapon;
+        
+        Shell& shell_proto = weapon.shell_proto;
+        shell_proto.type = type;
+        
+        switch (type) {
+            case ShellType::AP:
+                shell_proto.penetration = AP_PENETRATION;
+                shell_proto.base_penetration = AP_PENETRATION;
+                shell_proto.dmg_base = AP_DAMAGE_BASE;
+                shell_proto.dmg_bonus_range = AP_DAMAGE_BONUS_RANGE;
+                shell_proto.shell_speed = AP_SHELL_SPEED;
+                shell_proto.can_ricochet = true;
+                shell_proto.ricochet_angle_deg = RICOCHET_ANGLE_THRESHOLD_DEG;
+                shell_proto.ricochet_pen_factor = RICOCHET_PENETRATION_FACTOR;
+                weapon.firing_cooldown_ms = AP_FIRING_COOLDOWN_MS;
+                break;
+                
+            case ShellType::HE:
+                shell_proto.penetration = HE_PENETRATION;
+                shell_proto.base_penetration = HE_PENETRATION;
+                shell_proto.dmg_base = HE_DAMAGE_BASE;
+                shell_proto.dmg_bonus_range = HE_DAMAGE_BONUS_RANGE;
+                shell_proto.shell_speed = HE_SHELL_SPEED;
+                shell_proto.can_ricochet = false;
+                // No ricochet parameters needed for HE shells
+                weapon.firing_cooldown_ms = HE_FIRING_COOLDOWN_MS;
+                break;
+                
+            case ShellType::Bullet:
+                shell_proto.penetration = BULLET_PENETRATION;
+                shell_proto.base_penetration = BULLET_PENETRATION;
+                shell_proto.dmg_base = BULLET_DAMAGE_BASE;
+                shell_proto.dmg_bonus_range = BULLET_DAMAGE_BONUS_RANGE;
+                shell_proto.shell_speed = BULLET_SHELL_SPEED;
+                shell_proto.can_ricochet = true;
+                shell_proto.ricochet_angle_deg = RICOCHET_ANGLE_THRESHOLD_DEG;
+                shell_proto.ricochet_pen_factor = RICOCHET_PENETRATION_FACTOR;
+                weapon.firing_cooldown_ms = BULLET_FIRING_COOLDOWN_MS;
+                break;
+        }
+        
+        return weapon;
+    }
+}
 
 ShootingSystem::ShootingSystem(std::default_random_engine* rng)
     : player_shoot_timer_ms(0.f)
@@ -61,10 +110,19 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
     if (distance_squared > 0.000001f) {
         direction = glm::normalize(direction);
         
-        shoot_bullet(player, gun_world_pos, direction, BULLET_SPEED, PLAYER_SHOOT_SPREAD_DEG, renderer);
+        // Get/Create weapon component for player
+        Weapon weapon;
+        if (registry.weapons.has(player)) {
+            weapon = registry.weapons.get(player);
+        } else {
+            weapon = WeaponPrototypes::create_weapon(PLAYER_DEFAULT_SHELL_TYPE);
+            registry.weapons.emplace(player, weapon);
+        }
+        
+        shoot_shell(player, gun_world_pos, direction, weapon, PLAYER_SHOOT_SPREAD_DEG, renderer);
 
         // Set firing cooldown and play sound
-        player_shoot_timer_ms = PLAYER_FIRING_COOLDOWN_MS;
+        player_shoot_timer_ms = weapon.firing_cooldown_ms;
         if (audio_system != nullptr) {
             audio_system->play_sound("shoot");
         }
@@ -77,12 +135,12 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
         return;
     }
 
-    // Fire one bullet from each cruiser towards the player
+    // Fire one shell from each cruiser towards the player
     for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
         Entity cruiser = registry.deadlys.entities[i];
 
-        // Skip bullets
-        if (registry.bullets.has(cruiser)) {
+        // Skip shells
+        if (registry.shells.has(cruiser)) {
             continue;
         }
         if (!registry.motions.has(cruiser)) {
@@ -112,17 +170,26 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
         if (distance_squared > 0.000001f) {
             direction = glm::normalize(direction);
 
-            Entity bullet = shoot_bullet(cruiser, gun_world_pos, direction, BULLET_SPEED, ENEMY_SHOOT_SPREAD_DEG, renderer);
+            // Get/Create weapon component for enemy
+            Weapon weapon;
+            if (registry.weapons.has(cruiser)) {
+                weapon = registry.weapons.get(cruiser);
+            } else {
+                weapon = WeaponPrototypes::create_weapon(ENEMY_DEFAULT_SHELL_TYPE);
+                registry.weapons.emplace(cruiser, weapon);
+            }
 
-            // Mark enemy bullets as deadly to the player
-            registry.deadlys.emplace(bullet);
+            Entity shell = shoot_shell(cruiser, gun_world_pos, direction, weapon, ENEMY_SHOOT_SPREAD_DEG, renderer);
+
+            // Mark enemy shells as deadly to the player
+            registry.deadlys.emplace(shell);
         }
     }
     cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
 }
 
-Entity ShootingSystem::shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 direction,
-                                   float speed, float spread_deg, RenderSystem* renderer) {
+Entity ShootingSystem::shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 direction,
+                                   const Weapon& weapon, float spread_deg, RenderSystem* renderer) {
     // Add random spread to shooting angle
     float spread_radians = (uniform_dist(*rng) * 2.0f - 1.0f) * spread_deg * (M_PI / 180.0f);
     
@@ -134,7 +201,8 @@ Entity ShootingSystem::shoot_bullet(Entity shooter, vec2 gun_world_pos, vec2 dir
         direction.x * sin_spread + direction.y * cos_spread
     };
     
-    vec2 bullet_velocity = { spread_direction.x * speed, spread_direction.y * speed };
+    vec2 shell_velocity = {spread_direction.x, spread_direction.y};
+    shell_velocity *= weapon.shell_proto.shell_speed;
 
-    return createBullet(renderer, gun_world_pos, bullet_velocity, shooter);
+    return createShell(renderer, gun_world_pos, shell_velocity, shooter, weapon);
 }

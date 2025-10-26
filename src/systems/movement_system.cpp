@@ -14,7 +14,7 @@ MovementSystem::MovementSystem(std::default_random_engine *rng)
     : rng(rng), uniform_dist(0.f, 1.f), prev_velocity_of_enemy(0.0f, CRUISER_MOVE_SPEED) {}
 
 void MovementSystem::update_player_movement(Entity player, InputSystem *input_system, float elapsed_ms,
-                                            float window_width_px, float window_height_px)
+                                            float window_width, float window_height)
 {
     if (!registry.motions.has(player))
         return;
@@ -59,7 +59,7 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
     }
 
     // Enforce boundary constraints
-    enforce_boundaries(player, motion, elapsed_ms, window_width_px, window_height_px);
+    enforce_boundaries(motion, elapsed_ms, window_width_px, window_height_px);
 }
 
 void MovementSystem::update_enemies_movement(float elapsed_ms)
@@ -196,17 +196,17 @@ void MovementSystem::apply_drag(Motion &motion, float elapsed_ms)
     }
 }
 
-void MovementSystem::enforce_boundaries(Entity entity, Motion &motion, float elapsed_ms,
-                                        float window_width_px, float window_height_px)
+void MovementSystem::enforce_boundaries(Motion &motion, float elapsed_ms,
+                                        float window_width, float window_height)
 {
     float half_width = abs(motion.scale.x) * 0.5f;
     float half_height = abs(motion.scale.y) * 0.5f;
 
     // Player boundary (considering player size)
     float min_x = SCREEN_BOUNDARY_MARGIN + half_width;
-    float max_x = window_width_px - SCREEN_BOUNDARY_MARGIN - half_width;
+    float max_x = window_width - SCREEN_BOUNDARY_MARGIN - half_width;
     float min_y = SCREEN_BOUNDARY_MARGIN + half_height;
-    float max_y = window_height_px - SCREEN_BOUNDARY_MARGIN - half_height;
+    float max_y = window_height - SCREEN_BOUNDARY_MARGIN - half_height;
 
     // Predict next position based on current velocity
     float step_seconds = elapsed_ms / 1000.f;

@@ -12,13 +12,13 @@ public:
     SpawningSystem(std::default_random_engine* rng);
     
     void update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed, 
-                         float window_width_px, float window_height_px);
+                         float window_width, float window_height);
     
 private:
     void spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
-                        float window_width_px, float window_height_px);
+                        float window_width, float window_height);
     void spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
-                    float window_width_px, float window_height_px);
+                    float window_width, float window_height);
     
     // Spawn timers
     float next_cruiser_spawn;

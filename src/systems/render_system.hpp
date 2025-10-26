@@ -39,6 +39,7 @@ class RenderSystem {
 			textures_path("background_1.png"),
 			textures_path("bullet_1.png"),
 			textures_path("bullet_2.png"),
+			textures_path("flame_1.png"),
 			"" // Font atlas will be generated programmatically
 			};
 

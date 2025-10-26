@@ -28,15 +28,6 @@ struct Eatable
 
 };
 
-// Bullet projectile
-struct Bullet
-{
-	float damage = 1;
-	Entity owner = Entity(); // The entity that fired this bullet
-	Entity last_ricochet_entity = Entity(); // Last entity the bullet ricocheted off
-	int last_ricochet_edge_index = -1; // Index of the last edge that caused ricochet (-1 means none)
-};
-
 // Gun Point
 struct GunPoint
 {
@@ -47,7 +38,35 @@ struct GunPoint
 // Armor component - entities with this are involved in armor mechanics
 struct Armor
 {
+	float thickness = 1.0f;
 };
+
+struct Shell
+{
+	Entity owner = Entity();               // The entity that fired this shell
+	Entity last_ricochet_entity = Entity(); // Last entity the shell ricocheted off
+	int last_ricochet_edge_index = -1;     // Index of the last edge that caused ricochet (-1 means none)
+
+	ShellType type = ShellType::AP;
+	float penetration = 1.0f;              // Current penetration thickness
+	float base_penetration = 1.0f;         // Original penetration thickness
+	float dmg_base = 1.0f;
+	float dmg_bonus_range = 0.25f;         // actual damage caused = dmg_base * (1 + uniform[0, dmg_bonus_range])
+	float shell_speed = 600.f;
+	float ricochet_angle_deg = 30.f;       // (incident angle > this) -> ricochet
+	float ricochet_pen_factor = 0.9f;      // Penetration reduce ratio after a ricochet
+	bool can_ricochet = true;
+};
+
+struct Weapon
+{
+	Shell shell_proto;                   // Shell loaded
+	float firing_cooldown_ms = 300.f;    // Time between shots
+};
+
+namespace WeaponPrototypes {
+	Weapon create_weapon(ShellType type);
+}
 
 // All data relevant to the shape and motion of entities
 struct Motion {
@@ -78,7 +97,13 @@ struct MeshBoundingBox {
 	bool is_active = true;   // Whether mesh collision detection is active
 };
 
-// Stucture to store collision information
+// AABB rectangle generated/updating from its MeshBoundingBox
+struct AxisAlignedBoundingBox {
+	vec2 min = {0, 0}; // top-left coordinate (world space)
+	vec2 max = {0, 0}; // bottom-right coordinate (world space)
+};
+
+// Structure to store collision information
 struct Collision
 {
 	// Note, the first object is stored in the ECS container.entities
@@ -259,6 +284,39 @@ struct SubtextureUV {
 };
 
 
+struct RenderLayer {
+	int layer = 0; 
+};
+
+// Enable to attach on another entity
+struct Attach {
+	Entity parent{};         
+	vec2   local_offset{ 0,0 };
+	float  local_angle = 0.f;
+
+	enum class ScaleInherit { 
+		None,
+		Multiply,
+		FlipXOnly };
+
+	ScaleInherit inherit_scale = ScaleInherit::FlipXOnly;
+
+	bool inherit_angle = true; 
+	bool inherit_position = true; 
+
+
+	enum class OnParentMissing {
+		DestroyWithParent,
+		DetachKeepWorld,
+		FreezeInPlace };
+
+	OnParentMissing on_parent_missing = OnParentMissing::DestroyWithParent;
+
+	vec2 base_scale{ 1.f, 1.f };
+};
+
+
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -292,7 +350,8 @@ enum class TEXTURE_ASSET_ID {
 	BACKGROUND_1 = PLANTS + 1,
 	BULLET_1 = BACKGROUND_1 + 1,
 	BULLET_2 = BULLET_1 + 1,
-	FONT_ATLAS = BULLET_2 + 1,
+	FLAME_1 = BULLET_2 + 1,
+	FONT_ATLAS = FLAME_1 + 1,
 	TEXTURE_COUNT = FONT_ATLAS + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

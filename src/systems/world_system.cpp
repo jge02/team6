@@ -24,6 +24,7 @@
 #include"animation_system.hpp"
 #include "game_config.hpp"
 #include "ai_system.hpp"
+#include "attach_system.hpp" 
 
 
 using namespace GameConfig;
@@ -42,7 +43,7 @@ WorldSystem::WorldSystem() {
 	rng = std::default_random_engine(std::random_device()());
 	
 	// Create systems
-	damage_system = new DamageSystem();
+	damage_system = new DamageSystem(&rng);
 	spawning_system = new SpawningSystem(&rng);
 	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
@@ -54,6 +55,7 @@ WorldSystem::WorldSystem() {
 	menu_system = new MenuSystem();
 	ai_system = new AISystem();
 	animation_system = new AnimationSystem();
+	attach_system = new AttachSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -71,6 +73,7 @@ WorldSystem::~WorldSystem() {
 	delete menu_system;
 	delete ai_system;
 	delete animation_system;
+	delete attach_system;
 
 	Mix_CloseAudio();
 
@@ -243,6 +246,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Motion& motion = registry.motions.get(entity);
 				MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
 				
+				// Draw AABB rectangle if has one
+				if (registry.aabb.has(entity)) {
+					AxisAlignedBoundingBox& aabb = registry.aabb.get(entity);
+					drawAABB(aabb.min, aabb.max, vec3(1.f, 1.f, 0.f)); // Yellow
+				}
+				
 				// Create transformation matrix
 				Transform transform;
 				transform.mat = { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f } };
@@ -267,7 +276,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					float line_angle = atan2(line_vector.y, line_vector.x);
 					
 					// Create debug line entity
-					Entity line_entity = createLine(line_center, vec2(line_length, 3.f));
+					Entity line_entity = createLine(line_center, vec2(line_length, 3.f), vec3(1.f, 0.f, 0.f));	 // Red
 					if (registry.motions.has(line_entity)) {
 						registry.motions.get(line_entity).angle = line_angle;
 					}
@@ -294,6 +303,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 		// Update flicker effects
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
+
+		// Update attachment
+		attach_system->update_attachment(elapsed_ms_since_last_update);
 
 		// Update animation
 		animation_system->update_animation(elapsed_ms_since_last_update);
@@ -371,6 +383,10 @@ void WorldSystem::restart_game() {
 	// create a new Player
 	player = createPlayer(renderer, { window_width_px * 0.5f, window_height_px * 0.85f});
 	registry.colors.insert(player, PLAYER_ALIVE_COLOR);
+	
+	// create a flame that will attach on player
+	Entity flame = createFlame(renderer, player);
+
 	// restore player drag_coef
 	if (registry.motions.has(player)) {
 		Motion& motion = registry.motions.get(player);
@@ -492,6 +508,40 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		printf("Current speed = %f\n", current_speed);
 	}
 	current_speed = fmax(0.f, current_speed);
+
+	// Shell switching for player
+	if (action == GLFW_PRESS && registry.players.has(player)) {
+		if (key == GLFW_KEY_1) {
+			// Switch to AP
+			Weapon ap_weapon = WeaponPrototypes::create_weapon(ShellType::AP);
+			if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = ap_weapon;
+			} else {
+				registry.weapons.emplace(player, ap_weapon);
+			}
+			printf("Switched to AP shells\n");
+		}
+		else if (key == GLFW_KEY_2) {
+			// Switch to HE
+			Weapon he_weapon = WeaponPrototypes::create_weapon(ShellType::HE);
+			if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = he_weapon;
+			} else {
+				registry.weapons.emplace(player, he_weapon);
+			}
+			printf("Switched to HE shells\n");
+		}
+		else if (key == GLFW_KEY_3) {
+		// Switch to Bullet
+		Weapon bullet_weapon = WeaponPrototypes::create_weapon(ShellType::Bullet);
+		if (registry.weapons.has(player)) {
+				registry.weapons.get(player) = bullet_weapon;
+			} else {
+				registry.weapons.emplace(player, bullet_weapon);
+			}
+			printf("Switched to Bullet shells\n");
+		}
+	}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
