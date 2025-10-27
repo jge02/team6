@@ -241,8 +241,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 		
 		bool penetrated = is_penetrated(shell_entity, target_entity, incident_angle_deg);
-	/*	float damage = calc_shell_damage(shell, penetrated);*/
-		float damage = 3;
+		float damage = calc_shell_damage(shell, penetrated);
 		// Apply damage
 		if (damage > 0.0f) {
 			Survivable& survivable = registry.survivables.get(target_entity);
