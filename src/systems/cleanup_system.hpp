@@ -18,6 +18,8 @@ public:
     
     // Update & remove expired light-up effects
     void update_lightup_effects(float elapsed_ms);
+
+    void update_invincible(float elapsed_ms);
     
 private:
     bool should_remove_offscreen(Entity entity, const Motion& motion, 

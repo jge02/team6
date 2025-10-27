@@ -31,6 +31,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });
 
+	// Add invincible component
+	Invincible& inv = registry.invincibles.emplace(entity);
+
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
 	
@@ -96,6 +99,12 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	ss.pingpong = false;
 	ss.cur = 0;
 	registry.spriteSheets.emplace(entity, ss);
+
+
+	// Add PowerUp component
+	PowerUp& powerup = registry.powerUps.emplace(entity);
+	powerup.type = PowerUpType::HEALTH_UP;   // or DAMAGE_UP / NUKE
+	powerup.collected = false;
 
 
 	return entity;

@@ -298,6 +298,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 
+		// Update invincibility timers
+		cleanup_system->update_invincible(elapsed_ms_since_last_update);
+
 		// Update and remove expired light-up effects
 		cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
 
@@ -420,7 +423,34 @@ void WorldSystem::handle_collisions() {
 		// Check both directions since collision is only added once
 		if (registry.players.has(entity) && registry.eatables.has(entity_other)) {
 			if (!registry.deathTimers.has(entity)) {
-				// eat sound, award point, set the LightUp timer
+				// powerUP, eat sound, award point, set the LightUp timer
+				if (registry.powerUps.has(entity_other)) {
+					PowerUp& pu = registry.powerUps.get(entity_other);
+
+					if (pu.type == PowerUpType::HEALTH_UP) {
+						if (registry.survivables.has(entity)) {
+							Survivable& surv = registry.survivables.get(entity);
+							surv.health = std::min(surv.max_health, surv.health + 1.0f);
+							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",
+								surv.health, surv.max_health);
+						}
+					}
+					else if (pu.type == PowerUpType::DAMAGE_UP) {
+						if (registry.players.has(entity)) {
+							Player& player_comp = registry.players.get(entity);
+							player_comp.damage_factor *= 1.2f;
+							printf("[PowerUp] Player damage boosted * 1.2\n");
+						}
+					}
+					else if (pu.type == PowerUpType::NUKE) {
+						std::vector<Entity> enemies_to_remove = registry.deadlys.entities;
+						for (Entity e : enemies_to_remove) {
+							registry.remove_all_components_of(e);
+						}
+						printf("[PowerUp] NUKE activated! All enemies destroyed.\n");
+					}
+				}
+
 				registry.remove_all_components_of(entity_other);
 				audio_system->play_sound("eat");
 				score_system->add_points(1);
@@ -437,7 +467,36 @@ void WorldSystem::handle_collisions() {
 		// Check reverse direction: eatable entity vs player
 		else if (registry.eatables.has(entity) && registry.players.has(entity_other)) {
 			if (!registry.deathTimers.has(entity_other)) {
-				// eat sound, award point, set the LightUp timer
+
+				// PowerUP eat sound, award point, set the LightUp timer
+				if (registry.powerUps.has(entity)) {
+					PowerUp& pu = registry.powerUps.get(entity);
+
+					if (pu.type == PowerUpType::HEALTH_UP) {
+						if (registry.survivables.has(entity_other)) {
+							Survivable& surv = registry.survivables.get(entity_other);
+							surv.health = std::min(surv.max_health, surv.health + 1.0f);
+							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",
+								surv.health, surv.max_health);
+						}
+					}
+					else if (pu.type == PowerUpType::DAMAGE_UP) {
+						if (registry.players.has(entity_other)) {
+							Player& player_comp = registry.players.get(entity_other);
+							player_comp.damage_factor *= 1.2f;
+							printf("[PowerUp] Player damage boosted * 1.2\n");
+						}
+					}
+					else if (pu.type == PowerUpType::NUKE) {
+						std::vector<Entity> enemies_to_remove = registry.deadlys.entities;
+						for (Entity e : enemies_to_remove) {
+							registry.remove_all_components_of(e);
+						}
+						printf("[PowerUp] NUKE activated! All enemies destroyed.\n");
+					}
+				}
+			}
+
 				registry.remove_all_components_of(entity);
 				audio_system->play_sound("eat");
 				score_system->add_points(1);

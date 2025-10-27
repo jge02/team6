@@ -41,9 +41,11 @@ public:
 	ComponentContainer<SubtextureUV> subtextureUVs;
 	ComponentContainer<RenderLayer> renderLayers;
 	ComponentContainer<Attach> attaches;
-
-	
 	ComponentContainer<AIComponent> aiComponents;
+	ComponentContainer<PowerUp> powerUps;
+	ComponentContainer<Invincible> invincibles;
+
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -79,6 +81,8 @@ public:
 		registry_list.push_back(&subtextureUVs);
 		registry_list.push_back(&renderLayers);
 		registry_list.push_back(&attaches);
+		registry_list.push_back(&powerUps);
+		registry_list.push_back(&invincibles);
 	}
 
 	void clear_all_components() {

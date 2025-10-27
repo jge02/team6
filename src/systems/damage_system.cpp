@@ -201,8 +201,21 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 
 				// Only apply damage if player is still alive
 				if (registry.survivables.has(player)) {
+					// Invincible check 
+					Invincible& inv = registry.invincibles.has(player)
+						? registry.invincibles.get(player)
+						: registry.invincibles.emplace(player);
+
+					if (inv.enabled) {
+						// If player is invincible, skip damage
+						continue;
+					}
 					Survivable& player_surv = registry.survivables.get(player);
 					player_surv.health -= (int)enemy.impact_damage;
+
+					// Activate invincibility frames
+					inv.enabled = true;
+					inv.timer_ms = inv.duration_ms;
 
 					// Player death check
 					if (player_surv.health <= 0) {
