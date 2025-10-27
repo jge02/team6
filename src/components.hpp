@@ -7,15 +7,34 @@
 // Player component
 struct Player
 {
-
+	float damage_factor = 1.0f;
 };
+
+// Enemy Component - enemy metadata and combat behavior
+enum class EnemyType { HELGEDOG, CRUISER, WARSHIP_CARRIER };
+
+struct Enemy {
+	EnemyType type = EnemyType::CRUISER; // enemy classification
+	float impact_damage = 10.f;            // damage dealt when colliding with player
+	bool has_weapon = true;               // if the enemy has a Weapon component
+};
+
+// PowerUp Component - collectible items that enhance the player
+enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP };
+
+struct PowerUp {
+	PowerUpType type = PowerUpType::HEALTH_UP;
+	bool collected = false;
+};
+
+
 
 // anything that is touching deadly to the player
 struct Deadly
 {
 
 };
-
+// Survivable Component - entities that have health
 struct Survivable
 {
 	float max_health = 1;
@@ -26,6 +45,12 @@ struct Survivable
 struct Eatable
 {
 
+};
+
+struct Invincible {
+	bool enabled = false;           // currently invincible?
+	float timer_ms = 0.f;           // time left in ms
+	float duration_ms = 1500.f;     // total invincibility duration (1.5s default)
 };
 
 // Gun Point
@@ -202,6 +227,7 @@ struct Rewards {
 // AIComponent: perception and decision data per entity
 
 struct AIComponent {
+	EnemyType type = EnemyType::CRUISER;
 	float decision_timer_ms = 0.f;
 	float decide_interval_ms = 400.f;
 
@@ -225,9 +251,13 @@ struct AIComponent {
 	AIIntent last_intent = AIIntent::CHASE;
 
 	vec2 target_position = { 0, 0 };
-
 	Rewards rewards;  
+	float dodge_timer_ms = 0.f;
 };
+
+namespace AIPrototypes {
+	AIComponent create_ai(EnemyType type);
+}
 
 // Text rendering component
 struct Text {
@@ -352,7 +382,8 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_2 = BULLET_1 + 1,
 	FLAME_1 = BULLET_2 + 1,
 	FONT_ATLAS = FLAME_1 + 1,
-	TEXTURE_COUNT = FONT_ATLAS + 1
+	HELGEDOG = FONT_ATLAS + 1,
+	TEXTURE_COUNT = HELGEDOG + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -17,6 +17,7 @@ public:
 	ComponentContainer<CurveMotion> curveMotions;
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
+	ComponentContainer<Enemy> enemies;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<MeshBoundingBox> meshBoundingBoxes;
 	ComponentContainer<AxisAlignedBoundingBox> aabb;
@@ -53,6 +54,7 @@ public:
 		registry_list.push_back(&curveMotions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
+		registry_list.push_back(&enemies);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&meshBoundingBoxes);
 		registry_list.push_back(&aabb);
