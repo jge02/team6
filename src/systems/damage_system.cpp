@@ -165,8 +165,9 @@ float DamageSystem::calc_shell_damage(const Shell& shell, bool penetrated)
 
 void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSystem* score_system)
 {
-	auto& collisionsRegistry = registry.collisions;
 	
+	auto& collisionsRegistry = registry.collisions;
+	printf("Collisions count = %zu\n", registry.collisions.components.size());
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
@@ -194,12 +195,35 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		         (registry.players.has(entity) && registry.deadlys.has(entity_other))) {
 			// Deadly collision with player
 			Entity player = registry.players.has(entity) ? entity : entity_other;
-			handle_entity_death(player, audio_system, score_system);
+			Entity deadly_entity = registry.deadlys.has(entity) ? entity : entity_other;
+			// Check if the deadly entity is an enemy
+			if (registry.enemies.has(deadly_entity)) {
+				Enemy& enemy = registry.enemies.get(deadly_entity);
+
+				// Only apply damage if player is still alive
+				if (registry.survivables.has(player)) {
+					Survivable& player_surv = registry.survivables.get(player);
+					player_surv.health -= (int)enemy.impact_damage;
+
+					// Player death check
+					if (player_surv.health <= 0) {
+						handle_entity_death(player, audio_system, score_system);
+					}
+					else {
+						// Optional: play hit sound / feedback when not dead
+						if (audio_system != nullptr)
+							audio_system->play_sound("enemyDeath");
+					}
+				}
+			}
+		
 			continue;
 		}
 		else {
+			
 			continue; // No relevant collision
 		}
+		
 		
 		// Handle shell collision
 		Shell& shell = registry.shells.get(shell_entity);
@@ -217,8 +241,8 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 		
 		bool penetrated = is_penetrated(shell_entity, target_entity, incident_angle_deg);
-		float damage = calc_shell_damage(shell, penetrated);
-		
+	/*	float damage = calc_shell_damage(shell, penetrated);*/
+		float damage = 3;
 		// Apply damage
 		if (damage > 0.0f) {
 			Survivable& survivable = registry.survivables.get(target_entity);

@@ -40,8 +40,9 @@ class RenderSystem {
 			textures_path("bullet_1.png"),
 			textures_path("bullet_2.png"),
 			textures_path("flame_1.png"),
-			"" // Font atlas will be generated programmatically
-			};
+			"",// Font atlas will be generated programmatically
+			textures_path("helgedog.png")
+	};
 
 	std::array<GLuint, effect_count> effects;
 	// Make sure these paths remain in sync with the associated enumerators.

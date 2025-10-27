@@ -19,4 +19,5 @@ private:
     float eval_dodge(const AIComponent& ai) const;
 
     float compute_threat(Entity e, const Motion& motion, Entity& player) const;
+    AIIntent rule_based_decision(const AIComponent& ai) const;
 };

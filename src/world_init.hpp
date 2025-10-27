@@ -20,6 +20,8 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createCruiser(RenderSystem* renderer, vec2 position);
 
+Entity createHelgeDog(RenderSystem* renderer, vec2 position);
+
 // a line for debugging purposes
 Entity createLine(vec2 position, vec2 size, vec3 color);
 

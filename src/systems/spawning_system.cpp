@@ -12,6 +12,7 @@ extern ECSRegistry registry;
 SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     : next_cruiser_spawn(0.f)
     , next_fish_spawn(0.f)
+    , next_helgedog_spawn(0.f)
     , rng(rng)
     , uniform_dist(0.f, 1.f) {
 }
@@ -20,6 +21,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
                                       float window_width, float window_height) {
     spawn_cruisers(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_fish(elapsed_ms, renderer, current_speed, window_width, window_height);
+	spawn_helgedogs(elapsed_ms, renderer, current_speed, window_width, window_height);
 }
 
 void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -64,6 +66,31 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
         if (registry.motions.has(fish)) {
             Motion& motion = registry.motions.get(fish);
             motion.velocity = { 0.f, FISH_MOVE_SPEED };
+            motion.angle = -M_PI / 2.0f;
+        }
+    }
+}
+
+void SpawningSystem::spawn_helgedogs(float elapsed_ms, RenderSystem* renderer, float current_speed,
+    float window_width, float /*window_height*/)
+{
+    next_helgedog_spawn -= elapsed_ms * current_speed;
+
+    if (registry.enemies.components.size() <= 1 && next_helgedog_spawn < 0.f) {
+        // Reset timer with some randomness
+        next_helgedog_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
+
+        // Create helgedog spawning from top, moving downward
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
+        float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
+
+      
+        Entity helgedog = createHelgeDog(renderer, vec2(spawn_x, spawn_y));
+
+        
+        if (registry.motions.has(helgedog)) {
+            Motion& motion = registry.motions.get(helgedog);
+            motion.velocity = { 0.f, HELGEDOG_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
     }

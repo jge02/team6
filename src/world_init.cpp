@@ -2,6 +2,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 
+
 using namespace GameConfig;
 
 // Helper function to attach a mesh bounding box to an entity
@@ -122,6 +123,14 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
 	
+
+	//Enemy (identity and behavior tags) 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::CRUISER;
+	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = false; // Ramming-type enemy has no weapon
+
+
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.max_health = CRUISER_MAX_HEALTH;
@@ -153,13 +162,72 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	f.enabled = true;
 	f.alpha = 1.f; 
 
-
-	AIComponent& ai = registry.aiComponents.emplace(entity);
-	ai.intent = AIIntent::RETREAT;          
-	ai.last_intent = AIIntent::RETREAT;
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
+	registry.aiComponents.emplace(entity, ai);
 
 	return entity;
 }
+
+Entity createHelgeDog(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Mesh
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Motion 
+	Motion& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 60.f }; // Slower than cruiser, relies mainly on ramming
+	motion.position = position;
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT }); // Negative X to face left
+
+
+	registry.deadlys.emplace(entity);
+
+	// Curve motion (optional: adds slight curvature to movement) 
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = LOWEST_CURVE_MOTION_RADIUS;
+
+	//Enemy (identity and behavior tags) 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::HELGEDOG;
+	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = false; // Ramming-type enemy has no weapon
+
+	//Survivable (health)
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = HELGEDOG_MAX_HEALTH;
+	survivable.health = HELGEDOG_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
+
+
+	// AI Component (data-driven initialization)
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELGEDOG);
+	registry.aiComponents.emplace(entity, ai);
+
+	// Mesh Bounding Box (for collision detection)
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	//  Render Request 
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::HELGEDOG,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	return entity;
+}
+
+
 
 Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
@@ -376,5 +444,4 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 
 	return entity;
 }
-
 
