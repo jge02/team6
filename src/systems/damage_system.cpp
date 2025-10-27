@@ -167,7 +167,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 {
 	
 	auto& collisionsRegistry = registry.collisions;
-	printf("Collisions count = %zu\n", registry.collisions.components.size());
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
