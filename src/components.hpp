@@ -15,7 +15,7 @@ enum class EnemyType { HELGEDOG, CRUISER, WARSHIP_CARRIER };
 
 struct Enemy {
 	EnemyType type = EnemyType::CRUISER; // enemy classification
-	float impact_damage = 10.f;            // damage dealt when colliding with player
+	float impact_damage = 1.f;            // damage dealt when colliding with player
 	bool has_weapon = true;               // if the enemy has a Weapon component
 };
 
