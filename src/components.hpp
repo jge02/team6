@@ -315,6 +315,11 @@ struct Attach {
 	vec2 base_scale{ 1.f, 1.f };
 };
 
+// Label of enemy HP and max HP
+struct EnemyHPLable {
+	
+};
+
 
 
 /**

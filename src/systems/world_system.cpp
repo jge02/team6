@@ -35,7 +35,7 @@ bool is_fps_changes = false;
 float accumulated_time_for_fps = 0.f;
 float accumulated_time_for_enemy_HP = 0.f;
 int frame_count = 0;
-int prev_points = 0;
+unsigned int prev_points = 0;
 float fps_prev_interval = 0.f;
 
 Entity fps_display;
@@ -356,32 +356,147 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
 
-		for (Entity e : enemy_HP_display) {
-			registry.texts.remove(e);
+		auto entity_equal = [](const Entity &a, const Entity &b) {
+		    return static_cast<unsigned int>(a) == static_cast<unsigned int>(b);
+		};
+
+		std::vector<Entity> parents_with_label;
+		std::vector<Entity> labels_to_remove;
+		for (size_t i = 0; i < registry.attaches.entities.size(); ++i) {
+			Entity label_entity = registry.attaches.entities[i];
+			Attach& attachComp = registry.attaches.components[i];
+			Entity parent = attachComp.parent;
+
+			bool parent_is_valid = registry.motions.has(parent) && registry.deadlys.has(parent) && registry.survivables.has(parent);
+
+			if (!parent_is_valid) {
+				labels_to_remove.push_back(label_entity);
+			} else {
+				parents_with_label.push_back(parent);
+			}
 		}
 
-		enemy_HP_display.clear();
+		for (Entity label : labels_to_remove) {
+			registry.remove_all_components_of(label);
+		}
 
 		for (Entity e : registry.deadlys.entities) {
-			if (!registry.motions.has(e) || !registry.survivables.has(e)) {
-				continue;
-			}
+			if (!registry.motions.has(e) || !registry.survivables.has(e)) continue;
 
 			Motion& m = registry.motions.get(e);
 			Survivable& s = registry.survivables.get(e);
 
-			vec2 pos = m.position;
-			float hp = s.health;
-			float max_hp = s.max_health;
+			std::string init_text = "HP: " + std::to_string((int)s.health) + "/" + std::to_string((int)s.max_health);
+			vec2 desired_pos = m.position + ENEMY_HP_LABEL_OFFSET;
 
-			// TODO: decrease the number of createText() calls or optimize createText()
-			enemy_HP_display.insert(enemy_HP_display.end(),
-				createText("HP: " + std::to_string((int)hp) + "/" + std::to_string((int)max_hp),
-					pos + ENEMY_HP_LABEL_OFFSET, ENEMY_HP_LABEL_SIZE, ENEMY_HP_LABEL_COLOR, true));
-			accumulated_time_for_enemy_HP = 0.f;
+			std::vector<size_t> attach_indices;
+			for (size_t ai = 0; ai < registry.attaches.entities.size(); ++ai) {
+				if (static_cast<unsigned int>(registry.attaches.components[ai].parent) == static_cast<unsigned int>(e)) {
+					attach_indices.push_back(ai);
+				}
+			}
 
+			if (attach_indices.empty()) {
+				Entity label = createText(init_text,
+					desired_pos,
+					ENEMY_HP_LABEL_SIZE,
+					ENEMY_HP_LABEL_COLOR,
+					true);
+
+				Attach& att = registry.attaches.emplace(label);
+				att.parent = e;
+				att.local_offset = ENEMY_HP_LABEL_OFFSET;
+
+				parents_with_label.push_back(e);
+				continue;
+			}
+
+			Entity chosen_label = Entity();
+			size_t chosen_attach_idx = 0;
+			for (size_t idx : attach_indices) {
+				Entity cand = registry.attaches.entities[idx];
+				if (registry.texts.has(cand)) {
+					chosen_label = cand;
+					chosen_attach_idx = idx;
+					break;
+				}
+			}
+
+			if (static_cast<unsigned int>(chosen_label) == 0) {
+				Entity label = createText(init_text,
+					desired_pos,
+					ENEMY_HP_LABEL_SIZE,
+					ENEMY_HP_LABEL_COLOR,
+					true);
+
+				Attach& att = registry.attaches.emplace(label);
+				att.parent = e;
+				att.local_offset = ENEMY_HP_LABEL_OFFSET;
+
+				for (size_t idx : attach_indices) {
+					Entity lab = registry.attaches.entities[idx];
+					if (static_cast<unsigned int>(lab) != static_cast<unsigned int>(label)) {
+						registry.remove_all_components_of(lab);
+					}
+				}
+
+				parents_with_label.push_back(e);
+				continue;
+			}
+
+			if (!registry.motions.has(chosen_label)) {
+				Motion& lm = registry.motions.emplace(chosen_label);
+				lm.position = desired_pos;
+				lm.scale = { ENEMY_HP_LABEL_SIZE, ENEMY_HP_LABEL_SIZE };
+			} else {
+				registry.motions.get(chosen_label).position = desired_pos;
+			}
+
+			registry.attaches.components[chosen_attach_idx].local_offset = ENEMY_HP_LABEL_OFFSET;
+
+			if (registry.flickerOpacities.has(chosen_label)) {
+				registry.flickerOpacities.remove(chosen_label);
+			}
+
+			for (size_t idx : attach_indices) {
+				Entity lab = registry.attaches.entities[idx];
+				if (static_cast<unsigned int>(lab) == static_cast<unsigned int>(chosen_label)) continue;
+				registry.remove_all_components_of(lab);
+			}
+
+			parents_with_label.push_back(e);
 		}
+
+		for (size_t i = 0; i < registry.attaches.entities.size(); ++i) {
+			Entity label_entity = registry.attaches.entities[i];
+			Attach& attachComp = registry.attaches.components[i];
+			Entity parent = attachComp.parent;
+
+			if (!registry.texts.has(label_entity)) continue;
+
+			if (!registry.motions.has(parent) || !registry.survivables.has(parent)) {
+				registry.remove_all_components_of(label_entity);
+				continue;
+			}
+
+			Survivable& s = registry.survivables.get(parent);
+			std::string new_text = "HP: " + std::to_string((int)s.health) + "/" + std::to_string((int)s.max_health);
+
+			Text& textComp = registry.texts.get(label_entity);
+			if (textComp.content != new_text) {
+				textComp.content = new_text;
+			}
+
+			if (registry.motions.has(label_entity) && registry.motions.has(parent)) {
+				Motion& labelMotion = registry.motions.get(label_entity);
+				Motion& parentMotion = registry.motions.get(parent);
+				labelMotion.position = parentMotion.position + ENEMY_HP_LABEL_OFFSET;
+			}
+		}
+
+		accumulated_time_for_enemy_HP = 0.f;
 	}
+
 	accumulated_time_for_enemy_HP += elapsed_ms_since_last_update;
 	return true;
 }
