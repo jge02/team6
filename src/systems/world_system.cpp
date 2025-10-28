@@ -476,8 +476,7 @@ void WorldSystem::handle_collisions() {
 						if (registry.survivables.has(entity_other)) {
 							Survivable& surv = registry.survivables.get(entity_other);
 							surv.health = std::min(surv.max_health, surv.health + 1.0f);
-							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",
-								surv.health, surv.max_health);
+							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",surv.health, surv.max_health);
 						}
 					}
 					else if (pu.type == PowerUpType::DAMAGE_UP) {
@@ -510,7 +509,7 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 		}
-	}
+	
 
 	// Remove all collisions from this simulation step
 	registry.collisions.clear();
