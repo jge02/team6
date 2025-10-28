@@ -33,7 +33,12 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
         // Create cruiser with random initial position, moving top to bottom
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-        Entity cruiser = createCruiser(renderer, vec2(spawn_x, spawn_y));
+
+        const bool use_alt = (uniform_dist(*rng) < 0.5f);
+
+        Entity cruiser = use_alt
+            ? createCruiser(renderer, vec2(spawn_x, spawn_y))       // type1
+            : createCruiser_1(renderer, vec2(spawn_x, spawn_y));    // type2
         
         if (registry.motions.has(cruiser)) {
             Motion& motion = registry.motions.get(cruiser);

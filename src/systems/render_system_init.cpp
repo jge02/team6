@@ -140,7 +140,8 @@ void RenderSystem::initializeGlMeshes()
 		
 		// Apply rotations to align mesh with texture
 		float rotation = 0.f;
-		if (geom_index == GEOMETRY_BUFFER_ID::CRUISER) {
+		if (geom_index == GEOMETRY_BUFFER_ID::CRUISER ||
+			geom_index == GEOMETRY_BUFFER_ID::CRUISER_1) {
 			rotation = -M_PI / 2.f; // -90 degrees
 		} else if (geom_index == GEOMETRY_BUFFER_ID::BULLET_1) {
 			rotation = M_PI; // 180 degrees

@@ -161,6 +161,58 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createCruiser_1(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CRUISER_1);
+
+	// Initialize the motion
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0, 50.f };
+	motion.position = position;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
+
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = HIGHEST_CURVE_MOTION_RADIUS;
+
+	// create an empty Cruiser component to be able to refer to all cruisers
+	registry.deadlys.emplace(entity);
+
+	// Add survivable component with health
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = CRUISER_MAX_HEALTH;
+	survivable.health = CRUISER_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
+
+	// Attach mesh bounding box for collision detection using textured mesh
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::CRUISER_1,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+
+	AIComponent& ai = registry.aiComponents.emplace(entity);
+	ai.intent = AIIntent::RETREAT;
+	ai.last_intent = AIIntent::RETREAT;
+
+	return entity;
+}
+
 Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
 	Entity entity = Entity();

@@ -26,6 +26,7 @@ class RenderSystem {
 	{
 		// specify meshes of other assets here
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::CRUISER, mesh_path("cruiser.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::CRUISER, mesh_path("cruiser_1.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BULLET_1, mesh_path("bullet_1.obj"))
 	};
 
@@ -33,6 +34,7 @@ class RenderSystem {
 	const std::array<std::string, texture_count> texture_paths = {
 			textures_path("green_fish.png"),
 			textures_path("cruiser.png"),
+			textures_path("cruiser_1.png"),
 			textures_path("player_1.png"),
 			textures_path("dark_stars.png"),
 			textures_path("plants.png"),
