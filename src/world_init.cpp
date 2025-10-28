@@ -188,18 +188,18 @@ Entity createHelgeDog(RenderSystem* renderer, vec2 position)
 	// Motion 
 	Motion& motion = registry.motions.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = { 0.f, 60.f }; // Slower than cruiser, relies mainly on ramming
+	motion.velocity = { 0.f, 60.f };
 	motion.position = position;
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT }); // Negative X to face left
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT }); 
 
 
 	registry.deadlys.emplace(entity);
 
-	// Curve motion (optional: adds slight curvature to movement) 
+	// Curve motion  
 	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
 	curveMotion.radius = LOWEST_CURVE_MOTION_RADIUS;
 
-	//Enemy (identity and behavior tags) 
+	//Enemy 
 	Enemy& enemy = registry.enemies.emplace(entity);
 	enemy.type = EnemyType::HELGEDOG;
 	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
