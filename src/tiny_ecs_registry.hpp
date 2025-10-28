@@ -40,6 +40,7 @@ public:
 	ComponentContainer<SubtextureUV> subtextureUVs;
 	ComponentContainer<RenderLayer> renderLayers;
 	ComponentContainer<Attach> attaches;
+	ComponentContainer<EnemyHPLabel> enemyHPLabels;
 
 	
 	ComponentContainer<AIComponent> aiComponents;
@@ -77,6 +78,7 @@ public:
 		registry_list.push_back(&subtextureUVs);
 		registry_list.push_back(&renderLayers);
 		registry_list.push_back(&attaches);
+		registry_list.push_back(&enemyHPLabels);
 	}
 
 	void clear_all_components() {

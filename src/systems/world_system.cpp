@@ -9,6 +9,7 @@
 #include <iostream>
 #include <algorithm>
 #include <random>
+#include <unordered_map>
 
 #include "physics_system.hpp"
 #include "damage_system.hpp"
@@ -32,12 +33,15 @@ using namespace GameConfig;
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 bool is_fps_shown = false;
 bool is_fps_changes = false;
-float accumulated_time = 0.f;
+float accumulated_time_for_fps = 0.f;
+float accumulated_time_for_enemy_HP = 0.f;
 int frame_count = 0;
+unsigned int prev_points = 0;
 float fps_prev_interval = 0.f;
 
 Entity fps_display;
 Entity shell_type_display;
+Entity points_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -202,13 +206,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	movement_system->update_enemies_movement(elapsed_ms_since_last_update);
 
-	// Update shooting systems
-	vec2 mouse_pos = input_system->get_mouse_position();
-	bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
-	shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
-	                                        mouse_held, renderer, audio_system);
-	shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
-	
 	// Update menu system
 	menu_system->step(elapsed_ms_since_last_update);
 	
@@ -327,11 +324,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	// Calculate fps of the previos interval
-	accumulated_time += elapsed_ms_since_last_update;
+	accumulated_time_for_fps += elapsed_ms_since_last_update;
 	frame_count++;
-	if (accumulated_time >= FPS_UPDATE_INTERVAL_MS) {
-		fps_prev_interval = ((float)frame_count) / (accumulated_time / 1000.f);
-		accumulated_time = 0.f;
+	if (accumulated_time_for_fps >= FPS_UPDATE_INTERVAL_MS) {
+		fps_prev_interval = ((float)frame_count) / (accumulated_time_for_fps / 1000.f);
+		accumulated_time_for_fps = 0.f;
 		frame_count = 0;
 		is_fps_changes = true;
 	}
@@ -343,6 +340,73 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		is_fps_changes = false;
 	}
 
+	if (score_system->get_score() != prev_points) {
+		registry.texts.remove(points_display);
+		points_display = createText("Points: " + std::to_string(score_system->get_score()),
+			POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
+		prev_points = score_system->get_score();
+	}
+
+	// Update Enemy HP labels at fixed intervals
+	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
+		// <Enemy Entity ID, its HP Label Entity>
+		std::unordered_map<unsigned int, Entity> enemy_to_label;
+		for (size_t i = 0; i < registry.enemyHPLabels.size(); ++i) {
+			Entity label_entity = registry.enemyHPLabels.entities[i];
+			const EnemyHPLabel& hpLabel = registry.enemyHPLabels.components[i];
+			enemy_to_label[(unsigned int)hpLabel.enemy] = label_entity;
+		}
+
+		// Update or create labels for all valid enemies
+		for (Entity enemy : registry.deadlys.entities) {
+			if (!registry.motions.has(enemy) || !registry.survivables.has(enemy)) continue;
+
+			const Survivable& survivable = registry.survivables.get(enemy);
+			std::string hp_text = "HP: " + std::to_string((int)survivable.health) + 
+			                      "/" + std::to_string((int)survivable.max_health);
+
+			auto it = enemy_to_label.find((unsigned int) enemy);
+			if (it != enemy_to_label.end()) {
+				// Update existing HP label
+				Entity label = it->second;
+				Text& text = registry.texts.get(label);
+				if (text.content != hp_text) {
+					text.content = hp_text;
+				}
+				
+				// Remove flicker effect
+				if (registry.flickerOpacities.has(label)) {
+					registry.flickerOpacities.remove(label);
+				}
+			} else {
+				// Create new HP label
+				const Motion& motion = registry.motions.get(enemy);
+				Entity label = createText(
+					hp_text,
+					motion.position + ENEMY_HP_LABEL_OFFSET,
+					ENEMY_HP_LABEL_SIZE,
+					ENEMY_HP_LABEL_COLOR,
+					true
+				);
+
+				// Mark owner
+				EnemyHPLabel& hpLabel = registry.enemyHPLabels.emplace(label);
+				hpLabel.enemy = enemy;
+
+				// Attach to enemy
+				Attach& attach = registry.attaches.emplace(label);
+				attach.parent = enemy;
+				attach.local_offset = ENEMY_HP_LABEL_OFFSET;
+				attach.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+				attach.inherit_position = true;
+				attach.inherit_angle = false;
+			}
+		}
+
+		accumulated_time_for_enemy_HP = 0.f;
+	}
+
+	accumulated_time_for_enemy_HP += elapsed_ms_since_last_update;
 	return true;
 }
 
@@ -408,6 +472,11 @@ void WorldSystem::restart_game() {
 
 	shell_type_display = createText("Shell Type: AP",
 		SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
+
+	prev_points = 0;
+
+	points_display = createText("Points: 0",
+		POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
 }
 
 // Compute collisions between entities

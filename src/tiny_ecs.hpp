@@ -20,6 +20,7 @@ public:
 		// Note, indices of already deleted entities arent re-used in this simple implementation.
 	}
 	operator unsigned int() { return id; } // this enables automatic casting to int
+	operator unsigned int() const { return id; } // this enables automatic casting to int for const entities
 };
 
 // Common interface to refer to all containers in the ECS registry
