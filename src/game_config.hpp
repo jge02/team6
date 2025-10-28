@@ -117,6 +117,7 @@ namespace GameConfig {
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -100.f, -100.f }); // Offset from enemy position
 	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float ENEMY_HP_LABEL_SIZE = 1.0f;
-	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; 
+
+	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
 }
