@@ -81,9 +81,9 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
 {
     next_helgedog_spawn -= elapsed_ms * current_speed;
 
-    if (registry.enemies.components.size() <= 1 && next_helgedog_spawn < 0.f) {
+    if(registry.deadlys.components.size() <= MAX_NUM_DEADLYS && next_helgedog_spawn < 0.f){
         // Reset timer with some randomness
-        next_helgedog_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
+        next_helgedog_spawn = (HELLDOG_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (HELLDOG_SPAWN_DELAY_MS / 2);
 
         // Create helgedog spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);

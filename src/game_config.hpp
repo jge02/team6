@@ -37,13 +37,13 @@ namespace GameConfig {
 	// --- Helgedog Config ---
     const int HELLDOG_MAX_HEALTH = 1;
     const int HELLDOG_IMPACT_DAMAGE = 1;
-    const int MAX_NUM_HELLDOGS = 3;
+    const float HELLDOG_SPAWN_DELAY_MS = 2000.f;
 	const int HELLDOG_MOVE_SPEED = 280.f;
 
 	// --- Cruiser Config ---
     const int CRUISER_MAX_HEALTH = 5;
     const int CURUISER_IMPACT_DAMAGE = 1;
-    const float CRUISER_SPAWN_DELAY_MS = 3000.f;
+    const float CRUISER_SPAWN_DELAY_MS = 4000.f;
     const float CRUISER_MOVE_SPEED = 250.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
