@@ -103,8 +103,13 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             case AIIntent::CHASE:
 
             {      // Directly charge towards player
-                vec2 dir = normalize(ai.target_position - motion.position);
-                next_velocity = dir * (base_speed * 1.2f);
+                vec2 diff = ai.target_position - motion.position;
+                float dist = length(diff);
+                if (dist < 5.f)
+                    next_velocity = vec2(0.f);
+                else
+                    next_velocity = normalize(diff) * (base_speed * 1.2f);
+
 
                 break;
                

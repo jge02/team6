@@ -21,7 +21,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
                                       float window_width, float window_height) {
     spawn_cruisers(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_fish(elapsed_ms, renderer, current_speed, window_width, window_height);
-	spawn_helgedogs(elapsed_ms, renderer, current_speed, window_width, window_height);
+	spawn_helldog(elapsed_ms, renderer, current_speed, window_width, window_height);
 }
 
 void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -76,7 +76,7 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
     }
 }
 
-void SpawningSystem::spawn_helgedogs(float elapsed_ms, RenderSystem* renderer, float current_speed,
+void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/)
 {
     next_helgedog_spawn -= elapsed_ms * current_speed;
@@ -90,12 +90,12 @@ void SpawningSystem::spawn_helgedogs(float elapsed_ms, RenderSystem* renderer, f
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
 
       
-        Entity helgedog = createHelgeDog(renderer, vec2(spawn_x, spawn_y));
+        Entity helldog = createHellDog(renderer, vec2(spawn_x, spawn_y));
 
         
-        if (registry.motions.has(helgedog)) {
-            Motion& motion = registry.motions.get(helgedog);
-            motion.velocity = { 0.f, HELGEDOG_MOVE_SPEED };
+        if (registry.motions.has(helldog)) {
+            Motion& motion = registry.motions.get(helldog);
+            motion.velocity = { 0.f, HELLDOG_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
     }

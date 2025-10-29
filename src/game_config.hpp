@@ -35,10 +35,10 @@ namespace GameConfig {
     const size_t MAX_NUM_DEADLYS = 100; // on screen
 
 	// --- Helgedog Config ---
-    const int HELGEDOG_MAX_HEALTH = 1;
-    const int HELGEDOG_IMPACT_DAMAGE = 1;
-    const int MAX_NUM_HELGEDOGS = 3;
-	const int HELGEDOG_MOVE_SPEED = 280.f;
+    const int HELLDOG_MAX_HEALTH = 1;
+    const int HELLDOG_IMPACT_DAMAGE = 1;
+    const int MAX_NUM_HELLDOGS = 3;
+	const int HELLDOG_MOVE_SPEED = 280.f;
 
 	// --- Cruiser Config ---
     const int CRUISER_MAX_HEALTH = 5;
@@ -107,10 +107,6 @@ namespace GameConfig {
 
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
-	// ========== AI Config ==========
-	const float AI_DECISION_PERIOD_MS = 500.f;  // how often to re-evaluate the best action
-	const float HYSTERESIS_BOUNS = 0.15f;        // extra score if same intent as last frame
-	const float NOISE_AMP = 0.05f;              // small randomness for variety
 
     // ========== Label Config ==========
 	const vec2 FPS_LABEL_POS = vec2({ 120.0f, 50.0f }); // Top-left corner
@@ -130,5 +126,40 @@ namespace GameConfig {
 	const float ENEMY_HP_LABEL_SIZE = 1.0f;
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
+
+ 
+// ========== AI Config ==========
+    namespace AI {
+        const float AI_DECISION_PERIOD_MS = 500.f;
+        const float HYSTERESIS_BOUNS = 0.15f;
+        const float NOISE_AMP = 0.05f;
+        const float THREAT_SENSITIVITY = 1.2f;
+        const float THREAT_SIGMOID_CENTER = 0.5f;
+        const float THREAT_SIGMOID_SHARPNESS = 10.f;
+        const float RETREAT_HP_WEIGHT = 0.5f;
+        const float RETREAT_THREAT_WEIGHT = 0.5f;
+
+        // Helldog
+        const float HELLDOG_AGGRESSION = 2.0f;
+        const float HELLDOG_FEAR = 0.05f;
+        const float HELLDOG_SURVIVAL = 0.05f;
+        const float HELLDOG_DECIDE_INTERVAL_MS = 120.f;
+        const float HELLDOG_SMOOTH_ALPHA = 0.8f;
+
+        // Cruiser
+        const float CRUISER_AGGRESSION = 0.2f;
+        const float CRUISER_FEAR = 0.3f;
+        const float CRUISER_SURVIVAL = 1.2f;
+        const float CRUISER_DECIDE_INTERVAL_MS = 200.f;
+        const float CRUISER_SMOOTH_ALPHA = 0.6f;
+
+        // Warship Carrier
+        const float WARSHIP_AGGRESSION = 0.3f;
+        const float WARSHIP_FEAR = 1.0f;
+        const float WARSHIP_SURVIVAL = 1.0f;
+        const float WARSHIP_DECIDE_INTERVAL_MS = 300.f;
+        const float WARSHIP_SMOOTH_ALPHA = 0.4f;
+    }
+
 
 }

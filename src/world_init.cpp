@@ -136,7 +136,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	//Enemy (identity and behavior tags) 
 	Enemy& enemy = registry.enemies.emplace(entity);
 	enemy.type = EnemyType::CRUISER;
-	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.impact_damage = HELLDOG_IMPACT_DAMAGE; // Collision damage
 	enemy.has_weapon = false; // Ramming-type enemy has no weapon
 
 
@@ -159,7 +159,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 		{
 			TEXTURE_ASSET_ID::CRUISER,
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
+			GEOMETRY_BUFFER_ID::CRUISER
 		});
 
 
@@ -177,12 +177,12 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createHelgeDog(RenderSystem* renderer, vec2 position)
+Entity createHellDog(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
 
 	// Mesh
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::HELGDOG);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::HELLDOG);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Motion 
@@ -190,7 +190,7 @@ Entity createHelgeDog(RenderSystem* renderer, vec2 position)
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 60.f };
 	motion.position = position;
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT }); 
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 
 	registry.deadlys.emplace(entity);
@@ -201,14 +201,41 @@ Entity createHelgeDog(RenderSystem* renderer, vec2 position)
 
 	//Enemy 
 	Enemy& enemy = registry.enemies.emplace(entity);
-	enemy.type = EnemyType::HELGEDOG;
-	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.type = EnemyType::HELLDOG;
+	enemy.impact_damage = HELLDOG_IMPACT_DAMAGE; // Collision damage
 	enemy.has_weapon = false; // Ramming-type enemy has no weapon
 
 	//Survivable (health)
 	Survivable& survivable = registry.survivables.emplace(entity);
-	survivable.max_health = HELGEDOG_MAX_HEALTH;
-	survivable.health = HELGEDOG_MAX_HEALTH;
+	survivable.max_health = HELLDOG_MAX_HEALTH;
+	survivable.health = HELLDOG_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
+
+
+	// AI Component (data-driven initialization)
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELLDOG);
+	registry.aiComponents.emplace(entity, ai);
+
+	// Mesh Bounding Box (for collision detection)
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	//  Render Request 
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::HELLDOG,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::HELLDOG
+		});
+
+	return entity;
+}
+
 Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
@@ -240,39 +267,22 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	Armor& armor = registry.armors.emplace(entity);
 	armor.thickness = CRUISER_ARMOR_THICKNESS;
 
-
-	// AI Component (data-driven initialization)
-	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELGEDOG);
-	registry.aiComponents.emplace(entity, ai);
-
-	// Mesh Bounding Box (for collision detection)
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
 	registry.meshBoundingBoxes.emplace(entity, bbox);
 	registry.aabb.emplace(entity);
 
-	//  Render Request 
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::HELGEDOG,
 	registry.renderRequests.insert(
 		entity,
 		{
 			TEXTURE_ASSET_ID::CRUISER_1,
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
+			GEOMETRY_BUFFER_ID::CRUISER_1
 		});
 
-	return entity;
-}
 
-
-
-
-	AIComponent& ai = registry.aiComponents.emplace(entity);
-	ai.intent = AIIntent::RETREAT;
-	ai.last_intent = AIIntent::RETREAT;
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
+	registry.aiComponents.emplace(entity, ai);
 
 	return entity;
 }

@@ -6,6 +6,7 @@
 #include "decision_tree.hpp"
 
 extern ECSRegistry registry;
+using namespace GameConfig::AI;
 
 AISystem::AISystem() {}
 static const char* intent_name(AIIntent i) {
@@ -42,10 +43,11 @@ void AISystem::update_decision(float elapsed_ms, Entity player)
         AIComponent& ai = registry.aiComponents.get(e);
         Motion& motion = registry.motions.get(e);
 
-        if (player_motion.position.y <= motion.position.y || registry.deadlys.has(player)){
-			ai.intent = AIIntent::ATTACK;
+        if (registry.deadlys.has(player)) {
+            ai.intent = AIIntent::ATTACK;
             continue;
         }
+
         // Decision interval control
         ai.decision_timer_ms += elapsed_ms;
         if (ai.decision_timer_ms < ai.decide_interval_ms)
@@ -141,7 +143,7 @@ float AISystem::compute_threat(Entity e, const Motion& motion, Entity& player) c
         if (d > motion.scale.y + 50.f) continue;
         total_threat += 1.f - clamp(d / (motion.scale.y + 50.f), 0.f, 1.f);
     }
-    return 1.f - exp(-1.2f * total_threat);
+    return 1.f - exp(-THREAT_SENSITIVITY * total_threat);
 }
 
 
@@ -180,11 +182,11 @@ float AISystem::eval_dodge(const AIComponent& ai) const
 {
     const Rewards& R = ai.rewards;
     float t = clamp(ai.incoming_threat, 0.f, 1.f);
-    float threat_curve = 1.f / (1.f + exp(-10.f * (t - 0.5f))); // sigmoid
+    float threat_curve = 1.f / (1.f + exp(-THREAT_SIGMOID_SHARPNESS * (t - THREAT_SIGMOID_CENTER)));
 
     float u = 0.f;
-    u += R.fear * threat_curve * 1.2f;
-    u += R.survival * threat_curve * 0.6f;
+    u += R.fear * threat_curve * 1.6f;
+    u += R.survival * threat_curve * 0.5f;
     return clamp(u, 0.f, 1.f);
 }
 
@@ -195,8 +197,8 @@ float AISystem::eval_retreat(const AIComponent& ai) const
     float low_hp = (1.f - ai.hp_norm);
     float danger = ai.incoming_threat;
 
-    float u = R.fear * (0.6f * danger + 0.4f * low_hp);
-    u += R.survival * low_hp;
+    float u = R.fear * (0.5f * danger + 0.5f * low_hp);
+    u += R.survival * low_hp * 0.8f;
     return clamp(u, 0.f, 1.f);
 }
 namespace AIPrototypes {
@@ -208,34 +210,34 @@ namespace AIPrototypes {
 
         switch (type)
         {
-        case EnemyType::HELGEDOG: // melee charger: aggressive
-            ai.rewards.aggression = 2.f;
-            ai.rewards.fear = 0.05f;
-            ai.rewards.survival = 0.05f;
-            ai.hysteresis_bonus = 0.05f;
-            ai.noise_amp = 0.06f;
-            ai.smooth_alpha = 0.8f;
-            ai.decide_interval_ms = 120.f;
+        case EnemyType::HELLDOG:
+            ai.rewards.aggression = HELLDOG_AGGRESSION;
+            ai.rewards.fear = HELLDOG_FEAR;
+            ai.rewards.survival = HELLDOG_SURVIVAL;
+            ai.hysteresis_bonus = HYSTERESIS_BOUNS;
+            ai.noise_amp = NOISE_AMP;
+            ai.smooth_alpha = HELLDOG_SMOOTH_ALPHA;
+            ai.decide_interval_ms = HELLDOG_DECIDE_INTERVAL_MS;
             break;
 
-        case EnemyType::CRUISER: // balanced
-            ai.rewards.aggression = 0.7f;
-            ai.rewards.fear = 0.7f;
-            ai.rewards.survival = 0.6f;
-            ai.hysteresis_bonus = 0.1f;
-            ai.noise_amp = 0.04f;
-            ai.smooth_alpha = 0.6f;
-            ai.decide_interval_ms = 200.f;
+        case EnemyType::CRUISER:
+            ai.rewards.aggression = CRUISER_AGGRESSION;
+            ai.rewards.fear = CRUISER_FEAR;
+            ai.rewards.survival = CRUISER_SURVIVAL;
+            ai.hysteresis_bonus = HYSTERESIS_BOUNS;
+            ai.noise_amp = NOISE_AMP;
+            ai.smooth_alpha = CRUISER_SMOOTH_ALPHA;
+            ai.decide_interval_ms = CRUISER_DECIDE_INTERVAL_MS;
             break;
 
-        case EnemyType::WARSHIP_CARRIER: // defensive
-            ai.rewards.aggression = 0.3f;
-            ai.rewards.fear = 1.0f;
-            ai.rewards.survival = 1.0f;
-            ai.hysteresis_bonus = 0.15f;
-            ai.noise_amp = 0.03f;
-            ai.smooth_alpha = 0.4f;
-            ai.decide_interval_ms = 300.f;
+        case EnemyType::WARSHIP_CARRIER:
+            ai.rewards.aggression = WARSHIP_AGGRESSION;
+            ai.rewards.fear = WARSHIP_FEAR;
+            ai.rewards.survival = WARSHIP_SURVIVAL;
+            ai.hysteresis_bonus = HYSTERESIS_BOUNS;
+            ai.noise_amp = NOISE_AMP;
+            ai.smooth_alpha = WARSHIP_SMOOTH_ALPHA;
+            ai.decide_interval_ms = WARSHIP_DECIDE_INTERVAL_MS;
             break;
         }
 

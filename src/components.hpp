@@ -11,7 +11,7 @@ struct Player
 };
 
 // Enemy Component - enemy metadata and combat behavior
-enum class EnemyType { HELGEDOG, CRUISER, WARSHIP_CARRIER };
+enum class EnemyType { HELLDOG, CRUISER, WARSHIP_CARRIER };
 
 struct Enemy {
 	EnemyType type = EnemyType::CRUISER; // enemy classification
@@ -385,8 +385,8 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_2 = BULLET_1 + 1,
 	FLAME_1 = BULLET_2 + 1,
 	FONT_ATLAS = FLAME_1 + 1,
-	HELGEDOG = FONT_ATLAS + 1,
-	TEXTURE_COUNT = HELGEDOG + 1
+	HELLDOG = FONT_ATLAS + 1,
+	TEXTURE_COUNT = HELLDOG + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -411,8 +411,8 @@ enum class GEOMETRY_BUFFER_ID {
 	DEBUG_LINE = BULLET_1 + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
 	TEXT_QUAD = SCREEN_TRIANGLE + 1,
-	HELGDOG = TEXT_QUAD + 1,
-	GEOMETRY_COUNT = HELGDOG + 1
+	HELLDOG = TEXT_QUAD + 1,
+	GEOMETRY_COUNT = HELLDOG + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 

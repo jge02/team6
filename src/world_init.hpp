@@ -20,7 +20,7 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createCruiser(RenderSystem* renderer, vec2 position);
 
-Entity createHelgeDog(RenderSystem* renderer, vec2 position);
+Entity createHellDog(RenderSystem* renderer, vec2 position);
 // another enemy
 Entity createCruiser_1(RenderSystem* renderer, vec2 position);
 

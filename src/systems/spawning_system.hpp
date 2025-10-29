@@ -19,7 +19,7 @@ private:
                         float window_width, float window_height);
     void spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
                     float window_width, float window_height);
-    void spawn_helgedogs(float elapsed_ms, RenderSystem* renderer, float current_speed,
+    void spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
                          float window_width, float window_height);
     // Spawn timers
     float next_cruiser_spawn;

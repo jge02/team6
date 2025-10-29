@@ -256,8 +256,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		float damage = calc_shell_damage(shell, penetrated);
 		// Apply damage
 		if (damage > 0.0f) {
-			printf("Shell %u dealt %.2f damage to Entity %u (penetrated: %s)\n", 
-				(unsigned int)shell_entity, damage, (unsigned int)target_entity, penetrated ? "true" : "false");
+		
 			if (registry.players.has(target_entity)) {
 				Invincible& inv = registry.invincibles.has(target_entity)
 					? registry.invincibles.get(target_entity)
