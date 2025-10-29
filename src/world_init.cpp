@@ -287,6 +287,67 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createHelgeDog(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Mesh
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::HELGDOG);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Motion 
+	Motion& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 60.f };
+	motion.position = position;
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT }); 
+
+
+	registry.deadlys.emplace(entity);
+
+	// Curve motion  
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = LOWEST_CURVE_MOTION_RADIUS;
+
+	//Enemy 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::HELGEDOG;
+	enemy.impact_damage = HELGEDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = false; // Ramming-type enemy has no weapon
+
+	//Survivable (health)
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = HELGEDOG_MAX_HEALTH;
+	survivable.health = HELGEDOG_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
+
+
+	// AI Component (data-driven initialization)
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELGEDOG);
+	registry.aiComponents.emplace(entity, ai);
+
+	// Mesh Bounding Box (for collision detection)
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	//  Render Request 
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::HELGEDOG,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	return entity;
+}
+
+
+
 Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
 	Entity entity = Entity();

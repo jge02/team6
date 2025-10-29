@@ -157,7 +157,7 @@ float AISystem::eval_attack(const AIComponent& ai) const
     float u = 0.f;
 
     float safe_zone = (1.f - ai.incoming_threat);
-    float far_distance = ai.dist_norm; // Farther ¡ú more likely to patrol
+    float far_distance = ai.dist_norm; // Farther ï¿½ï¿½ more likely to patrol
     float healthy = ai.hp_norm;
 
     u += R.survival * healthy * safe_zone * 0.5f;
