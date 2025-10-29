@@ -26,7 +26,9 @@ class RenderSystem {
 	{
 		// specify meshes of other assets here
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::CRUISER, mesh_path("cruiser.obj")),
-		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BULLET_1, mesh_path("bullet_1.obj"))
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BULLET_1, mesh_path("bullet_1.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::HELGDOG, mesh_path("helgdog.obj"))
+
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators.
