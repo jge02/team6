@@ -182,7 +182,7 @@ Entity createHelgeDog(RenderSystem* renderer, vec2 position)
 	auto entity = Entity();
 
 	// Mesh
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::HELGDOG);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Motion 
