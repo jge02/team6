@@ -2,6 +2,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 
+
 using namespace GameConfig;
 
 // Helper function to attach a mesh bounding box to an entity
@@ -29,6 +30,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = vec2({ GameConfig::PLAYER_1_WIDTH, GameConfig::PLAYER_1_HEIGHT });
+
+	// Add invincible component
+	Invincible& inv = registry.invincibles.emplace(entity);
 
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
@@ -97,6 +101,12 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	registry.spriteSheets.emplace(entity, ss);
 
 
+	// Add PowerUp component
+	PowerUp& powerup = registry.powerUps.emplace(entity);
+	powerup.type = PowerUpType::HEALTH_UP;   // or DAMAGE_UP / NUKE
+	powerup.collected = false;
+
+
 	return entity;
 }
 
@@ -122,6 +132,14 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	// create an empty Cruiser component to be able to refer to all cruisers
 	registry.deadlys.emplace(entity);
 	
+
+	//Enemy (identity and behavior tags) 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::CRUISER;
+	enemy.impact_damage = CRUISER_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = true; // Ramming-type enemy has no weapon
+
+
 	// Add survivable component with health
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.max_health = CRUISER_MAX_HEALTH;
@@ -141,7 +159,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 		{
 			TEXTURE_ASSET_ID::CRUISER,
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
+			GEOMETRY_BUFFER_ID::CRUISER
 		});
 
 
@@ -153,13 +171,125 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	f.enabled = true;
 	f.alpha = 1.f; 
 
-
-	AIComponent& ai = registry.aiComponents.emplace(entity);
-	ai.intent = AIIntent::RETREAT;          
-	ai.last_intent = AIIntent::RETREAT;
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
+	registry.aiComponents.emplace(entity, ai);
 
 	return entity;
 }
+
+Entity createHellDog(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Mesh
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::HELLDOG);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Motion 
+	Motion& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 60.f };
+	motion.position = position;
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+
+
+	registry.deadlys.emplace(entity);
+
+	// Curve motion  
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = LOWEST_CURVE_MOTION_RADIUS;
+
+	//Enemy 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::HELLDOG;
+	enemy.impact_damage = HELLDOG_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = false; // Ramming-type enemy has no weapon
+
+	//Survivable (health)
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = HELLDOG_MAX_HEALTH;
+	survivable.health = HELLDOG_MAX_HEALTH;
+
+	// AI Component (data-driven initialization)
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELLDOG);
+	registry.aiComponents.emplace(entity, ai);
+
+	// Mesh Bounding Box (for collision detection)
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	//  Render Request 
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::HELLDOG,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::HELLDOG
+		});
+
+	return entity;
+}
+
+Entity createCruiser_1(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CRUISER_1);
+
+	// Initialize the motion
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0, 50.f };
+	motion.position = position;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
+
+	CurveMotion& curveMotion = registry.curveMotions.emplace(entity);
+	curveMotion.radius = HIGHEST_CURVE_MOTION_RADIUS;
+
+	// create an empty Cruiser component to be able to refer to all cruisers
+	registry.deadlys.emplace(entity);
+
+	//Enemy (identity and behavior tags) 
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::CRUISER;
+	enemy.impact_damage = CRUISER_IMPACT_DAMAGE; // Collision damage
+	enemy.has_weapon = true; // Ramming-type enemy has no weapon
+
+	// Add survivable component with health
+	Survivable& survivable = registry.survivables.emplace(entity);
+	survivable.max_health = CRUISER_MAX_HEALTH;
+	survivable.health = CRUISER_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = CRUISER_ARMOR_THICKNESS;
+
+	// Attach mesh bounding box for collision detection using textured mesh
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::CRUISER_1,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::CRUISER_1
+		});
+
+
+	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
+	registry.aiComponents.emplace(entity, ai);
+
+	return entity;
+}
+
+
+
 
 Entity createLine(vec2 position, vec2 scale, vec3 color)
 {
@@ -272,20 +402,25 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 			GEOMETRY_BUFFER_ID::BULLET_1
 		});
 	
-	// Set shell color based on type
+	// Set shell color based on owner and type
 	vec3 shell_color;
-	switch (weapon.shell_proto.type) {
-		case ShellType::AP:
-			shell_color = AP_SHELL_COLOR;
-			break;
-		case ShellType::HE:
-			shell_color = HE_SHELL_COLOR;
-			break;
-		case ShellType::Bullet:
-			shell_color = BULLET_SHELL_COLOR;
-			break;
-		default:
-			shell_color = vec3(1.0f, 1.0f, 1.0f);
+	
+	if (registry.enemies.has(owner)) {
+		shell_color = ENEMY_SHELL_COLOR;
+	} else {
+		switch (weapon.shell_proto.type) {
+			case ShellType::AP:
+				shell_color = AP_SHELL_COLOR;
+				break;
+			case ShellType::HE:
+				shell_color = HE_SHELL_COLOR;
+				break;
+			case ShellType::Bullet:
+				shell_color = BULLET_SHELL_COLOR;
+				break;
+			default:
+				shell_color = vec3(1.0f, 1.0f, 1.0f);
+		}
 	}
 	registry.colors.insert(entity, shell_color);
 
@@ -376,5 +511,4 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 
 	return entity;
 }
-
 

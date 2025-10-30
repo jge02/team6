@@ -181,7 +181,7 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
 
             Entity shell = shoot_shell(cruiser, gun_world_pos, direction, weapon, ENEMY_SHOOT_SPREAD_DEG, renderer);
 
-            // Mark enemy shells as deadly to the player
+           //  Mark enemy shells as deadly to the player
             registry.deadlys.emplace(shell);
         }
     }

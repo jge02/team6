@@ -268,7 +268,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				
 				// AABB collision detected -> mesh-mesh collision narrow-phase
 				if (aabb_collision)
-				{
+				{					
 					MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
 					MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
 					collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);

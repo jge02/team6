@@ -80,8 +80,8 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
         {
             AIComponent& ai = registry.aiComponents.get(entity);
 
-            // --- Handle state transition to CHASE ---
-            if (ai.intent != ai.last_intent && ai.intent == AIIntent::CHASE && registry.curveMotions.has(entity))
+            // --- Handle state transition to ATTACK ---
+            if (ai.intent != ai.last_intent && ai.intent == AIIntent::ATTACK && registry.curveMotions.has(entity))
             {
                 CurveMotion& curve = registry.curveMotions.get(entity);
 
@@ -101,7 +101,48 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             switch (ai.intent)
             {
             case AIIntent::CHASE:
+
+            {      // Directly charge towards player
+                vec2 diff = ai.target_position - motion.position;
+                float dist = length(diff);
+                if (dist < 5.f)
+                    next_velocity = vec2(0.f);
+                else
+                    next_velocity = normalize(diff) * (base_speed * 1.2f);
+
+
+                break;
+               
+            }
+
+            case AIIntent::RETREAT:
             {
+                // Move away from player (target position)
+                vec2 dir = normalize(motion.position - ai.target_position);
+                next_velocity = dir * base_speed*1.2f;
+                break;
+
+            }
+
+            case AIIntent::DODGE:
+            {
+                // Move sideways (perpendicular to player direction)
+                vec2 dir =normalize(ai.target_position - motion.position);
+                float dodge_x = dir.x;
+
+             
+                if (fabs(dodge_x) < 0.2f)
+                    dodge_x = (dodge_x >= 0.f ? 0.2f : -0.2f);
+                vec2 dodge_dir = normalize(vec2(dodge_x, 0.f));
+                next_velocity = dodge_dir * (base_speed * 1.5f);
+
+                break;
+            }
+
+            case AIIntent::ATTACK:
+            {
+             
+
                 // Curve-based movement
                 if (registry.curveMotions.has(entity))
                 {
@@ -127,40 +168,13 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
                              curve.radius * angular_velocity * cos(curve.angle)
                     };
                 }
-                break;
-            }
-
-            case AIIntent::RETREAT:
-            {
-                // Move away from player (target position)
-                vec2 dir = normalize(motion.position - ai.target_position);
-                next_velocity = dir * base_speed;
-                break;
-
-            }
-
-            case AIIntent::DODGE:
-            {
-                // Move sideways (perpendicular to player direction)
-                vec2 dir = normalize(ai.target_position - motion.position);
-                vec2 dodge_dir = {dir.x, 0}; // Perpendicular
-                next_velocity = dodge_dir * (base_speed * 1.2f);
-                break;
-            }
-
-            case AIIntent::ATTACK:
-            {
-                // Directly charge towards player
-                vec2 dir = normalize(ai.target_position - motion.position);
-                next_velocity = dir * (base_speed * 1.2f);
-             
-                break;
+				break;
             }
 
             default:
             {
                 // Idle or undefined state
-                next_velocity = vec2(0.f);
+                next_velocity = vec2(0.f,50);
                 break;
             }
             }
@@ -169,6 +183,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             motion.velocity = hermite_interpolation(
                 motion.prev_velocity.x, motion.prev_velocity.y,
                 next_velocity.x, next_velocity.y, elapsed_sec);
+       /*     printf("Enemy Velocity: (%.2f, %.2f)\n", motion.velocity.x, motion.velocity.y);*/
 
             // Update previous velocity for next frame
             motion.prev_velocity = motion.velocity;
