@@ -4,6 +4,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "components.hpp"
 #include "game_config.hpp"
+#include <iostream>
 
 using namespace GameConfig;
 
@@ -327,6 +328,20 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 	if (audio_system != nullptr) {
 		audio_system->play_sound("enemyDeath");
 	}
+
+	bool in_tutorial = false;
+	for (Entity tutorial_entity : registry.tutorialStates.entities) {
+		TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
+		if (tutorial_state.is_active && tutorial_state.current_step == TutorialStep::COMBAT) {
+			tutorial_state.targets_destroyed++;
+			in_tutorial = true;
+			break;
+		}
+	}
+
 	registry.remove_all_components_of(enemy);
-	score_system->add_points(1); // Award point
+
+	if (!in_tutorial) {
+		score_system->add_points(1);
+	}
 }
