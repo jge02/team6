@@ -504,9 +504,9 @@ void WorldSystem::handle_collisions() {
 					if (pu.type == PowerUpType::HEALTH_UP) {
 						if (registry.survivables.has(entity)) {
 							Survivable& surv = registry.survivables.get(entity);
-							surv.health = std::min(surv.max_health, surv.health + 1.0f);
-							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",
-								surv.health, surv.max_health);
+							surv.health = std::min(surv.max_health, surv.health + FISH_HEAL_AMOUNT);
+							printf("[PowerUp] Player healed +%d HP (%.1f / %.1f)\n",
+								FISH_HEAL_AMOUNT, surv.health, surv.max_health);
 						}
 					}
 					else if (pu.type == PowerUpType::DAMAGE_UP) {

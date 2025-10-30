@@ -136,7 +136,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	//Enemy (identity and behavior tags) 
 	Enemy& enemy = registry.enemies.emplace(entity);
 	enemy.type = EnemyType::CRUISER;
-	enemy.impact_damage = CURUISER_IMPACT_DAMAGE; // Collision damage
+	enemy.impact_damage = CRUISER_IMPACT_DAMAGE; // Collision damage
 	enemy.has_weapon = true; // Ramming-type enemy has no weapon
 
 
@@ -210,11 +210,6 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 	survivable.max_health = HELLDOG_MAX_HEALTH;
 	survivable.health = HELLDOG_MAX_HEALTH;
 
-	// Add armor component
-	Armor& armor = registry.armors.emplace(entity);
-	armor.thickness = CRUISER_ARMOR_THICKNESS;
-
-
 	// AI Component (data-driven initialization)
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::HELLDOG);
 	registry.aiComponents.emplace(entity, ai);
@@ -261,7 +256,7 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	//Enemy (identity and behavior tags) 
 	Enemy& enemy = registry.enemies.emplace(entity);
 	enemy.type = EnemyType::CRUISER;
-	enemy.impact_damage = CURUISER_IMPACT_DAMAGE; // Collision damage
+	enemy.impact_damage = CRUISER_IMPACT_DAMAGE; // Collision damage
 	enemy.has_weapon = true; // Ramming-type enemy has no weapon
 
 	// Add survivable component with health
@@ -407,20 +402,25 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 			GEOMETRY_BUFFER_ID::BULLET_1
 		});
 	
-	// Set shell color based on type
+	// Set shell color based on owner and type
 	vec3 shell_color;
-	switch (weapon.shell_proto.type) {
-		case ShellType::AP:
-			shell_color = AP_SHELL_COLOR;
-			break;
-		case ShellType::HE:
-			shell_color = HE_SHELL_COLOR;
-			break;
-		case ShellType::Bullet:
-			shell_color = BULLET_SHELL_COLOR;
-			break;
-		default:
-			shell_color = vec3(1.0f, 1.0f, 1.0f);
+	
+	if (registry.enemies.has(owner)) {
+		shell_color = ENEMY_SHELL_COLOR;
+	} else {
+		switch (weapon.shell_proto.type) {
+			case ShellType::AP:
+				shell_color = AP_SHELL_COLOR;
+				break;
+			case ShellType::HE:
+				shell_color = HE_SHELL_COLOR;
+				break;
+			case ShellType::Bullet:
+				shell_color = BULLET_SHELL_COLOR;
+				break;
+			default:
+				shell_color = vec3(1.0f, 1.0f, 1.0f);
+		}
 	}
 	registry.colors.insert(entity, shell_color);
 

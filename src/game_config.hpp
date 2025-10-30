@@ -14,7 +14,7 @@ namespace GameConfig {
     const int WINDOW_HEIGHT_PX = 850;
 
     // ========== Player Config ==========
-    const int PLAYER_MAX_HEALTH = 5;
+    const int PLAYER_MAX_HEALTH = 4;
     const int PLAYER_DEATH_TIMER_MS = 3000;
     const float PLAYER_MOVE_SPEED = 400.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
@@ -27,22 +27,21 @@ namespace GameConfig {
     const float PLAYER_1_HEIGHT = 90.f;
 
     // ========== Player Shooting Config ==========
-    const float PLAYER_FIRING_COOLDOWN_MS = 300.f;
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
     const ShellType PLAYER_DEFAULT_SHELL_TYPE = ShellType::AP;
 
     // ========== Enemy Config ==========
     const size_t MAX_NUM_DEADLYS = 100; // on screen
 
-	// --- Helgedog Config ---
+	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 1;
     const int HELLDOG_IMPACT_DAMAGE = 1;
     const float HELLDOG_SPAWN_DELAY_MS = 2000.f;
-	const int HELLDOG_MOVE_SPEED = 280.f;
+	const float HELLDOG_MOVE_SPEED = 280.f;
 
 	// --- Cruiser Config ---
     const int CRUISER_MAX_HEALTH = 5;
-    const int CURUISER_IMPACT_DAMAGE = 1;
+    const int CRUISER_IMPACT_DAMAGE = 1;
     const float CRUISER_SPAWN_DELAY_MS = 4000.f;
     const float CRUISER_MOVE_SPEED = 250.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
@@ -56,6 +55,7 @@ namespace GameConfig {
     const size_t MAX_NUM_FISH = 5;
     const float FISH_SPAWN_DELAY_MS = 7500.f;
     const float FISH_MOVE_SPEED = 200.f;
+    const int FISH_HEAL_AMOUNT = 2;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;
@@ -71,32 +71,35 @@ namespace GameConfig {
     // ========== Shell Config ==========
     const vec2 SHELL_SIZE = vec2({ 10.f, 10.f });
     const float RICOCHET_PENETRATION_FACTOR = 0.9f; // Penetration deduction ratio after a ricochet
-    const float RICOCHET_ANGLE_THRESHOLD_DEG = 30.f; // minimum incident angle to ricochet
+    const float RICOCHET_ANGLE_THRESHOLD_DEG = 45.f; // minimum incident angle to ricochet
     
     // Armor-Piercing (AP) Shell
-    const float AP_PENETRATION = 3.0f;
+    const float AP_PENETRATION = 5.0f;
     const float AP_DAMAGE_BASE = 2.0f;
     const float AP_DAMAGE_BONUS_RANGE = 0.25f;
     const float AP_SHELL_SPEED = 600.f;
-    const float AP_FIRING_COOLDOWN_MS = 300.f;
+    const float AP_FIRING_COOLDOWN_MS = 250.f;
     const vec3 AP_SHELL_COLOR = vec3({ 0.7f, 0.85f, 1.0f }); // Light blue
     
     // High-Explosive (HE) Shell
-    const float HE_PENETRATION = 1.0f;
+    const float HE_PENETRATION = 2.5f;
     const float HE_DAMAGE_BASE = 4.0f;
-    const float HE_DAMAGE_BONUS_RANGE = 0.30f;
+    const float HE_DAMAGE_BONUS_RANGE = 0.33f;
     const float HE_SHELL_SPEED = 450.f;
     const float HE_FIRING_COOLDOWN_MS = 400.f;
     const float HE_NON_PENETRATION_DAMAGE_RATIO = 0.33f;
     const vec3 HE_SHELL_COLOR = vec3({ 1.0f, 0.65f, 0.0f }); // Orange
     
     // Bullet (Rapid Fire)
-    const float BULLET_PENETRATION = 1.5f;
+    const float BULLET_PENETRATION = 2.5f;
     const float BULLET_DAMAGE_BASE = 1.0f;
     const float BULLET_DAMAGE_BONUS_RANGE = 0.15f;
-    const float BULLET_SHELL_SPEED = 800.f;
+    const float BULLET_SHELL_SPEED = 1000.f;
     const float BULLET_FIRING_COOLDOWN_MS = 100.f;
     const vec3 BULLET_SHELL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow
+    
+    // Enemy Shell Color
+    const vec3 ENEMY_SHELL_COLOR = vec3({ 1.0f, 0.85f, 0.7f });
 
     // ========== Armor Config ==========
     const float PLAYER_ARMOR_THICKNESS = 1.0f;
