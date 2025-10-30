@@ -21,7 +21,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER_1);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Setting initial motion values
@@ -41,17 +41,22 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	Survivable& survivable = registry.survivables.emplace(entity);
 	survivable.max_health = PLAYER_MAX_HEALTH;
 	survivable.health = PLAYER_MAX_HEALTH;
+
+	// Add armor component
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = PLAYER_ARMOR_THICKNESS;
 	
-	/// TODO: Add armor component when the mesh is ready
+	// Attach mesh bounding box for collision detection using textured mesh
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
 	
-	// Attach mesh bounding box for collision detection
-	attachMeshBoundingBox(entity, mesh);
 	
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::PLAYER_1, // TEXTURE_COUNT indicates that no texture is needed
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE });
+			GEOMETRY_BUFFER_ID::PLAYER_1 });
 
 	return entity;
 }
