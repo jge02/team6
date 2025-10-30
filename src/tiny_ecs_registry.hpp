@@ -41,8 +41,9 @@ public:
 	ComponentContainer<RenderLayer> renderLayers;
 	ComponentContainer<Attach> attaches;
 	ComponentContainer<EnemyHPLabel> enemyHPLabels;
+	ComponentContainer<TutorialState> tutorialStates;
+	ComponentContainer<TutorialTarget> tutorialTargets;
 
-	
 	ComponentContainer<AIComponent> aiComponents;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -79,6 +80,8 @@ public:
 		registry_list.push_back(&renderLayers);
 		registry_list.push_back(&attaches);
 		registry_list.push_back(&enemyHPLabels);
+		registry_list.push_back(&tutorialStates);
+		registry_list.push_back(&tutorialTargets);
 	}
 
 	void clear_all_components() {

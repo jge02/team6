@@ -254,7 +254,8 @@ enum class GameState {
 	IN_GAME = 1,
 	TUTORIAL = 2,
 	SCORE_LIST = 3,
-	PAUSED = 4
+	PAUSED = 4,
+	TUTORIAL_IN_PROGRESS = 5
 };
 
 struct MenuState {
@@ -262,6 +263,30 @@ struct MenuState {
 	GameState previous_state = GameState::MAIN_MENU;
 	int selected_button = 0;
 	int total_buttons = 0;
+};
+
+// Tutorial system components
+enum class TutorialStep {
+	MOVEMENT = 0,      // Step 1: Move to target
+	SHOOTING = 1,      // Step 2: Shoot targets
+	COMBAT = 2,        // Step 3: Destroy enemy
+	COMPLETED = 3      // All steps done
+};
+
+struct TutorialState {
+	TutorialStep current_step = TutorialStep::MOVEMENT;
+	bool step_completed = false;
+	float step_timer = 0.f;        // Time spent in current step
+	int targets_destroyed = 0;      // For shooting/combat steps
+	int hits_taken = 0;             // For dodging step
+	vec2 target_position = {0, 0};  // Target position for movement
+	bool is_active = false;         // Whether tutorial is running
+};
+
+struct TutorialTarget {
+	bool is_destroyed = false;
+	int hit_count = 0;              // Number of times hit
+	int hits_required = 3;          // Hits needed to destroy
 };
 
 // SpriteSheet for animation

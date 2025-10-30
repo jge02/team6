@@ -25,7 +25,8 @@
 #include "animation_system.hpp"
 #include "game_config.hpp"
 #include "ai_system.hpp"
-#include "attach_system.hpp" 
+#include "attach_system.hpp"
+#include "tutorial_system.hpp" 
 
 
 using namespace GameConfig;
@@ -47,7 +48,7 @@ Entity points_display;
 WorldSystem::WorldSystem() {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
-	
+
 	// Create systems
 	damage_system = new DamageSystem(&rng);
 	spawning_system = new SpawningSystem(&rng);
@@ -62,10 +63,11 @@ WorldSystem::WorldSystem() {
 	ai_system = new AISystem();
 	animation_system = new AnimationSystem();
 	attach_system = new AttachSystem();
+	tutorial_system = new TutorialSystem();
 }
 
 WorldSystem::~WorldSystem() {
-	
+
 	// Destroy systems
 	delete damage_system;
 	delete spawning_system;
@@ -80,6 +82,7 @@ WorldSystem::~WorldSystem() {
 	delete ai_system;
 	delete animation_system;
 	delete attach_system;
+	delete tutorial_system;
 
 	Mix_CloseAudio();
 
@@ -187,6 +190,9 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// Initialize menu system
 	menu_system->init(renderer_arg);
 
+	// Initialize tutorial system
+	tutorial_system->init(renderer_arg);
+
 	// Don't start game immediately - let menu system handle it
 	// restart_game() will be called when player chooses to start
 }
@@ -196,15 +202,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Check current game state
 	GameState current_state = menu_system->getCurrentState();
-	//Update AI system
-
-	ai_system->update_decision(elapsed_ms_since_last_update, player);
-
-	// Update movement
-	movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
-	                                        window_width_px, window_height_px);
-
-	movement_system->update_enemies_movement(elapsed_ms_since_last_update);
 
 	// Update menu system
 	menu_system->step(elapsed_ms_since_last_update);
@@ -214,6 +211,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (current_state == GameState::IN_GAME && previous_state != GameState::IN_GAME) {
 		// Just entered game - initialize it
 		restart_game();
+	}
+	if (current_state == GameState::TUTORIAL_IN_PROGRESS && previous_state != GameState::TUTORIAL_IN_PROGRESS) {
+		// Just entered tutorial - initialize it
+		tutorial_system->startTutorial();
 	}
 	previous_state = current_state;
 	
@@ -309,6 +310,50 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Update animation
 		animation_system->update_animation(elapsed_ms_since_last_update);
 	} // End of IN_GAME state check
+
+	// Handle tutorial state
+	if (current_state == GameState::TUTORIAL_IN_PROGRESS) {
+		// Update tutorial system
+		tutorial_system->step(elapsed_ms_since_last_update);
+
+		// Update necessary game systems for tutorial
+		// Find player entity in tutorial
+		for (Entity e : registry.players.entities) {
+			// Update movement
+			movement_system->update_player_movement(e, input_system, elapsed_ms_since_last_update,
+			                                        window_width_px, window_height_px);
+
+			// Update shooting
+			vec2 mouse_pos = input_system->get_mouse_position();
+			bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
+			shooting_system->update_player_shooting(elapsed_ms_since_last_update, e, mouse_pos,
+			                                        mouse_held, renderer, audio_system);
+			break;
+		}
+
+		// Update collisions
+		handle_collisions();
+
+		// Update movement for enemies
+		movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+
+		// Update enemy shooting
+		for (Entity e : registry.players.entities) {
+			shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, e, renderer);
+			break;
+		}
+
+		// Cleanup off-screen entities
+		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
+
+		// Update lightup effects
+		cleanup_system->update_lightup_effects(elapsed_ms_since_last_update);
+
+		// Update systems
+		flicker_system->update_flicker(elapsed_ms_since_last_update);
+		attach_system->update_attachment(elapsed_ms_since_last_update);
+		animation_system->update_animation(elapsed_ms_since_last_update);
+	}
 
 	auto key_states = input_system->get_movement_keys();
 	static bool prev_toggle_fps = false;
@@ -483,7 +528,28 @@ void WorldSystem::restart_game() {
 void WorldSystem::handle_collisions() {
 	// Damage collisions
 	damage_system->handle_damage_collisions(audio_system, score_system);
-	
+
+	for (Entity entity : registry.tutorialTargets.entities) {
+		if (registry.survivables.has(entity)) {
+			Survivable& survivable = registry.survivables.get(entity);
+			TutorialTarget& target = registry.tutorialTargets.get(entity);
+
+			if (survivable.health <= 0.f && !target.is_destroyed) {
+				target.is_destroyed = true;
+
+				for (Entity tutorial_entity : registry.tutorialStates.entities) {
+					TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
+					if (tutorial_state.is_active) {
+						tutorial_state.targets_destroyed++;
+						break;
+					}
+				}
+
+				registry.remove_all_components_of(entity);
+			}
+		}
+	}
+
 	// Other collisions
 	auto& collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
@@ -543,7 +609,20 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// Check current game state and delegate input appropriately
 	GameState current_state = menu_system->getCurrentState();
-	
+
+	// Handle tutorial state
+	if (current_state == GameState::TUTORIAL_IN_PROGRESS) {
+		// In tutorial, ESC returns to menu
+		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+			tutorial_system->endTutorial();
+			menu_system->switchToState(GameState::MAIN_MENU);
+			return;
+		}
+		// Allow player to control during tutorial
+		input_system->handle_keyboard(key, action, mod);
+		return;
+	}
+
 	if (current_state != GameState::IN_GAME) {
 		// In menu - delegate to menu system
 		menu_system->onKey(key, action, mod);
@@ -630,23 +709,23 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// Always update menu system for button hover effects
 	menu_system->onMouseMove(mouse_position);
-	
-	// Also update input system if in game
+
+	// Also update input system if in game or tutorial
 	GameState current_state = menu_system->getCurrentState();
-	if (current_state == GameState::IN_GAME) {
+	if (current_state == GameState::IN_GAME || current_state == GameState::TUTORIAL_IN_PROGRESS) {
 		input_system->handle_mouse_move(mouse_position);
 	}
 }
 
 void WorldSystem::on_mouse_button(int button, int action, int mods) {
 	GameState current_state = menu_system->getCurrentState();
-	
-	if (current_state != GameState::IN_GAME) {
+
+	if (current_state == GameState::IN_GAME || current_state == GameState::TUTORIAL_IN_PROGRESS) {
+		// In game or tutorial - handle player input
+		input_system->handle_mouse_button(button, action, mods);
+	} else {
 		// In menu - delegate to menu system
 		menu_system->onMouseButton(button, action, mods);
-	} else {
-		// In game - handle normally
-		input_system->handle_mouse_button(button, action, mods);
 	}
 }
 
