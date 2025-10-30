@@ -20,27 +20,27 @@ float DamageSystem::calc_incident_angle(Entity shell_entity, vec2 collision_norm
 		return -1.0f; // Invalid angle
 	}
 	
-	Motion& shell_motion = registry.motions.get(shell_entity);
+	const Motion& shell_motion = registry.motions.get(shell_entity);
 	
 	// Ensure collision normal is valid and normalized
 	const float normal_length_sq = glm::dot(collision_normal, collision_normal);
 	if (normal_length_sq < 0.0001f) {
 		return -1.0f; // Invalid normal
 	}
-	// Normalize if not already normalized
-	if (normal_length_sq < 0.99f || normal_length_sq > 1.01f) {
-		collision_normal = glm::normalize(collision_normal);
-	}
 	
-	const float velocity_length = glm::length(shell_motion.velocity);
-	if (velocity_length < 0.0001f) {
+	const float velocity_length_sq = glm::dot(shell_motion.velocity, shell_motion.velocity);
+	if (velocity_length_sq < 0.00000001f) {
 		return -1.0f; // Zero velocity
 	}
 	
-	// Calculate incident angle from surface normal
-	// θ = arccos(|v·n|) where v is velocity direction and n is surface normal
-	const vec2 velocity_dir = shell_motion.velocity / velocity_length;
-	const float cos_incident_angle = abs(glm::dot(velocity_dir, collision_normal));
+	// Normalize collision normal if needed
+	const vec2 normal_normalized = (normal_length_sq >= 0.99f && normal_length_sq <= 1.01f)
+		? collision_normal
+		: collision_normal * glm::inversesqrt(normal_length_sq);
+	
+	// Calculate incident angle: θ = arccos(|v·n| / |v|)
+	const vec2 velocity_dir = shell_motion.velocity * glm::inversesqrt(velocity_length_sq);
+	const float cos_incident_angle = glm::abs(glm::dot(velocity_dir, normal_normalized));
 	const float incident_angle_deg = acos(glm::clamp(cos_incident_angle, 0.0f, 1.0f)) * (180.0f / M_PI);
 	
 	return incident_angle_deg;
@@ -57,38 +57,39 @@ bool DamageSystem::handle_ricochet(Entity shell_entity, Entity armored_entity,
 	Shell& shell = registry.shells.get(shell_entity);
 	
 	// Check if this shell can ricochet
-	if (!shell.can_ricochet) {
+	if (!shell.can_ricochet || incident_angle_deg < 0.0f) {
 		return false;
 	}
 	
-	// Check if this is the same edge the shell just ricocheted from (prevent jittering)
+	Motion& shell_motion = registry.motions.get(shell_entity);
+	
+	// Normalize collision normal once (avoid redundant normalization later)
+	const float normal_length_sq = glm::dot(collision_normal, collision_normal);
+	const vec2 normalized_normal = (normal_length_sq >= 0.99f && normal_length_sq <= 1.01f) 
+		? collision_normal 
+		: glm::normalize(collision_normal);
+	
+	// Calculate dot product once for both checks
+	const float dot_vel_normal = glm::dot(shell_motion.velocity, normalized_normal);
+	
+	// Check if this is the same edge and shell is moving away
 	if (shell.last_ricochet_entity == armored_entity && 
 	    shell.last_ricochet_edge_index == colliding_edge_index &&
-	    colliding_edge_index != -1) {
-		return true; // Skip
+	    colliding_edge_index != -1 &&
+	    dot_vel_normal >= 0.0f) {
+		return true; // Skip - moving away from edge surface
 	}
 	
-	// Check if incident angle is valid (calc_incident_angle has checked motion)
-	if (incident_angle_deg < 0.0f) {
-		return false;
-	}
-	
-	// Ricochet if incident angle is GREATER than threshold
-	if (incident_angle_deg > shell.ricochet_angle_deg) {
-		Motion& shell_motion = registry.motions.get(shell_entity);
-		
-		// Normalize collision normal for reflection calculation
-		const float normal_length_sq = glm::dot(collision_normal, collision_normal);
-		if (normal_length_sq < 0.99f || normal_length_sq > 1.01f) {
-			collision_normal = glm::normalize(collision_normal);
-		}
-		
-		// Reflect the velocity vector: v' = v - 2(v·n)n
-		const float dot_vn = glm::dot(shell_motion.velocity, collision_normal);
-		shell_motion.velocity -= 2.0f * dot_vn * collision_normal;
+	// Ricochet if incident angle is greater than the threshold AND shell is moving towards surface
+	if (incident_angle_deg > shell.ricochet_angle_deg && dot_vel_normal < 0.0f) {
+		// Reflect the velocity: v' = v - 2(v·n)n
+		shell_motion.velocity -= 2.0f * dot_vel_normal * normalized_normal;
 		
 		// Update shell angle to match new velocity direction
 		shell_motion.angle = atan2f(shell_motion.velocity.y, shell_motion.velocity.x);
+		
+		// Restore shell to previous position (before collision occurred)
+		shell_motion.position = shell_motion.prev_position;
 		
 		// Reduce penetration after ricochet
 		shell.penetration *= shell.ricochet_pen_factor;
@@ -96,7 +97,7 @@ bool DamageSystem::handle_ricochet(Entity shell_entity, Entity armored_entity,
 		// Store ricochet information to prevent immediate re-collision
 		shell.last_ricochet_entity = armored_entity;
 		shell.last_ricochet_edge_index = colliding_edge_index;
-
+		
 		return true; // Ricochet!
 	}
 
@@ -112,32 +113,26 @@ bool DamageSystem::is_penetrated(Entity shell_entity, Entity target_entity, floa
 	const Shell& shell = registry.shells.get(shell_entity);
 	
 	// Get armor thickness if target has armor
-	float armor_thickness = 0.0f;
-	if (registry.armors.has(target_entity)) {
-		armor_thickness = registry.armors.get(target_entity).thickness;
+	if (!registry.armors.has(target_entity)) {
+		return true; // No armor -> always penetrate
 	}
 	
-	// No armor -> penetration
+	const float armor_thickness = registry.armors.get(target_entity).thickness;
 	if (armor_thickness <= 0.0f) {
-		return true;
+		return true; // 0 armor
 	}
 	
-	// Check if incident angle is valid
+	// Invalid angle -> assume perpendicular hit
 	if (incident_angle_deg < 0.0f) {
-		// Invalid angle, assume perpendicular hit
 		return shell.penetration > armor_thickness;
 	}
 	
-	// Convert incident angle to radians
-	float incident_angle_rad = incident_angle_deg * (M_PI / 180.0f);
+	// Calculate effective armor: Ea = a / cos(θ)
+	// Clamp cos to avoid division by very small values
+	const float incident_angle_rad = incident_angle_deg * (M_PI / 180.0f);
+	const float cos_theta = glm::max(cosf(incident_angle_rad), 0.01f);
+	const float effective_armor = armor_thickness / cos_theta;
 	
-	float cos_theta = cosf(incident_angle_rad);
-	
-	// Clamp to avoid division by zero or very small values
-	cos_theta = glm::max(cos_theta, 0.01f);
-	
-	// Calculate effective armor Ea = a / cos(θ)
-	float effective_armor = armor_thickness / cos_theta;
 	return shell.penetration > effective_armor;
 }
 
@@ -207,6 +202,12 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		// Skip if shell is hitting its owner
 		if (shell.owner == target_entity) {
 			continue;
+		}
+		
+		// Clear last ricochet state if colliding with a different entity
+		if (shell.last_ricochet_entity != target_entity) {
+			shell.last_ricochet_entity = Entity();
+			shell.last_ricochet_edge_index = -1;
 		}
 		
 		float incident_angle_deg = calc_incident_angle(shell_entity, collision_normal);

@@ -157,9 +157,9 @@ MeshBoundingBox generateMeshBoundingBox(const std::vector<TexturedVertex>& verti
 		return bbox;
 	}
 	
-	// Use a map to track edge usage with the triangle center that shares it
-	// key = sorted vertex pair, value = triangle center (only outer edges have exactly one)
-	std::map<std::pair<uint16_t, uint16_t>, vec2> edge_to_triangle_center;
+	// Use a map to track edge usage, preserving edges counter-clockwise vertex order
+	// key = ordered vertex pair (from -> to), value = if the edge is outer bound (appears once)
+	std::map<std::pair<uint16_t, uint16_t>, bool> edge_map;
 	
 	// Process triangles (indices are in groups of 3)
 	const size_t num_triangles = indices.size() / 3;
@@ -170,67 +170,55 @@ MeshBoundingBox generateMeshBoundingBox(const std::vector<TexturedVertex>& verti
 		const uint16_t idx1 = indices[base_idx + 1];
 		const uint16_t idx2 = indices[base_idx + 2];
 		
-		// Get triangle vertices (use only x,y for 2D)
-		const vec2 v0(vertices[idx0].position.x, vertices[idx0].position.y);
-		const vec2 v1(vertices[idx1].position.x, vertices[idx1].position.y);
-		const vec2 v2(vertices[idx2].position.x, vertices[idx2].position.y);
-		
-		// Calculate triangle centroid
-		const vec2 triangle_center = (v0 + v1 + v2) / 3.0f;
-		
-		// Process three edges of the triangle (store as sorted pairs to detect duplicates)
-		const std::pair<uint16_t, uint16_t> edge_keys[3] = {
-			{std::min(idx0, idx1), std::max(idx0, idx1)},
-			{std::min(idx1, idx2), std::max(idx1, idx2)},
-			{std::min(idx2, idx0), std::max(idx2, idx0)}
+		// Process three edges of the triangle in counter-clockwise order
+		const std::pair<uint16_t, uint16_t> edges[3] = {
+			{idx0, idx1},
+			{idx1, idx2},
+			{idx2, idx0}
 		};
 		
-		for (const auto& key : edge_keys)
+		for (const auto& edge : edges)
 		{
-			// If edge already exists, mark it as internal (erase it)
-			// Otherwise, add it with the triangle center
-			if (edge_to_triangle_center.find(key) != edge_to_triangle_center.end())
+			// Check if the reverse edge exists (shared internal edge)
+			auto reverse_edge = std::make_pair(edge.second, edge.first);
+			
+			if (edge_map.find(reverse_edge) != edge_map.end())
 			{
-				edge_to_triangle_center.erase(key);
+				// This edge is internal (shared between two triangles)
+				edge_map.erase(reverse_edge);
 			}
 			else
 			{
-				edge_to_triangle_center[key] = triangle_center;
+				// outer edge
+				edge_map[edge] = true;
 			}
 		}
 	}
 	
 	// Reserve space for outer edges to avoid reallocations
-	bbox.edges.reserve(edge_to_triangle_center.size());
+	bbox.edges.reserve(edge_map.size());
 	
 	// Extract outer edges and calculate their normals
-	for (const auto& entry : edge_to_triangle_center)
+	for (const auto& entry : edge_map)
 	{
 		const auto& edge_key = entry.first;
-		const vec2& triangle_center = entry.second;
-		const uint16_t idx0 = edge_key.first;
-		const uint16_t idx1 = edge_key.second;
+		const uint16_t idx_from = edge_key.first;
+		const uint16_t idx_to = edge_key.second;
 		
-		const vec2 v0(vertices[idx0].position.x, vertices[idx0].position.y);
-		const vec2 v1(vertices[idx1].position.x, vertices[idx1].position.y);
+		const vec2 v_from(vertices[idx_from].position.x, vertices[idx_from].position.y);
+		const vec2 v_to(vertices[idx_to].position.x, vertices[idx_to].position.y);
 		
-		// Calculate edge vector and perpendicular normal (rotated 90° Counter-Clockwise)
-		const vec2 edge_vec = v1 - v0;
-		vec2 normal(-edge_vec.y, edge_vec.x);
+		// Calculate edge vector (from -> to, counter-clockwise)
+		const vec2 edge_vec = v_to - v_from;
+		
+		// Calculate normal by rotating edge vector 90° clockwise
+		// Rotation: (x, y) -> (y, -x)
+		vec2 normal(edge_vec.y, -edge_vec.x);
 		normal = glm::normalize(normal);
-		
-		// Ensure normal points outward (away from triangle center)
-		const vec2 edge_center = (v0 + v1) * 0.5f;
-		const vec2 center_to_edge = edge_center - triangle_center;
-		if (glm::dot(normal, center_to_edge) < 0.0f)
-		{
-			normal = -normal;
-		}
 		
 		// Create and add the edge
 		Edge edge;
-		edge.vertices[0] = v0;
-		edge.vertices[1] = v1;
+		edge.vertices = std::make_pair(v_from, v_to);
 		edge.normal = normal;
 		bbox.edges.push_back(edge);
 	}

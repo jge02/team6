@@ -74,6 +74,7 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 prev_velocity = { 0, 0 };
+	vec2 prev_position = { 0, 0 };  // Position from previous step
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
 
@@ -87,8 +88,8 @@ struct CurveMotion {
 
 // Edge for 2D mesh-based collision detection
 struct Edge {
-	vec2 vertices[2]; // Two vertices of the edge (2D)
-	vec2 normal;      // Edge normal for collision response
+	std::pair<vec2, vec2> vertices; // Two vertices of the edge (from, to) in counter-clockwise order
+	vec2 normal;                     // Edge normal for collision response (pointing outwards)
 };
 
 // Mesh-based bounding box component for 2D polygon collision detection
