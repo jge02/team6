@@ -75,8 +75,8 @@ void updateAABBFromMesh(Entity entity, const Motion& motion, const MeshBoundingB
 	// Transform all edge vertices to world space and find min/max
 	for (const Edge& edge : meshBB.edges)
 	{
-		vec2 v0_world = transformPoint2D(edge.vertices[0], motion);
-		vec2 v1_world = transformPoint2D(edge.vertices[1], motion);
+		vec2 v0_world = transformPoint2D(edge.vertices.first, motion);
+		vec2 v1_world = transformPoint2D(edge.vertices.second, motion);
 		
 		// Update min and max
 		aabb.min.x = std::min(aabb.min.x, std::min(v0_world.x, v1_world.x));
@@ -97,6 +97,7 @@ bool collidesAABB(const AxisAlignedBoundingBox& aabb1, const AxisAlignedBounding
 }
 
 // 2D Mesh-based collision detection using edges
+// Handles multiple simultaneous collisions by selecting the best collision normal
 bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
                       const Motion& motion2, const MeshBoundingBox& bbox2,
                       std::pair<vec2, vec2>& collision_normals,
@@ -105,48 +106,82 @@ bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
 	if (!bbox1.is_active || !bbox2.is_active)
 		return false;
 	
+	// Pre-compute relative velocity once for priority calculations
+	const vec2 relative_velocity = motion1.velocity - motion2.velocity;
+	const float rel_vel_length_sq = glm::dot(relative_velocity, relative_velocity);
+	const bool has_relative_motion = (rel_vel_length_sq > 0.000001f);
+	vec2 rel_vel_dir(0.0f);
+	
+	if (has_relative_motion) {
+		rel_vel_dir = relative_velocity * glm::inversesqrt(rel_vel_length_sq);
+	}
+	
+	// Store all colliding edges to handle multiple simultaneous collisions
+	struct CollisionInfo {
+		int idx1;
+		int idx2;
+		vec2 normal1;
+		vec2 normal2;
+		float priority; // for picking the best collision, based on direction difference between normal and relative velocity
+	};
+	std::vector<CollisionInfo> collisions;
+	collisions.reserve(3); // Reserve space to avoid reallocation
+	
 	// Test each edge from bbox1 against each edge from bbox2
 	int idx1 = 0;
 	for (const Edge& edge1 : bbox1.edges)
 	{
 		// Transform edge1 to world space
-		vec2 e1_v0_world = transformPoint2D(edge1.vertices[0], motion1);
-		vec2 e1_v1_world = transformPoint2D(edge1.vertices[1], motion1);
+		const vec2 e1_v0_world = transformPoint2D(edge1.vertices.first, motion1);
+		const vec2 e1_v1_world = transformPoint2D(edge1.vertices.second, motion1);
 		
 		int idx2 = 0;
 		for (const Edge& edge2 : bbox2.edges)
 		{
 			// Transform edge2 to world space
-			vec2 e2_v0_world = transformPoint2D(edge2.vertices[0], motion2);
-			vec2 e2_v1_world = transformPoint2D(edge2.vertices[1], motion2);
+			const vec2 e2_v0_world = transformPoint2D(edge2.vertices.first, motion2);
+			const vec2 e2_v1_world = transformPoint2D(edge2.vertices.second, motion2);
 			
 			// Check if edges intersect
 			if (segmentsIntersect(e1_v0_world, e1_v1_world, e2_v0_world, e2_v1_world))
 			{
-				// Store the edge normals from both colliding edges
-				// Transform normals to world space (rotation only)
-				vec2 normal1_world = transformVector2D(edge1.normal, motion1);
-				vec2 normal2_world = transformVector2D(edge2.normal, motion2);
+				// Transform normals to world space (normals are already normalized in local space)
+				const vec2 normal1_world = glm::normalize(transformVector2D(edge1.normal, motion1));
+				const vec2 normal2_world = glm::normalize(transformVector2D(edge2.normal, motion2));
 				
-				// Normalize to ensure unit length
-				normal1_world = glm::normalize(normal1_world);
-				normal2_world = glm::normalize(normal2_world);
+				// Calculate priority: prefer normals that oppose the relative velocity
+				float priority = 0.0f;
+				if (has_relative_motion) {
+					// dot product: -1 (opposing) is best, +1 (same direction) is worst
+					priority = -glm::dot(rel_vel_dir, normal2_world);
+				}
 				
-				// Store as pair: first from entity1, second from entity2
-				collision_normals = std::make_pair(normal1_world, normal2_world);
-				
-				// Store edge indices
-				edge_index1 = idx1;
-				edge_index2 = idx2;
-				
-				return true;
+				collisions.push_back({idx1, idx2, normal1_world, normal2_world, priority});
 			}
 			idx2++;
 		}
 		idx1++;
 	}
 	
-	return false;
+	// If no collisions found
+	if (collisions.empty()) {
+		return false;
+	}
+	
+	// Select the collision with the most opposing to velocity
+	const CollisionInfo* best = &collisions[0];
+	for (size_t i = 1; i < collisions.size(); ++i) {
+		if (collisions[i].priority > best->priority) {
+			best = &collisions[i];
+		}
+	}
+	
+	// Store the best collision data
+	collision_normals = std::make_pair(best->normal1, best->normal2);
+	edge_index1 = best->idx1;
+	edge_index2 = best->idx2;
+	
+	return true;
 }
 
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
@@ -177,6 +212,9 @@ void PhysicsSystem::step(float elapsed_ms)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
+		
+		// Store previous position before updating (for collision ricochet)
+		motion.prev_position = motion.position;
 		
 		// Update position
 		motion.position += motion.velocity * step_seconds;
@@ -230,7 +268,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				
 				// AABB collision detected -> mesh-mesh collision narrow-phase
 				if (aabb_collision)
-				{
+				{					
 					MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
 					MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
 					collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);

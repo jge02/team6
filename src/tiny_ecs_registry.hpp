@@ -17,6 +17,7 @@ public:
 	ComponentContainer<CurveMotion> curveMotions;
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
+	ComponentContainer<Enemy> enemies;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<MeshBoundingBox> meshBoundingBoxes;
 	ComponentContainer<AxisAlignedBoundingBox> aabb;
@@ -45,6 +46,10 @@ public:
 	ComponentContainer<TutorialTarget> tutorialTargets;
 
 	ComponentContainer<AIComponent> aiComponents;
+	ComponentContainer<PowerUp> powerUps;
+	ComponentContainer<Invincible> invincibles;
+
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -55,6 +60,7 @@ public:
 		registry_list.push_back(&curveMotions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
+		registry_list.push_back(&enemies);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&meshBoundingBoxes);
 		registry_list.push_back(&aabb);
@@ -82,6 +88,8 @@ public:
 		registry_list.push_back(&enemyHPLabels);
 		registry_list.push_back(&tutorialStates);
 		registry_list.push_back(&tutorialTargets);
+		registry_list.push_back(&powerUps);
+		registry_list.push_back(&invincibles);
 	}
 
 	void clear_all_components() {

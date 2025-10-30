@@ -19,10 +19,12 @@ private:
                         float window_width, float window_height);
     void spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
                     float window_width, float window_height);
-    
+    void spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
+                         float window_width, float window_height);
     // Spawn timers
     float next_cruiser_spawn;
     float next_fish_spawn;
+	float next_helgedog_spawn;
     
     std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;

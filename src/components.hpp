@@ -7,15 +7,34 @@
 // Player component
 struct Player
 {
-
+	float damage_factor = 1.0f;
 };
+
+// Enemy Component - enemy metadata and combat behavior
+enum class EnemyType { HELLDOG, CRUISER, WARSHIP_CARRIER };
+
+struct Enemy {
+	EnemyType type = EnemyType::CRUISER; // enemy classification
+	float impact_damage = 1.f;            // damage dealt when colliding with player
+	bool has_weapon = true;               // if the enemy has a Weapon component
+};
+
+// PowerUp Component - collectible items that enhance the player
+enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP };
+
+struct PowerUp {
+	PowerUpType type = PowerUpType::HEALTH_UP;
+	bool collected = false;
+};
+
+
 
 // anything that is touching deadly to the player
 struct Deadly
 {
 
 };
-
+// Survivable Component - entities that have health
 struct Survivable
 {
 	float max_health = 1;
@@ -26,6 +45,12 @@ struct Survivable
 struct Eatable
 {
 
+};
+
+struct Invincible {
+	bool enabled = false;           // currently invincible?
+	float timer_ms = 0.f;           // time left in ms
+	float duration_ms = 1500.f;     // total invincibility duration (1.5s default)
 };
 
 // Gun Point
@@ -74,6 +99,7 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 prev_velocity = { 0, 0 };
+	vec2 prev_position = { 0, 0 };  // Position from previous step
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
 
@@ -87,8 +113,8 @@ struct CurveMotion {
 
 // Edge for 2D mesh-based collision detection
 struct Edge {
-	vec2 vertices[2]; // Two vertices of the edge (2D)
-	vec2 normal;      // Edge normal for collision response
+	std::pair<vec2, vec2> vertices; // Two vertices of the edge (from, to) in counter-clockwise order
+	vec2 normal;                     // Edge normal for collision response (pointing outwards)
 };
 
 // Mesh-based bounding box component for 2D polygon collision detection
@@ -202,6 +228,7 @@ struct Rewards {
 // AIComponent: perception and decision data per entity
 
 struct AIComponent {
+	EnemyType type = EnemyType::CRUISER;
 	float decision_timer_ms = 0.f;
 	float decide_interval_ms = 400.f;
 
@@ -225,9 +252,13 @@ struct AIComponent {
 	AIIntent last_intent = AIIntent::CHASE;
 
 	vec2 target_position = { 0, 0 };
-
 	Rewards rewards;  
+	float dodge_timer_ms = 0.f;
 };
+
+namespace AIPrototypes {
+	AIComponent create_ai(EnemyType type);
+}
 
 // Text rendering component
 struct Text {
@@ -371,7 +402,8 @@ struct EnemyHPLabel {
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
 	CRUISER = FISH + 1,
-	PLAYER_1 = CRUISER + 1,
+	CRUISER_1 = CRUISER + 1,
+	PLAYER_1 = CRUISER_1 + 1,
 	DARKSTARTS = PLAYER_1 + 1,
 	PLANTS = DARKSTARTS + 1,
 	BACKGROUND_1 = PLANTS + 1,
@@ -379,7 +411,8 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_2 = BULLET_1 + 1,
 	FLAME_1 = BULLET_2 + 1,
 	FONT_ATLAS = FLAME_1 + 1,
-	TEXTURE_COUNT = FONT_ATLAS + 1
+	HELLDOG = FONT_ATLAS + 1,
+	TEXTURE_COUNT = HELLDOG + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -399,11 +432,13 @@ enum class GEOMETRY_BUFFER_ID {
 	SPRITE = 0,
 	EGG = SPRITE + 1,
 	CRUISER = EGG + 1,
-	BULLET_1 = CRUISER + 1,
+	CRUISER_1 = CRUISER + 1,
+	BULLET_1 = CRUISER_1 + 1,
 	DEBUG_LINE = BULLET_1 + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
 	TEXT_QUAD = SCREEN_TRIANGLE + 1,
-	GEOMETRY_COUNT = TEXT_QUAD + 1
+	HELLDOG = TEXT_QUAD + 1,
+	GEOMETRY_COUNT = HELLDOG + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
