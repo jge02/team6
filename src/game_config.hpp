@@ -63,7 +63,7 @@ namespace GameConfig {
     const float RICOCHET_ANGLE_THRESHOLD_DEG = 30.f; // minimum incident angle to ricochet
     
     // Armor-Piercing (AP) Shell
-    const float AP_PENETRATION = 3.0f;
+    const float AP_PENETRATION = 5.0f;
     const float AP_DAMAGE_BASE = 2.0f;
     const float AP_DAMAGE_BONUS_RANGE = 0.25f;
     const float AP_SHELL_SPEED = 600.f;

@@ -258,15 +258,15 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				transform.rotate(motion.angle);
 				transform.scale(motion.scale);
 				
-				// Draw each edge of the mesh bounding box
-				for (const Edge& edge : bbox.edges) {
-					// Transform edge vertices to world space
-					vec3 v0_local = vec3(edge.vertices[0], 1.f);
-					vec3 v1_local = vec3(edge.vertices[1], 1.f);
-					vec3 v0_world = transform.mat * v0_local;
-					vec3 v1_world = transform.mat * v1_local;
-					
-					// Calculate line position, angle and scale
+			// Draw each edge of the mesh bounding box
+			for (const Edge& edge : bbox.edges) {
+				// Transform edge vertices to world space
+				vec3 v0_local = vec3(edge.vertices.first, 1.f);
+				vec3 v1_local = vec3(edge.vertices.second, 1.f);
+				vec3 v0_world = transform.mat * v0_local;
+				vec3 v1_world = transform.mat * v1_local;
+									
+				// Calculate line position, angle and scale
 					vec2 line_start = vec2(v0_world.x, v0_world.y);
 					vec2 line_end = vec2(v1_world.x, v1_world.y);
 					vec2 line_center = (line_start + line_end) / 2.f;
