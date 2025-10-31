@@ -14,7 +14,7 @@ namespace GameConfig {
     const int WINDOW_HEIGHT_PX = 850;
 
     // ========== Player Config ==========
-    const int PLAYER_MAX_HEALTH = 4;
+    const int PLAYER_MAX_HEALTH = 3;
     const int PLAYER_DEATH_TIMER_MS = 3000;
     const float PLAYER_MOVE_SPEED = 400.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
