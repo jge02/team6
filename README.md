@@ -122,16 +122,38 @@ This demonstrates collision detection, damage response, and the color transition
 
 ### Overview Screenshot
 
+
 ![Milestone 2 Overview](doc/screenshots/menu.png)  
-**
+
+*Main menu with Start Game and Tutorial option.*
 
 ![Milestone 2 Overview](doc/screenshots/tutorial.png)  
 
+*Step-by-step tutorial guiding player movement and shooting.*
+
 ![Milestone 2 Overview](doc/screenshots/game_overview.png)  
 
-![Milestone 2 Overview](doc/screenshots/invincible.png)  
+*Player and enemy ships with HP bars, AI-driven motion, and parallax background. The HUD displays key information: **player HP** at the bottom-left, **FPS counter** at the top-left, **score** at the top-right, and **current shell type** at the bottom-right.*
+
+![Milestone 2 Overview](doc/screenshots/invincible.png) 
+
+*Player flashing yellow during invincibility phase, controlled by fragment shader.*
+
+![Milestone 2 Overview](doc/screenshots/ap.png) 
+
+*AP shell type in action*
+
+![Milestone 2 Overview](doc/screenshots/he.png)
+
+*HE shell type in action*
+
+![Milestone 2 Overview](doc/screenshots/bullet.png) 
+
+*Bullet shell type in action*
 
 ![Milestone 2 Overview](doc/screenshots/ricochet.png)  
+
+*Bullet ricochet visualized on armor surfaces*
 
 ---
 
