@@ -501,7 +501,7 @@ void WorldSystem::restart_game() {
 	player_prev_max_health = registry.survivables.get(player).max_health;
 
 	player_health_display = createText(
-		"Player's HP: " + std::to_string((int)player_prev_health) + "/" + std::to_string((int)player_prev_max_health),
+		"Player HP: " + std::to_string((int)player_prev_health) + "/" + std::to_string((int)player_prev_max_health),
 		PLAYER_HEALTH_LABEL_POS, PLAYER_HEALTH_LABEL_SIZE, PLAYER_HEALTH_LABEL_COLOR, true);
 }
 

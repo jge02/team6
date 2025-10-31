@@ -18,6 +18,7 @@ namespace GameConfig {
     const int PLAYER_DEATH_TIMER_MS = 3000;
     const float PLAYER_MOVE_SPEED = 400.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
+    const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };

@@ -1,5 +1,6 @@
 #pragma once
 #include "common.hpp"
+#include "game_config.hpp"
 #include <vector>
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
@@ -50,7 +51,7 @@ struct Eatable
 struct Invincible {
 	bool enabled = false;           // currently invincible?
 	float timer_ms = 0.f;           // time left in ms
-	float duration_ms = 1500.f;     // total invincibility duration (1.5s default)
+	float duration_ms = GameConfig::PLAYER_HIT_INVINCIBLE_TIME_MS;     // total invincibility duration
 };
 
 // Gun Point
