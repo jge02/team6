@@ -38,10 +38,13 @@ float accumulated_time_for_enemy_HP = 0.f;
 int frame_count = 0;
 unsigned int prev_points = 0;
 float fps_prev_interval = 0.f;
+float player_prev_health = (float)PLAYER_MAX_HEALTH;
+float player_prev_max_health = (float)PLAYER_MAX_HEALTH;
 
 Entity fps_display;
 Entity shell_type_display;
 Entity points_display;
+Entity player_health_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -349,6 +352,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
 		prev_points = score_system->get_score();
 	}
+	
+	if (registry.survivables.has(player)
+		&& (registry.survivables.get(player).health != player_prev_health
+		|| registry.survivables.get(player).max_health != player_prev_max_health)
+		&& registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
+		registry.texts.remove(player_health_display);
+		player_health_display = createText("Player's HP: " + 
+			std::to_string((int)registry.survivables.get(player).health) + "/" +
+			std::to_string((int)registry.survivables.get(player).max_health),
+			PLAYER_HEALTH_LABEL_POS, PLAYER_HEALTH_LABEL_SIZE, PLAYER_HEALTH_LABEL_COLOR, true);
+		player_prev_health = registry.survivables.get(player).health;
+		player_prev_max_health = registry.survivables.get(player).max_health;
+	}
 
 	// Update Enemy HP labels at fixed intervals
 	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
@@ -480,6 +496,13 @@ void WorldSystem::restart_game() {
 
 	points_display = createText("Points: 0",
 		POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
+
+	player_prev_health = registry.survivables.get(player).health;
+	player_prev_max_health = registry.survivables.get(player).max_health;
+
+	player_health_display = createText(
+		"Player HP: " + std::to_string((int)player_prev_health) + "/" + std::to_string((int)player_prev_max_health),
+		PLAYER_HEALTH_LABEL_POS, PLAYER_HEALTH_LABEL_SIZE, PLAYER_HEALTH_LABEL_COLOR, true);
 }
 
 // Compute collisions between entities

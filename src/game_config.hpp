@@ -18,6 +18,7 @@ namespace GameConfig {
     const int PLAYER_DEATH_TIMER_MS = 3000;
     const float PLAYER_MOVE_SPEED = 400.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
+    const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
@@ -127,6 +128,10 @@ namespace GameConfig {
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -100.f, -100.f }); // Offset from enemy position
 	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float ENEMY_HP_LABEL_SIZE = 1.0f;
+     
+	const vec2 PLAYER_HEALTH_LABEL_POS = vec2({ 220.0f, 800.0f }); // Bottom-left corner
+	const vec3 PLAYER_HEALTH_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float PLAYER_HEALTH_LABEL_SIZE = 1.0f;
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
