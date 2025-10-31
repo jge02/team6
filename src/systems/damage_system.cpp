@@ -330,12 +330,14 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 	}
 
 	bool in_tutorial = false;
-	for (Entity tutorial_entity : registry.tutorialStates.entities) {
-		TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
-		if (tutorial_state.is_active && tutorial_state.current_step == TutorialStep::COMBAT) {
-			tutorial_state.targets_destroyed++;
-			in_tutorial = true;
-			break;
+	if (!registry.tutorialStates.entities.empty()) {
+		for (Entity tutorial_entity : registry.tutorialStates.entities) {
+			TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
+			if (tutorial_state.is_active && tutorial_state.current_step == TutorialStep::COMBAT) {
+				tutorial_state.targets_destroyed++;
+				in_tutorial = true;
+				break;
+			}
 		}
 	}
 
