@@ -90,8 +90,6 @@ public:
 		registry_list.push_back(&tutorialTargets);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
-		registry_list.push_back(&tutorialStates);
-		registry_list.push_back(&tutorialTargets);
 	}
 
 	void clear_all_components() {
