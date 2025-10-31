@@ -23,8 +23,8 @@ namespace GameConfig {
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
     const float PLAYER_DEATH_SINK_SPEED = 100.f;
-    const float PLAYER_1_WIDTH = 120.f;  
-    const float PLAYER_1_HEIGHT = 90.f;
+    const float PLAYER_1_WIDTH = 150.f;  
+    const float PLAYER_1_HEIGHT = 100.f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
@@ -55,7 +55,7 @@ namespace GameConfig {
     const size_t MAX_NUM_FISH = 5;
     const float FISH_SPAWN_DELAY_MS = 7500.f;
     const float FISH_MOVE_SPEED = 200.f;
-    const int FISH_HEAL_AMOUNT = 2;
+    const int FISH_HEAL_AMOUNT = 1;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;
