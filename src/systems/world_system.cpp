@@ -359,10 +359,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		|| registry.survivables.get(player).max_health != player_prev_max_health)
 		&& registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
 		registry.texts.remove(player_health_display);
-		player_health_display = createText("Player's HP: " + 
+		player_health_display = createText("Player HP: " + 
 			std::to_string((int)registry.survivables.get(player).health) + "/" +
 			std::to_string((int)registry.survivables.get(player).max_health),
-			PLAYER_HEALTH_LABEL_POS, PLAYER_HEALTH_LABEL_SIZE, PLAYER_HEALTH_LABEL_COLOR, true);
+			PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
 		player_prev_health = registry.survivables.get(player).health;
 		player_prev_max_health = registry.survivables.get(player).max_health;
 	}
@@ -503,7 +503,7 @@ void WorldSystem::restart_game() {
 
 	player_health_display = createText(
 		"Player HP: " + std::to_string((int)player_prev_health) + "/" + std::to_string((int)player_prev_max_health),
-		PLAYER_HEALTH_LABEL_POS, PLAYER_HEALTH_LABEL_SIZE, PLAYER_HEALTH_LABEL_COLOR, true);
+		PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
 }
 
 // Compute collisions between entities
