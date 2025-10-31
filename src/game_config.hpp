@@ -169,5 +169,49 @@ namespace GameConfig {
         const float WARSHIP_SMOOTH_ALPHA = 0.4f;
     }
 
+    // ========== Tutorial Config ==========
+    namespace Tutorial {
+        // Player starting position in tutorial
+        const vec2 PLAYER_START_POS = { 200.f, 425.f };
+        const vec2 PLAYER_GUNPOINT_POS = { 75.f, 0.f };
+
+        // Step completion conditions
+        const float MOVEMENT_COMPLETION_DISTANCE = 50.f;
+        const float MOVEMENT_COMPLETION_DISTANCE_SQ = MOVEMENT_COMPLETION_DISTANCE * MOVEMENT_COMPLETION_DISTANCE;
+        const int SHOOTING_TARGETS_REQUIRED = 3;
+        const int COMBAT_ENEMIES_REQUIRED = 1;
+
+        // Entity position
+        const float TARGET_SPAWN_X = 1040.f;
+        const float TARGET_SPAWN_Y_START = 200.f;
+        const float TARGET_SPAWN_Y_SPACING = 200.f;
+        const float ENEMY_SPAWN_X = 1040.f;
+        const float MOVEMENT_TARGET_X = 1140.f;
+
+        // Entity properties
+        const float TARGET_HEALTH = 5.f;
+        const vec2 TARGET_SCALE = { 50.f, 50.f };
+        const vec2 MARKER_SCALE = { 80.f, 80.f };
+
+        // UI Layout
+        const vec2 INSTRUCTION_TEXT_POS = { 720.f, 50.f };
+        const float INSTRUCTION_TEXT_SCALE = 1.0f;
+        const vec3 INSTRUCTION_TEXT_COLOR = { 1.0f, 1.0f, 1.0f };
+
+        const vec2 PROGRESS_TEXT_POS = { 720.f, 100.f };
+        const float PROGRESS_TEXT_SCALE = 0.8f;
+        const vec3 PROGRESS_TEXT_COLOR = { 1.0f, 1.0f, 0.0f };
+
+        // Step text strings
+        const char* const MOVEMENT_INSTRUCTION = "Step 1: Use WASD to move to the target marker";
+        const char* const SHOOTING_INSTRUCTION = "Step 2: Left-click to shoot and destroy 3 targets";
+        const char* const COMBAT_INSTRUCTION = "Step 3: Destroy the enemy cruiser!";
+        const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu";
+
+        const char* const MOVEMENT_PROGRESS = "Tutorial Step 1/3 - Movement";
+        const char* const SHOOTING_PROGRESS_PREFIX = "Tutorial Step 2/3 - Shooting (Targets: ";
+        const char* const COMBAT_PROGRESS = "Tutorial Step 3/3 - Combat";
+        const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
+    }
 
 }

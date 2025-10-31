@@ -2,7 +2,10 @@
 #include "render_system.hpp"
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
+#include "game_config.hpp"
 #include <iostream>
+
+namespace Tutorial = GameConfig::Tutorial;
 
 TutorialSystem::TutorialSystem()
     : renderer(nullptr)
@@ -17,14 +20,10 @@ bool TutorialSystem::init(RenderSystem* renderer_ptr) {
 }
 
 void TutorialSystem::startTutorial() {
-    std::cout << "========================================" << std::endl;
-    std::cout << "Starting interactive tutorial" << std::endl;
-    std::cout << "========================================" << std::endl;
-
     // Clear any existing tutorial data
     clearTutorialEntities();
 
-    // Create tutorial state entity
+    // Create tutorial state
     tutorial_state_entity = Entity();
     TutorialState& tutorial_state = registry.tutorialStates.emplace(tutorial_state_entity);
     tutorial_state.is_active = true;
@@ -34,45 +33,35 @@ void TutorialSystem::startTutorial() {
     tutorial_state.targets_destroyed = 0;
     tutorial_state.hits_taken = 0;
 
-    // Create player entity at starting position
-    vec2 start_pos = {200.f, window_height_px / 2.f};
-    player_entity = createPlayer(renderer, start_pos);
+    // Create player at starting position
+    player_entity = createPlayer(renderer, Tutorial::PLAYER_START_POS);
     tutorial_entities.push_back(player_entity);
 
+    // Initialize player gun point
     GunPoint& player_gunPoint = registry.gunPoints.emplace(player_entity);
-    player_gunPoint.position = {75.f, 0.f};
+    player_gunPoint.position = Tutorial::PLAYER_GUNPOINT_POS;
     player_gunPoint.angle = 0.f;
+
+    // Start the first tutorial step
     initStep(TutorialStep::MOVEMENT);
 }
 
 void TutorialSystem::step(float elapsed_ms) {
-    if (!isActive()) return;
+    if (!isActive()) {
+        return;
+    }
+
+    // Safety check: tutorial state still exists
+    if (!registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
 
     auto& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
     tutorial_state.step_timer += elapsed_ms;
 
-    // Update current step logic
-    switch (tutorial_state.current_step) {
-        case TutorialStep::MOVEMENT:
-            updateMovementStep(tutorial_state, elapsed_ms);
-            break;
-        case TutorialStep::SHOOTING:
-            updateShootingStep(tutorial_state, elapsed_ms);
-            break;
-        case TutorialStep::COMBAT:
-            updateCombatStep(tutorial_state, elapsed_ms);
-            break;
-        case TutorialStep::COMPLETED:
-            // Tutorial finished, wait for user to exit
-            break;
-    }
-
     // Check if step is completed and advance
     if (!tutorial_state.step_completed && checkStepCompletion(tutorial_state)) {
         tutorial_state.step_completed = true;
-        std::cout << "========================================" << std::endl;
-        std::cout << "Step completed! Advancing to next step..." << std::endl;
-        std::cout << "========================================" << std::endl;
         advanceToNextStep(tutorial_state);
     }
 
@@ -81,8 +70,11 @@ void TutorialSystem::step(float elapsed_ms) {
 }
 
 bool TutorialSystem::isActive() const {
-    return registry.tutorialStates.has(tutorial_state_entity) &&
-           registry.tutorialStates.get(tutorial_state_entity).is_active;
+    // Check if tutorial state exists and is active
+    if (!registry.tutorialStates.has(tutorial_state_entity)) {
+        return false;
+    }
+    return registry.tutorialStates.get(tutorial_state_entity).is_active;
 }
 
 void TutorialSystem::endTutorial() {
@@ -102,9 +94,7 @@ Entity TutorialSystem::getTutorialStateEntity() const {
 // ============================================
 
 void TutorialSystem::initStep(TutorialStep step) {
-    std::cout << "========================================" << std::endl;
-    std::cout << "Initializing tutorial step: " << (int)step << std::endl;
-    std::cout << "========================================" << std::endl;
+    // Clean up entities from previous step (except player)
     for (auto it = tutorial_entities.begin(); it != tutorial_entities.end(); ) {
         if (*it != player_entity) {
             registry.remove_all_components_of(*it);
@@ -114,36 +104,38 @@ void TutorialSystem::initStep(TutorialStep step) {
         }
     }
 
+    // Reset step state
     auto& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
     tutorial_state.step_timer = 0.f;
     tutorial_state.step_completed = false;
     tutorial_state.targets_destroyed = 0;
     tutorial_state.hits_taken = 0;
 
+    // Create step-specific entities
     switch (step) {
         case TutorialStep::MOVEMENT: {
-            vec2 target_pos = {window_width_px - 300.f, window_height_px / 2.f};
+            vec2 target_pos = {Tutorial::MOVEMENT_TARGET_X, ::window_height_px / 2.f};
             tutorial_state.target_position = target_pos;
             Entity marker = createMovementMarker(target_pos);
             tutorial_entities.push_back(marker);
             break;
         }
         case TutorialStep::SHOOTING: {
-            for (int i = 0; i < 3; i++) {
-                vec2 pos = {window_width_px - 400.f, 200.f + i * 200.f};
+            for (int i = 0; i < Tutorial::SHOOTING_TARGETS_REQUIRED; i++) {
+                vec2 pos = {Tutorial::TARGET_SPAWN_X, Tutorial::TARGET_SPAWN_Y_START + i * Tutorial::TARGET_SPAWN_Y_SPACING};
                 Entity target = createTutorialTarget(pos, false);
                 tutorial_entities.push_back(target);
             }
             break;
         }
         case TutorialStep::COMBAT: {
-            vec2 enemy_pos = {window_width_px - 400.f, window_height_px / 2.f};
+            vec2 enemy_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
             Entity enemy = createCruiser(renderer, enemy_pos);
             tutorial_entities.push_back(enemy);
 
+            // Make enemy stationary by removing movement/AI components
             if (registry.motions.has(enemy)) {
-                Motion& motion = registry.motions.get(enemy);
-                motion.velocity = {0.f, 0.f};
+                registry.motions.get(enemy).velocity = {0.f, 0.f};
             }
             if (registry.aiComponents.has(enemy)) {
                 registry.aiComponents.remove(enemy);
@@ -157,26 +149,8 @@ void TutorialSystem::initStep(TutorialStep step) {
             break;
     }
 
+    // Create UI instructions for this step
     createStepInstructions(step);
-}
-
-// ============================================
-// Step update logic
-// ============================================
-
-void TutorialSystem::updateMovementStep(TutorialState& state, float elapsed_ms) {
-}
-
-void TutorialSystem::updateAimingStep(TutorialState& state, float elapsed_ms) {
-}
-
-void TutorialSystem::updateShootingStep(TutorialState& state, float elapsed_ms) {
-}
-
-void TutorialSystem::updateDodgingStep(TutorialState& state, float elapsed_ms) {
-}
-
-void TutorialSystem::updateCombatStep(TutorialState& state, float elapsed_ms) {
 }
 
 // ============================================
@@ -186,21 +160,23 @@ void TutorialSystem::updateCombatStep(TutorialState& state, float elapsed_ms) {
 bool TutorialSystem::checkStepCompletion(const TutorialState& state) {
     switch (state.current_step) {
         case TutorialStep::MOVEMENT: {
-            if (registry.motions.has(player_entity)) {
-                const Motion& player_motion = registry.motions.get(player_entity);
-                vec2 distance = player_motion.position - state.target_position;
-                float dist = sqrt(distance.x * distance.x + distance.y * distance.y);
-                return dist < 50.f;
+            
+            if (!registry.motions.has(player_entity)) {
+                return false;
             }
-            return false;
+            const Motion& player_motion = registry.motions.get(player_entity);
+            vec2 distance = player_motion.position - state.target_position;
+            
+            float dist_sq = distance.x * distance.x + distance.y * distance.y;
+            return dist_sq < Tutorial::MOVEMENT_COMPLETION_DISTANCE_SQ;
         }
 
         case TutorialStep::SHOOTING: {
-            return state.targets_destroyed >= 3;
+            return state.targets_destroyed >= Tutorial::SHOOTING_TARGETS_REQUIRED;
         }
 
         case TutorialStep::COMBAT: {
-            return state.targets_destroyed >= 1;
+            return state.targets_destroyed >= Tutorial::COMBAT_ENEMIES_REQUIRED;
         }
 
         case TutorialStep::COMPLETED:
@@ -212,7 +188,7 @@ bool TutorialSystem::checkStepCompletion(const TutorialState& state) {
 }
 
 void TutorialSystem::advanceToNextStep(TutorialState& state) {
-    TutorialStep next_step;
+    TutorialStep next_step = TutorialStep::COMPLETED; // init to final step as default
 
     switch (state.current_step) {
         case TutorialStep::MOVEMENT:
@@ -241,30 +217,29 @@ void TutorialSystem::createStepInstructions(TutorialStep step) {
 
     switch (step) {
         case TutorialStep::MOVEMENT:
-            instruction = "Step 1: Use WASD to move to the target marker";
+            instruction = Tutorial::MOVEMENT_INSTRUCTION;
             break;
         case TutorialStep::SHOOTING:
-            instruction = "Step 2: Left-click to shoot and destroy 3 targets";
+            instruction = Tutorial::SHOOTING_INSTRUCTION;
             break;
         case TutorialStep::COMBAT:
-            instruction = "Step 3: Destroy the enemy cruiser!";
+            instruction = Tutorial::COMBAT_INSTRUCTION;
             break;
         case TutorialStep::COMPLETED:
-            instruction = "Tutorial Complete! Press ESC to return to menu";
+            instruction = Tutorial::COMPLETED_INSTRUCTION;
             break;
     }
 
-    std::cout << instruction << std::endl;
-
+    // Create instruction text
     Entity text_entity = Entity();
     Motion& motion = registry.motions.emplace(text_entity);
-    motion.position = {window_width_px / 2.f, 50.f};
+    motion.position = Tutorial::INSTRUCTION_TEXT_POS;
     motion.scale = {1.0f, 1.0f};
 
     Text& text = registry.texts.emplace(text_entity);
     text.content = instruction;
-    text.color = {1.0f, 1.0f, 1.0f};
-    text.scale = 1.0f;
+    text.color = Tutorial::INSTRUCTION_TEXT_COLOR;
+    text.scale = Tutorial::INSTRUCTION_TEXT_SCALE;
     text.centered = true;
 
     RenderRequest& render_request = registry.renderRequests.emplace(text_entity);
@@ -279,30 +254,31 @@ void TutorialSystem::updateProgressDisplay(const TutorialState& state) {
 
     switch (state.current_step) {
         case TutorialStep::MOVEMENT:
-            progress_text = "Tutorial Step 1/3 - Movement";
+            progress_text = Tutorial::MOVEMENT_PROGRESS;
             break;
         case TutorialStep::SHOOTING:
-            progress_text = "Tutorial Step 2/3 - Shooting (Targets: " +
-                          std::to_string(state.targets_destroyed) + "/3)";
+            progress_text = std::string(Tutorial::SHOOTING_PROGRESS_PREFIX) +
+                          std::to_string(state.targets_destroyed) + "/" +
+                          std::to_string(Tutorial::SHOOTING_TARGETS_REQUIRED) + ")";
             break;
         case TutorialStep::COMBAT:
-            progress_text = "Tutorial Step 3/3 - Combat";
+            progress_text = Tutorial::COMBAT_PROGRESS;
             break;
         case TutorialStep::COMPLETED:
-            progress_text = "Tutorial Complete!";
+            progress_text = Tutorial::COMPLETED_PROGRESS;
             break;
     }
 
     if (!registry.texts.has(progress_text_entity)) {
         progress_text_entity = Entity();
         Motion& motion = registry.motions.emplace(progress_text_entity);
-        motion.position = {window_width_px / 2.f, 100.f};
+        motion.position = Tutorial::PROGRESS_TEXT_POS;
         motion.scale = {1.0f, 1.0f};
 
         Text& text = registry.texts.emplace(progress_text_entity);
         text.content = progress_text;
-        text.color = {1.0f, 1.0f, 0.0f};
-        text.scale = 0.8f;
+        text.color = Tutorial::PROGRESS_TEXT_COLOR;
+        text.scale = Tutorial::PROGRESS_TEXT_SCALE;
         text.centered = true;
 
         RenderRequest& render_request = registry.renderRequests.emplace(progress_text_entity);
@@ -321,11 +297,16 @@ void TutorialSystem::updateProgressDisplay(const TutorialState& state) {
 // ============================================
 
 void TutorialSystem::clearTutorialEntities() {
+    // Safely remove all tutorial entities
     for (Entity entity : tutorial_entities) {
-        registry.remove_all_components_of(entity);
+        // Validate entity still has components before removal
+        if (registry.renderRequests.has(entity) || registry.motions.has(entity)) {
+            registry.remove_all_components_of(entity);
+        }
     }
     tutorial_entities.clear();
 
+    // Remove tutorial state if it exists
     if (registry.tutorialStates.has(tutorial_state_entity)) {
         registry.tutorialStates.remove(tutorial_state_entity);
     }
@@ -341,7 +322,7 @@ Entity TutorialSystem::createTutorialTarget(vec2 position, bool require_multiple
     motion.position = position;
     motion.angle = 0.f;
     motion.velocity = {0.f, 0.f};
-    motion.scale = vec2{50.f, 50.f};
+    motion.scale = Tutorial::TARGET_SCALE;
 
     TutorialTarget& target = registry.tutorialTargets.emplace(entity);
     target.is_destroyed = false;
@@ -349,8 +330,8 @@ Entity TutorialSystem::createTutorialTarget(vec2 position, bool require_multiple
     target.hits_required = require_multiple_hits ? 3 : 1;
 
     Survivable& survivable = registry.survivables.emplace(entity);
-    survivable.max_health = 5.f;
-    survivable.health = 5.f;
+    survivable.max_health = Tutorial::TARGET_HEALTH;
+    survivable.health = Tutorial::TARGET_HEALTH;
 
     if (mesh.vertices.size() > 0 && mesh.vertex_indices.size() > 0) {
         MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
@@ -370,14 +351,14 @@ Entity TutorialSystem::createTutorialTarget(vec2 position, bool require_multiple
 Entity TutorialSystem::createMovementMarker(vec2 position) {
     Entity entity = Entity();
 
-    // Create a simple visual marker
+    // Create a visual marker for the player to move toward
     Motion& motion = registry.motions.emplace(entity);
     motion.position = position;
     motion.angle = 0.f;
     motion.velocity = {0.f, 0.f};
-    motion.scale = vec2{80.f, 80.f};
+    motion.scale = Tutorial::MARKER_SCALE;
 
-    // Use a distinct visual (we can use fish texture with different color)
+    // Use a distinct visual (using fish texture as marker)
     registry.renderRequests.insert(
         entity,
         { TEXTURE_ASSET_ID::FISH,
@@ -385,12 +366,4 @@ Entity TutorialSystem::createMovementMarker(vec2 position) {
           GEOMETRY_BUFFER_ID::SPRITE });
 
     return entity;
-}
-
-void TutorialSystem::createTutorialEnemies(int count) {
-    for (int i = 0; i < count; i++) {
-        vec2 pos = {window_width_px - 300.f, 200.f + i * 200.f};
-        Entity enemy = createCruiser(renderer, pos);
-        tutorial_entities.push_back(enemy);
-    }
 }

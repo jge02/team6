@@ -63,6 +63,14 @@ private:
 	// restart level
 	void restart_game();
 
+	// Helpers for game state checks
+	bool is_in_tutorial() const;
+	bool is_in_game() const;
+
+	// Tutorial-specific update logic
+	void update_tutorial_step(float elapsed_ms);
+	void handle_tutorial_collisions();
+
 	// OpenGL window handle
 	GLFWwindow* window;
 
