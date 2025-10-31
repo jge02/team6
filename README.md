@@ -122,8 +122,16 @@ This demonstrates collision detection, damage response, and the color transition
 
 ### Overview Screenshot
 
-![Milestone 2 Overview](doc/screenshots/m2_overview.png)  
-*Showcases the new animated player sprite, AI-driven enemies, mesh-based collision boundaries, FPS counter (top-left), and the updated background with parallax scrolling.*
+![Milestone 2 Overview](doc/screenshots/menu.png)  
+**
+
+![Milestone 2 Overview](doc/screenshots/tutorial.png)  
+
+![Milestone 2 Overview](doc/screenshots/game_overview.png)  
+
+![Milestone 2 Overview](doc/screenshots/invincible.png)  
+
+![Milestone 2 Overview](doc/screenshots/ricochet.png)  
 
 ---
 
