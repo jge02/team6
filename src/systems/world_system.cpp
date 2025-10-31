@@ -159,7 +159,7 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load background music\n");
 		return nullptr;
 	}
-	if (!audio_system->load_sound("death", audio_path("player_death.wav"))) {
+	if (!audio_system->load_sound("collision_damage", audio_path("collision_damage.wav"))) {
 		fprintf(stderr, "Failed to load death sound\n");
 		return nullptr;
 	}
@@ -175,6 +175,20 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
+	if (!audio_system->load_sound("ricochet", audio_path("ricochet.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+	if (!audio_system->load_sound("player_death", audio_path("player_death.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+	if (!audio_system->load_sound("hit_shell", audio_path("hit_shell.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+
+
 	
 	score_system = new ScoreSystem(window);
 
