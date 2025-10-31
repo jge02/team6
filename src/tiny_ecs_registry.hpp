@@ -42,8 +42,9 @@ public:
 	ComponentContainer<RenderLayer> renderLayers;
 	ComponentContainer<Attach> attaches;
 	ComponentContainer<EnemyHPLabel> enemyHPLabels;
+	ComponentContainer<TutorialState> tutorialStates;
+	ComponentContainer<TutorialTarget> tutorialTargets;
 
-	
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
@@ -85,6 +86,8 @@ public:
 		registry_list.push_back(&renderLayers);
 		registry_list.push_back(&attaches);
 		registry_list.push_back(&enemyHPLabels);
+		registry_list.push_back(&tutorialStates);
+		registry_list.push_back(&tutorialTargets);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
 	}

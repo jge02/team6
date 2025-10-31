@@ -109,33 +109,48 @@ void MenuSystem::createMainMenu() {
 
 void MenuSystem::createTutorial() {
     clearMenuEntities();
-    
+
     // Create tutorial title
-    Entity title = createText("TUTORIAL", {window_width_px / 2.0f, 100.0f}, 2.0f, {1.0f, 1.0f, 0.0f}, true);
+    Entity title = createText("INTERACTIVE TUTORIAL", {window_width_px / 2.0f, 100.0f}, 2.0f, {1.0f, 1.0f, 0.0f}, true);
     menu_entities.push_back(title);
-    
-    // Create tutorial text
+
+    // Create tutorial description
     std::vector<std::string> tutorial_lines = {
-        "Use WASD or Arrow Keys to move your fish",
-        "Click to shoot at enemies",
-        "Eat smaller fish to grow larger", 
-        "Avoid larger fish and obstacles",
-        "Survive as long as possible!"
+        "Learn how to play Space Defender!",
+        "",
+        "This interactive tutorial will teach you:",
+        "- Movement controls (WASD)",
+        "- Aiming with mouse",
+        "- Shooting mechanics",
+        "- Dodging enemy fire",
+        "- Combat strategies",
+        "",
+        "Click START to begin the interactive tutorial"
     };
-    
-    float text_y = 200.0f;
-    float line_spacing = 50.0f;
-    
+
+    float text_y = 180.0f;
+    float line_spacing = 40.0f;
+
     for (const std::string& line : tutorial_lines) {
-        Entity text = createText(line, {window_width_px / 2.0f, text_y}, 1.0f, {1.0f, 1.0f, 1.0f}, true);
+        if (line.empty()) {
+            text_y += line_spacing * 0.5f;
+            continue;
+        }
+        float scale = (line.find("Click START") != std::string::npos) ? 1.2f : 1.0f;
+        vec3 color = (line.find("-") != std::string::npos) ? vec3{0.8f, 0.8f, 1.0f} : vec3{1.0f, 1.0f, 1.0f};
+        Entity text = createText(line, {window_width_px / 2.0f, text_y}, scale, color, true);
         menu_entities.push_back(text);
         text_y += line_spacing;
     }
-    
+
+    // Start tutorial button
+    Entity start_button = createButton("START", {window_width_px / 2.0f, text_y + 60.0f}, MenuButton::START_TUTORIAL);
+    menu_entities.push_back(start_button);
+
     // Back button
-    Entity back_button = createButton("BACK TO MENU", {window_width_px / 2.0f, text_y + 100.0f}, MenuButton::BACK_TO_MENU);
+    Entity back_button = createButton("BACK TO MENU", {window_width_px / 2.0f, text_y + 120.0f}, MenuButton::BACK_TO_MENU);
     menu_entities.push_back(back_button);
-    
+
     createBackground();
 }
 
@@ -191,6 +206,9 @@ void MenuSystem::switchToState(GameState new_state) {
             break;
         case GameState::IN_GAME:
             clearMenuEntities(); // Clear menu when entering game
+            break;
+        case GameState::TUTORIAL_IN_PROGRESS:
+            clearMenuEntities(); // Clear menu when entering tutorial
             break;
         default:
             break;
@@ -301,6 +319,10 @@ void MenuSystem::handleButtonClick(MenuButton button_id) {
             break;
         case MenuButton::TUTORIAL:
             switchToState(GameState::TUTORIAL);
+            break;
+        case MenuButton::START_TUTORIAL:
+            // Start interactive tutorial mode
+            switchToState(GameState::TUTORIAL_IN_PROGRESS);
             break;
         case MenuButton::SCORE_LIST:
             switchToState(GameState::SCORE_LIST);

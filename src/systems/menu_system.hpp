@@ -52,10 +52,11 @@ private:
     // Menu button IDs
     enum class MenuButton {
         START_GAME = 0,
-        TUTORIAL = 1, 
+        TUTORIAL = 1,
         SCORE_LIST = 2,
         QUIT_GAME = 3,
-        BACK_TO_MENU = 4
+        BACK_TO_MENU = 4,
+        START_TUTORIAL = 5
     };
     
     // Create a text entity
