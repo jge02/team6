@@ -8,6 +8,7 @@
 class RenderSystem;
 
 // System responsible for managing interactive tutorial
+// The tutorial creates its own isolated set of entities and manages them independently from the main game.
 class TutorialSystem {
 public:
     TutorialSystem();
@@ -40,13 +41,6 @@ private:
     // Initialize a specific tutorial step
     void initStep(TutorialStep step);
 
-    // Update logic for each tutorial step
-    void updateMovementStep(TutorialState& state, float elapsed_ms);
-    void updateAimingStep(TutorialState& state, float elapsed_ms);
-    void updateShootingStep(TutorialState& state, float elapsed_ms);
-    void updateDodgingStep(TutorialState& state, float elapsed_ms);
-    void updateCombatStep(TutorialState& state, float elapsed_ms);
-
     // Check if current step is completed
     bool checkStepCompletion(const TutorialState& state);
 
@@ -63,5 +57,4 @@ private:
     // Create tutorial-specific entities
     Entity createTutorialTarget(vec2 position, bool require_multiple_hits = false);
     Entity createMovementMarker(vec2 position);
-    void createTutorialEnemies(int count);
 };

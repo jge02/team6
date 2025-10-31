@@ -144,7 +144,7 @@ void MenuSystem::createTutorial() {
     }
 
     // Start tutorial button
-    Entity start_button = createButton("START TUTORIAL", {window_width_px / 2.0f, text_y + 60.0f}, MenuButton::START_TUTORIAL);
+    Entity start_button = createButton("START", {window_width_px / 2.0f, text_y + 60.0f}, MenuButton::START_TUTORIAL);
     menu_entities.push_back(start_button);
 
     // Back button
