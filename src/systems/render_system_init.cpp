@@ -142,7 +142,7 @@ void RenderSystem::initializeGlMeshes()
 		float rotation = 0.f;
 		if (geom_index == GEOMETRY_BUFFER_ID::CRUISER) {
 			rotation = -M_PI / 2.f; // -90 degrees
-		} else if (geom_index == GEOMETRY_BUFFER_ID::BULLET_1) {
+		} else if (geom_index == GEOMETRY_BUFFER_ID::BULLET_1 || geom_index == GEOMETRY_BUFFER_ID::PLAYER_1) {
 			rotation = M_PI; // 180 degrees
 		}
 		
