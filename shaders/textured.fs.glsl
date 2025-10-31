@@ -10,6 +10,9 @@ uniform vec3 fcolor;
 uniform float alpha;
 uniform int light_up;
 
+// Invincibility
+uniform bool is_invincible;
+uniform float invincible_timer_ms; 
 // Output color
 layout(location = 0) out  vec4 color;
 
@@ -18,6 +21,16 @@ void main()
 	vec4 texColor = texture(sampler0, sampleUv);
 	color = vec4(fcolor, 1.0) *  texColor;
 	color.a *= alpha;
+
+	// If invincible, apply a flashing effect
+	if (is_invincible)
+	{
+	
+		float phase = invincible_timer_ms * 0.02; 
+		float glow = 0.5 + 0.5 * sin(phase);
+		vec3 gold = vec3(1.0, 0.84, 0.0);
+		color.rgb = mix(color.rgb, gold, glow * 0.8);
+	}
 	
 	// Add light-up glow effect
 	if (light_up == 1)
