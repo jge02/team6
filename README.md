@@ -200,24 +200,67 @@ Unlike the Helgedog, which has high aggression and tends to pursue the player mo
 
 ## Shell System Notes
 
+### Shell Ownership
 
-* **Shell Ownership**
-  Shells cannot damage or collide with their own owner entity. This prevents self-inflicted damage and ensures consistent combat logic.
-
-* **Shell Colors**
-  Each shell type has a distinct visual color for quick identification:
-
-  * **AP Shell:** Light Blue
-  * **HE Shell:** Orange
-  * **Bullet:** Yellow
-  * **Enemy Shells:** White
-
-* **Distinct Shell Attributes**
-  Different shell types have unique behaviors and gameplay properties:
-
-  * **AP (Armor-Piercing):** High penetration strength; capable of piercing through heavily armored targets but with a narrow damage radius.
-  * **HE (High-Explosive):** Lower penetration compared to AP shells, but deals **area-of-effect (splash) damage** on impact.  If the shell **successfully penetrates** the target, it inflicts **high direct damage** in addition to a small splash effect. If the shell **fails to penetrate**, it still detonates on the surface, dealing **reduced splash damage** to nearby entities.
-  * **Bullet:** Standard projectile with moderate speed and damage. 
-  * All shell types include corresponding **audio feedback** for ricochet, block, and impact events, synchronized with visual effects.
+Shells cannot damage or collide with their own owner entity.
+This prevents self-inflicted damage and ensures consistent combat logic.
 
 ---
+
+### Shell Colors
+
+Each shell type has a distinct visual color for quick identification:
+
+* Armor-Piercing (AP): Light Blue
+* High-Explosive (HE): Orange
+* Bullet: Yellow
+* Enemy Shells: White
+
+---
+
+### Shell Attributes
+
+Different shell types have unique gameplay behaviors and characteristics:
+
+* **Armor-Piercing (AP):** High penetration, medium damage, can ricochet, normal firing frequency, normal shell speed.
+* **High-Explosive (HE):** Low penetration, high damage if penetrated / low damage if not, cannot ricochet, normal firing frequency, normal shell speed.
+* **Bullet:** Low penetration, low damage, can ricochet, super rapid firing, fast shell speed.
+
+---
+
+### Armor Shell Interaction
+
+The effectiveness of armor depends on both its thickness and the shell incident angle.
+
+* **Effective Armor (Ea):** `Ea = a / cos(theta)`
+  where `a` is the armor thickness and `theta` is the incident angle between shell and armor surface.
+
+* **Penetration:** Occurs if `Ea < shell_penetration`.
+
+* **Ricochet:** Happens when the incident angle `theta > 45 degree`, forcing a ricochet.
+
+* **After Ricochet:** The shell penetration decreases by 10% (`shell_penetration *= 0.9`), and it can still travel and hit other enemies until its penetration value drops to zero, at which point the shell is destroyed.
+
+---
+
+### Damage Calculation
+
+Damage outcomes depend on whether the shell penetrates the target armor:
+
+* If penetration succeeds => deal full shell damage.
+* If a HE shell fails to penetrate => deal 33% of shell damage as splash damage.
+
+
+---
+
+### Audio & Visual Feedback
+
+All shell types include synchronized **audio and visual effects**:
+
+* A clear metallic sound for ricochets.
+* A dull impact sound for blocked (non-penetrating) hits.
+* A heavy explosion or impact sound for successful damage.
+
+---
+
+
