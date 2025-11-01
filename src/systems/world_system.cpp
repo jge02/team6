@@ -178,7 +178,7 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
-	if (!audio_system->load_sound("ricochet", audio_path("ricochet.wav"))) {
+	if (!audio_system->load_sound("ricochet", audio_path("Ricochet2.wav"))) {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
@@ -186,7 +186,7 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
-	if (!audio_system->load_sound("hit_shell", audio_path("hit_shell.wav"))) {
+	if (!audio_system->load_sound("hit_shell", audio_path("Damage.wav"))) {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
