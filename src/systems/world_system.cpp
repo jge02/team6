@@ -253,6 +253,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		                                        mouse_held, renderer, audio_system);
 		shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
 		
+		// Update attachment EARLY: before cleanup to ensure proper parent-child handling
+		attach_system->update_attachment(elapsed_ms_since_last_update);
+
 		// Remove debug info from the last step
 		while (registry.debugComponents.entities.size() > 0)
 		    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -325,9 +328,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Update flicker effects
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
 
-		// Update attachment
-		attach_system->update_attachment(elapsed_ms_since_last_update);
-
 		// Update animation
 		animation_system->update_animation(elapsed_ms_since_last_update);
 	} else if (is_in_tutorial()) {
@@ -345,7 +345,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	prev_toggle_fps = key_states.toggle_fps_display;
 
 	if (!is_fps_shown) {
-		registry.texts.remove(fps_display);
+		registry.remove_all_components_of(fps_display);
 	}
 
 	// Calculate fps of the previos interval
@@ -359,14 +359,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (is_fps_shown && is_fps_changes) {
-		registry.texts.remove(fps_display);
+		registry.remove_all_components_of(fps_display);
 		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
 			FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
 		is_fps_changes = false;
 	}
 
 	if (score_system->get_score() != prev_points) {
-		registry.texts.remove(points_display);
+		registry.remove_all_components_of(points_display);
 		points_display = createText("Points: " + std::to_string(score_system->get_score()),
 			POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
 		prev_points = score_system->get_score();
@@ -375,7 +375,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (registry.survivables.has(player)
 	&& (registry.survivables.get(player).health != player_prev_health
 	|| registry.survivables.get(player).max_health != player_prev_max_health)) {
-		registry.texts.remove(player_health_display);
+		registry.remove_all_components_of(player_health_display);
 		if (registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
 			player_health_display = createText("Player HP: " +
 				std::to_string((int)registry.survivables.get(player).health) + "/" +
@@ -393,6 +393,18 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Update Enemy HP labels at fixed intervals
 	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
+		// Remove labels for dead or invalid enemies
+		for (int i = (int)registry.enemyHPLabels.size() - 1; i >= 0; --i) {
+			Entity label_entity = registry.enemyHPLabels.entities[i];
+			const EnemyHPLabel& hpLabel = registry.enemyHPLabels.components[i];
+			Entity enemy = hpLabel.enemy;
+
+			// Remove label if enemy is dead or doesn't have essential components
+			if (!registry.motions.has(enemy) || !registry.survivables.has(enemy)) {
+				registry.remove_all_components_of(label_entity);
+			}
+		}
+		
 		// <Enemy Entity ID, its HP Label Entity>
 		std::unordered_map<unsigned int, Entity> enemy_to_label;
 		for (size_t i = 0; i < registry.enemyHPLabels.size(); ++i) {
@@ -509,7 +521,7 @@ void WorldSystem::restart_game() {
 	player_gunPoint.angle = 0.f;
 
 	if (is_fps_shown) {
-		registry.texts.remove(fps_display);
+		registry.remove_all_components_of(fps_display);
 		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
 			FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
 	}
@@ -714,7 +726,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, ap_weapon);
 			}
 			printf("Switched to AP shells\n");
-			registry.texts.remove(shell_type_display);
+			registry.remove_all_components_of(shell_type_display);
 			shell_type_display = createText("Shell Type: AP",
 				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
 		}
@@ -727,7 +739,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, he_weapon);
 			}
 			printf("Switched to HE shells\n");
-			registry.texts.remove(shell_type_display);
+			registry.remove_all_components_of(shell_type_display);
 			shell_type_display = createText("Shell Type: HE",
 				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
 		}
@@ -740,7 +752,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				registry.weapons.emplace(player, bullet_weapon);
 			}
 			printf("Switched to Bullet shells\n");
-			registry.texts.remove(shell_type_display);
+			registry.remove_all_components_of(shell_type_display);
 			shell_type_display = createText("Shell Type: Bullet",
 				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
 		}
