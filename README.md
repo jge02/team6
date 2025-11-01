@@ -180,8 +180,8 @@ This demonstrates collision detection, damage response, and the color transition
 
 | # | Feature | Level | Description / Implementation in Space Defender |
 |:-:|----------|:-----:|-----------------------------------------------|
-| **[1]** | **Invincibility Shader Effect** | Basic | Implemented a fragment shader-based invincibility effect that makes enemies flash yellow when hit or during temporary invincibility. The flashing frequency increases over time to visually signal the effect fading. The shader uses a time-based uniform variable to control brightness and oscillation speed. |
-| **[24]** | **Custom 2D Mesh Assets** | Basic | Created and exported custom player, enemy, and bullet models in Blender, converted them to .obj meshes, and fully integrated them into the game. These meshes are now used both for rendering and precise mesh-based collision detection in PhysicsSystem. |
+| **[1]**  **Simple Rendering Effects**| **Invincibility Shader Effect** | Basic | Implemented a fragment shader-based invincibility effect that makes enemies flash yellow when hit or during temporary invincibility. The flashing frequency increases over time to visually signal the effect fading. The shader uses a time-based uniform variable to control brightness and oscillation speed. |
+| **[24]** Basic integrated assets| **Custom 2D Mesh Assets** | Basic | Created and exported custom player, enemy, and bullet models in Blender, converted them to .obj meshes, and fully integrated them into the game. These meshes are now used both for rendering and precise mesh-based collision detection in PhysicsSystem. |
 
 ---
 
@@ -197,3 +197,27 @@ The Helgedog's behavior is influenced by multiple internal states and weighted r
 The Helgedog is tuned to be aggressive but still capable of dodging bullets when under heavy fire. During testing, try engaging it from longer distances while firing multiple projectiles to observe its evasion triggers.  
 
 Unlike the Helgedog, which has high aggression and tends to pursue the player more actively, the Cruiser's balanced rewards make its actions less predictable but generally steady. This enemy can sometimes dodge, retreat, or attack depending on small variations in distance and perceived threat. This variety helps create more dynamic and non-repetitive encounters during gameplay.
+
+## Shell System Notes
+
+
+* **Shell Ownership**
+  Shells cannot damage or collide with their own owner entity. This prevents self-inflicted damage and ensures consistent combat logic.
+
+* **Shell Colors**
+  Each shell type has a distinct visual color for quick identification:
+
+  * **AP Shell:** Light Blue
+  * **HE Shell:** Orange
+  * **Bullet:** Yellow
+  * **Enemy Shells:** White
+
+* **Distinct Shell Attributes**
+  Different shell types have unique behaviors and gameplay properties:
+
+  * **AP (Armor-Piercing):** High penetration strength; capable of piercing through heavily armored targets but with a narrow damage radius.
+  * **HE (High-Explosive):** Lower penetration compared to AP shells, but deals **area-of-effect (splash) damage** on impact.  If the shell **successfully penetrates** the target, it inflicts **high direct damage** in addition to a small splash effect. If the shell **fails to penetrate**, it still detonates on the surface, dealing **reduced splash damage** to nearby entities.
+  * **Bullet:** Standard projectile with moderate speed and damage. 
+  * All shell types include corresponding **audio feedback** for ricochet, block, and impact events, synchronized with visual effects.
+
+---
