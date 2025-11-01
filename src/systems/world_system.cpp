@@ -156,6 +156,7 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 	
+	Mix_AllocateChannels(MAX_AUDIO_CHANNELS);
 
 	// Load audio using audio system
 	if (!audio_system->load_music("background", audio_path("space_bgm.wav"))) {

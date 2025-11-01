@@ -15,6 +15,7 @@ namespace GameConfig {
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
 	const int EFFECTS_VOLUME = 60; // 0 - 128
+    const int MAX_AUDIO_CHANNELS = 64;
     // ========== Player Config ==========
     const int PLAYER_MAX_HEALTH = 3;
     const int PLAYER_DEATH_TIMER_MS = 3000;
