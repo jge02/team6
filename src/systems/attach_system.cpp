@@ -12,8 +12,10 @@ static inline vec2 rotate(vec2 p, float a) {
 AttachSystem::AttachSystem() {}
 
 void AttachSystem::update_attachment(float elapsed_ms) {
-    auto& cont = registry.attaches;                
-    for (uint i = 0; i < cont.size(); ++i) {
+    auto& cont = registry.attaches;
+
+    // Iterate backwards to safely remove elements
+    for (int i = (int)cont.size() - 1; i >= 0; --i) {
         Entity child = cont.entities[i];
         Attach& at = cont.components[i];
 
@@ -21,15 +23,24 @@ void AttachSystem::update_attachment(float elapsed_ms) {
             switch (at.on_parent_missing) {
             case Attach::OnParentMissing::DestroyWithParent:
                 registry.remove_all_components_of(child);
-                continue;
+                break;
             case Attach::OnParentMissing::DetachKeepWorld:
                 registry.attaches.remove(child);
                 break;
             case Attach::OnParentMissing::FreezeInPlace:
                 break;
             }
-            continue;
         }
+    }
+    
+    // Update positions of all remaining valid attachments
+    for (uint i = 0; i < cont.size(); ++i) {
+        Entity child = cont.entities[i];
+        Attach& at = cont.components[i];
+        
+        // Skip if parent is missing (should not happen, good practice)
+        if (!registry.motions.has(at.parent))
+            continue;
         if (!registry.motions.has(child))
             continue;
 
