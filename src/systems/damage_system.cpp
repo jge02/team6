@@ -218,9 +218,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 						handle_entity_death(player, audio_system, score_system);
 					}
 					else {
-						// Optional: play hit sound / feedback when not dead
+						// Optional: play collision damage sound / feedback when not dead
 						if (audio_system != nullptr)
-							audio_system->play_sound("enemyDeath");
+							audio_system->play_sound("collision_damage");
 					}
 				}
 			}
@@ -251,6 +251,10 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		
 		// Try ricochet if target has armor
 		if (handle_ricochet(shell_entity, target_entity, collision_normal, colliding_edge_index, incident_angle_deg)) {
+			// Play ricochet sound effect
+			if (audio_system != nullptr)
+				audio_system->play_sound("ricochet");
+
 			continue; // Ricochet!
 		}
 		
@@ -278,6 +282,15 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			if (survivable.health <= 0) {
 				handle_entity_death(target_entity, audio_system, score_system);
 			}
+			else {
+				// Optional: play hit by shell sound / feedback when not dead
+				if (audio_system != nullptr)
+					audio_system->play_sound("hit_shell");
+			}
+		} else {
+			// Optional: play no damage hit sound / feedback
+			if (audio_system != nullptr)
+				audio_system->play_sound("block_shell", 1.2f);
 		}
 		
 		// Remove the shell
@@ -302,9 +315,10 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 	if (!registry.deathTimers.has(player)) {
 		registry.deathTimers.emplace(player);
 		registry.lightUps.remove(player); // remove light up on death
+		registry.invincibles.remove(player); // remove invincibility on death
 		
 		if (audio_system != nullptr) {
-			audio_system->play_sound("death");
+			audio_system->play_sound("player_death",2.f);
 		}
 		
 		// Player death effects
