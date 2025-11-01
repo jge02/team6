@@ -355,14 +355,20 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	
 	if (registry.survivables.has(player)
-		&& (registry.survivables.get(player).health != player_prev_health
-		|| registry.survivables.get(player).max_health != player_prev_max_health)
-		&& registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
+	&& (registry.survivables.get(player).health != player_prev_health
+	|| registry.survivables.get(player).max_health != player_prev_max_health)) {
 		registry.texts.remove(player_health_display);
-		player_health_display = createText("Player HP: " + 
-			std::to_string((int)registry.survivables.get(player).health) + "/" +
-			std::to_string((int)registry.survivables.get(player).max_health),
-			PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+		if (registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
+			player_health_display = createText("Player HP: " +
+				std::to_string((int)registry.survivables.get(player).health) + "/" +
+				std::to_string((int)registry.survivables.get(player).max_health),
+				PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+		} else {
+			// Handle case when player health drops to 0 or below
+			player_health_display = createText("Player HP: 0/" +
+				std::to_string((int)registry.survivables.get(player).max_health),
+				PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+		}
 		player_prev_health = registry.survivables.get(player).health;
 		player_prev_max_health = registry.survivables.get(player).max_health;
 	}
