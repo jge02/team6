@@ -113,3 +113,154 @@ This demonstrates collision detection, damage response, and the color transition
 |  [1] | **Simple Rendering Effects**       | Basic | Implemented `FlickerOpacity` system that passes a dynamic `uniform float alpha` to the fragment shader. The shader multiplies the sprites color by `alpha`, causing smooth transparency oscillation over time. This produces a periodic **fade / invisibility effect**, satisfying the fragment-shader uniform requirement. |
 |  [2] | **Parallax Scrolling Backgrounds** | Basic | Three independent texture layers (stars, nebula, water) scroll at distinct speeds using the `ScrollSpeed` component. Combined movement creates a **depth illusion** instead of simple translation, implementing true parallax scrolling.                                                                                     |
 | [23] | **Audio Feedback**                 | Basic | Added background music and multiple sound effects via `SDL2_mixer`: (1) player shooting, (2) enemy explosion, (3) player death. Background track reflects the battle atmosphere. All sounds are event-triggered within `AudioSystem`.                                                                             |
+
+
+
+
+
+# Milestone 2  Minimal Playability
+
+### Overview Screenshot
+
+
+![Milestone 2 Overview](doc/screenshots/menu.png)  
+
+*Main menu with Start Game and Tutorial option.*
+
+![Milestone 2 Overview](doc/screenshots/tutorial.png)  
+
+*Step-by-step tutorial guiding player movement and shooting.*
+
+![Milestone 2 Overview](doc/screenshots/game_overview.png)  
+
+*Player and enemy ships with HP bars, AI-driven motion, and parallax background. The HUD displays key information: **player HP** at the bottom-left, **FPS counter** at the top-left, **score** at the top-right, and **current shell type** at the bottom-right.*
+
+![Milestone 2 Overview](doc/screenshots/invincible.png) 
+
+*Player flashing yellow during invincibility phase, controlled by fragment shader.*
+
+![Milestone 2 Overview](doc/screenshots/ap.png) 
+
+*AP shell type in action*
+
+![Milestone 2 Overview](doc/screenshots/he.png)
+
+*HE shell type in action*
+
+![Milestone 2 Overview](doc/screenshots/bullet.png) 
+
+*Bullet shell type in action*
+
+![Milestone 2 Overview](doc/screenshots/ricochet.png)  
+
+*Bullet ricochet visualized on armor surfaces*
+
+---
+
+## Required Elements
+
+| # | Category | Requirement | Implementation in Space Defender |
+|:-:|-----------|--------------|----------------------------------|
+| **[1]** | **Game AI** | Decision tree driven enemy logic | Implemented a tree-based AI decision system in `ai_system.cpp` and `decision_tree_.cpp` (not hard-coded). Each enemy evaluates health ratio, distance to the player, and nearby bullet threat to choose between ATTACK, CHASE, RETREAT, and DODGE. The decision tree structure is modular and reusable across enemy types. A utility-scoring framework has also been implemented and tested, but its full integration and tuning are planned for the next milestone (M3) as an advanced requirement. |
+| **[2]** | **Animation** | Sprite-sheet / frame animation | Added two animation systems: (1) Player Thruster Animation - creates a continuous tail-flame effect; (2) Power-Up Rotation Animation - collectible PowerUps rotate smoothly using looping frames. Both animations are handled by the unified AnimationSystem using per-entity frame timing and looping parameters. |
+| **[3]** | **Assets** | New integrated sprites | Added PowerUp sprite and Helgedog enemy with its own tracking AI. Also introduced a new Cruiser variant with distinct textures and behavior. |
+| **[4]** | **Mesh Based Collision** | Combined AABB + mesh collision detection | Implemented a two-phase collision system in PhysicsSystem: first performs AABB broad-phase detection for fast overlap filtering, then applies convex mesh narrow-phase detection using pre-computed vertex lists and edge intersection checks. All key entities - player, enemies, and bullets - are now assigned their own .obj mesh files for accurate collision boundaries. |
+| **[5]** | **Tutorial / Help** | Interactive in-game tutorial | Added an interactive tutorial mode accessible from the main menu's Tutorial option. During the tutorial, on-screen instructions guide the player step-by-step to perform actions such as moving and shooting. Each task is verified through gameplay events, and once completed, players can exit back to the main menu. |
+| **[6]** | **FPS Counter** | On-screen frame-rate display | Added a real-time FPS counter at the top-left corner, toggled with F. Computed from frame delta time each update cycle. |
+| **[7]** | **Playability** | 2 minutes of non-repetitive gameplay | With randomized enemy spawns, three enemy types (Cruiser, Cruiser_1, Helgedog), and dynamic AI transitions, gameplay remains varied beyond 2 minutes. |
+| **[8]** | **Stability  Frame Rate** | Consistent FPS | Stable at or above 60 FPS under normal and heavy scenes. |
+| **[9]** | **Stability  Crashes** | No crashes or glitches | All major P0 and P1 bugs fixed; no crashes observed during extended playtests. |
+| **[10]** | **README** | Updated sections and screenshots | This document includes all Milestone 2 updates, screenshots, and detailed documentation of required and creative elements. |
+| **[11]** | **Software Engineering** | Updated test plan | /doc/test-plan.pdf expanded to include AI decision tests, mesh-collision tests, and animation playback validation. |
+| **[12]** | **Reporting** | Updated bug list | GitHub Issues updated with open/closed labels, severity levels (P0 to P5), and assigned members. |
+
+---
+
+## Creative Elements
+
+| # | Feature | Level | Description / Implementation in Space Defender |
+|:-:|----------|:-----:|-----------------------------------------------|
+| **[1]**  **Simple Rendering Effects**| **Invincibility Shader Effect** | Basic | Implemented a fragment shader-based invincibility effect that makes enemies flash yellow when hit or during temporary invincibility. The flashing frequency increases over time to visually signal the effect fading. The shader uses a time-based uniform variable to control brightness and oscillation speed. |
+| **[24]** Basic integrated assets| **Custom 2D Mesh Assets** | Basic | Created and exported custom player, enemy, and bullet models in Blender, converted them to .obj meshes, and fully integrated them into the game. These meshes are now used both for rendering and precise mesh-based collision detection in PhysicsSystem. |
+
+---
+
+## AI System Notes
+
+Our current AI system combines a decision-tree structure with a reward-based evaluation system.  
+Each enemy evaluates multiple factors - health ratio, distance to the player, and incoming bullet threat - using a reusable tree-based decision model (not hard-coded).  
+At the same time, a Reward System provides numerical weights for different behavioral tendencies (aggression, fear, and survival), influencing the scoring functions used in each decision branch.  
+During testing, the AI behavior may show minor fluctuations due to the presence of noise factors and reward balancing, but the overall behavioral direction remains correct (for example, low-HP enemies retreat, surrounded enemies dodge, and aggressive types chase more frequently).  
+The Reward System and utility-based scoring layer have been implemented and validated internally, but their full integration and fine-tuning are planned for the next milestone (M3) as a creative element.  
+
+The Helgedog's behavior is influenced by multiple internal states and weighted reward factors (aggression, fear, survival). Because the system uses continuous scoring rather than fixed thresholds, its reactions may vary slightly between runs - it behaves somewhat like a black box.  
+The Helgedog is tuned to be aggressive but still capable of dodging bullets when under heavy fire. During testing, try engaging it from longer distances while firing multiple projectiles to observe its evasion triggers.  
+
+Unlike the Helgedog, which has high aggression and tends to pursue the player more actively, the Cruiser's balanced rewards make its actions less predictable but generally steady. This enemy can sometimes dodge, retreat, or attack depending on small variations in distance and perceived threat. This variety helps create more dynamic and non-repetitive encounters during gameplay.
+
+## Shell System Notes
+
+### Shell Ownership
+
+Shells cannot damage or collide with their own owner entity.
+This prevents self-inflicted damage and ensures consistent combat logic.
+
+---
+
+### Shell Colors
+
+Each shell type has a distinct visual color for quick identification:
+
+* Armor-Piercing (AP): Light Blue
+* High-Explosive (HE): Orange
+* Bullet: Yellow
+* Enemy Shells: White
+
+---
+
+### Shell Attributes
+
+Different shell types have unique gameplay behaviors and characteristics:
+
+* **Armor-Piercing (AP):** High penetration, medium damage, can ricochet, normal firing frequency, normal shell speed.
+* **High-Explosive (HE):** Low penetration, high damage if penetrated / low damage if not, cannot ricochet, normal firing frequency, normal shell speed.
+* **Bullet:** Low penetration, low damage, can ricochet, super rapid firing, fast shell speed.
+
+---
+
+### Armor Shell Interaction
+
+The effectiveness of armor depends on both its thickness and the shell incident angle.
+
+* **Effective Armor (Ea):** `Ea = a / cos(theta)`
+  where `a` is the armor thickness and `theta` is the incident angle between shell and armor surface.
+
+* **Penetration:** Occurs if `Ea < shell_penetration`.
+
+* **Ricochet:** Happens when the incident angle `theta > 45 degree`, forcing a ricochet.
+
+* **After Ricochet:** The shell penetration decreases by 10% (`shell_penetration *= 0.9`), and it can still travel and hit other enemies until its penetration value drops to zero, at which point the shell is destroyed.
+
+---
+
+### Damage Calculation
+
+Damage outcomes depend on whether the shell penetrates the target armor:
+
+* If penetration succeeds => deal full shell damage.
+* If a HE shell fails to penetrate => deal 33% of shell damage as splash damage.
+
+
+---
+
+### Audio & Visual Feedback
+
+All shell types include synchronized **audio and visual effects**:
+
+* A clear metallic sound for ricochets.
+* A dull impact sound for blocked (non-penetrating) hits.
+* A heavy explosion or impact sound for successful damage.
+
+---
+
+
