@@ -158,7 +158,7 @@ GLFWwindow* WorldSystem::create_window() {
 	
 
 	// Load audio using audio system
-	if (!audio_system->load_music("background", audio_path("background_music.wav"))) {
+	if (!audio_system->load_music("background", audio_path("space_bgm.wav"))) {
 		fprintf(stderr, "Failed to load background music\n");
 		return nullptr;
 	}
