@@ -19,6 +19,7 @@ public:
     // Sound effect management
     bool load_sound(const std::string& name, const std::string& path);
     void play_sound(const std::string& name);
+    void play_sound(const std::string& name, float volume_multiplier);
     void set_sound_volume(int volume); // 0-128
     
 private:

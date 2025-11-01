@@ -1,8 +1,10 @@
 #include "audio_system.hpp"
 #include <iostream>
+#include "common.hpp"
+
 
 AudioSystem::AudioSystem() 
-    : background_music(nullptr), music_volume(MIX_MAX_VOLUME), sound_volume(MIX_MAX_VOLUME) {
+    : background_music(nullptr), music_volume(BACKGROUND_MUSIC_VOLUME), sound_volume(EFFECTS_VOLUME) {
 }
 
 AudioSystem::~AudioSystem() {
@@ -63,6 +65,23 @@ void AudioSystem::play_sound(const std::string& name) {
         Mix_PlayChannel(-1, it->second, 0);
     }
 }
+
+
+
+void AudioSystem::play_sound(const std::string& name, float volume_multiplier) {
+    auto it = sounds.find(name);
+    if (it != sounds.end() && it->second != nullptr) {
+     
+      
+        int adjusted_volume = static_cast<int>(sound_volume * volume_multiplier);
+      
+
+        Mix_VolumeChunk(it->second, adjusted_volume);
+        Mix_PlayChannel(-1, it->second, 0);
+    }
+}
+
+
 
 void AudioSystem::set_sound_volume(int volume) {
     sound_volume = volume;

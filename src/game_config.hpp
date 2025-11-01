@@ -12,7 +12,9 @@ namespace GameConfig {
     // ========== Window Config ==========
     const int WINDOW_WIDTH_PX = 1440;
     const int WINDOW_HEIGHT_PX = 850;
-
+    //========== AUDIO Config ==========
+	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
+	const int EFFECTS_VOLUME = 60; // 0 - 128
     // ========== Player Config ==========
     const int PLAYER_MAX_HEALTH = 3;
     const int PLAYER_DEATH_TIMER_MS = 3000;
