@@ -287,6 +287,10 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (audio_system != nullptr)
 					audio_system->play_sound("hit_shell");
 			}
+		} else {
+			// Optional: play no damage hit sound / feedback
+			if (audio_system != nullptr)
+				audio_system->play_sound("block_shell", 1.2f);
 		}
 		
 		// Remove the shell
@@ -314,7 +318,7 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		registry.invincibles.remove(player); // remove invincibility on death
 		
 		if (audio_system != nullptr) {
-			audio_system->play_sound("player_death");
+			audio_system->play_sound("player_death",2.f);
 		}
 		
 		// Player death effects

@@ -190,7 +190,10 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
-
+	if (!audio_system->load_sound("block_shell", audio_path("block_shell.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
 
 	
 	score_system = new ScoreSystem(window);

@@ -124,7 +124,7 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
         // Set firing cooldown and play sound
         player_shoot_timer_ms = weapon.firing_cooldown_ms;
         if (audio_system != nullptr) {
-            audio_system->play_sound("shoot");
+            audio_system->play_sound("shoot",0.2f);
         }
     }
 }
