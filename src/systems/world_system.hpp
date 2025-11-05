@@ -28,6 +28,7 @@ class AISystem;
 class AnimationSystem;
 class AttachSystem;
 class TutorialSystem;
+class HUDSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -90,6 +91,7 @@ private:
 	AnimationSystem* animation_system;
 	AttachSystem* attach_system;
 	TutorialSystem* tutorial_system;
+	HUDSystem* hud_system;
 
 	float current_speed;
 	Entity player;
@@ -100,5 +102,4 @@ private:
 
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
-	Entity createText(const std::string& content, vec2 position, float scale, vec3 color, bool centered);
 };
