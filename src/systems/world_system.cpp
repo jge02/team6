@@ -26,26 +26,12 @@
 #include "game_config.hpp"
 #include "ai_system.hpp"
 #include "attach_system.hpp"
-#include "tutorial_system.hpp" 
-
+#include "tutorial_system.hpp"
+#include "hud_system.hpp"
 
 using namespace GameConfig;
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
-bool is_fps_shown = false;
-bool is_fps_changes = false;
-float accumulated_time_for_fps = 0.f;
-float accumulated_time_for_enemy_HP = 0.f;
-int frame_count = 0;
-unsigned int prev_points = 0;
-float fps_prev_interval = 0.f;
-float player_prev_health = (float)PLAYER_MAX_HEALTH;
-float player_prev_max_health = (float)PLAYER_MAX_HEALTH;
-
-Entity fps_display;
-Entity shell_type_display;
-Entity points_display;
-Entity player_health_display;
 
 // create the space world
 WorldSystem::WorldSystem() {
@@ -67,6 +53,7 @@ WorldSystem::WorldSystem() {
 	animation_system = new AnimationSystem();
 	attach_system = new AttachSystem();
 	tutorial_system = new TutorialSystem();
+	hud_system = new HUDSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -86,6 +73,7 @@ WorldSystem::~WorldSystem() {
 	delete animation_system;
 	delete attach_system;
 	delete tutorial_system;
+	delete hud_system;
 
 	Mix_CloseAudio();
 
@@ -335,134 +323,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		update_tutorial_step(elapsed_ms_since_last_update);
 	}
 
+	// Handle FPS display toggle
 	auto key_states = input_system->get_movement_keys();
 	static bool prev_toggle_fps = false;
-
 	if (key_states.toggle_fps_display && !prev_toggle_fps) {
-		is_fps_shown = !is_fps_shown;
+		hud_system->toggle_fps_display();
 	}
-
 	prev_toggle_fps = key_states.toggle_fps_display;
 
-	if (!is_fps_shown) {
-		registry.remove_all_components_of(fps_display);
-	}
-
-	// Calculate fps of the previos interval
-	accumulated_time_for_fps += elapsed_ms_since_last_update;
-	frame_count++;
-	if (accumulated_time_for_fps >= FPS_UPDATE_INTERVAL_MS) {
-		fps_prev_interval = ((float)frame_count) / (accumulated_time_for_fps / 1000.f);
-		accumulated_time_for_fps = 0.f;
-		frame_count = 0;
-		is_fps_changes = true;
-	}
-
-	if (is_fps_shown && is_fps_changes) {
-		registry.remove_all_components_of(fps_display);
-		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
-			FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
-		is_fps_changes = false;
-	}
-
-	if (score_system->get_score() != prev_points) {
-		registry.remove_all_components_of(points_display);
-		points_display = createText("Points: " + std::to_string(score_system->get_score()),
-			POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
-		prev_points = score_system->get_score();
-	}
-	
-	if (registry.survivables.has(player)
-	&& (registry.survivables.get(player).health != player_prev_health
-	|| registry.survivables.get(player).max_health != player_prev_max_health)) {
-		registry.remove_all_components_of(player_health_display);
-		if (registry.survivables.get(player).health >= 0.0f && player_prev_health > 0.0f) {
-			player_health_display = createText("Player HP: " +
-				std::to_string((int)registry.survivables.get(player).health) + "/" +
-				std::to_string((int)registry.survivables.get(player).max_health),
-				PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
-		} else {
-			// Handle case when player health drops to 0 or below
-			player_health_display = createText("Player HP: 0/" +
-				std::to_string((int)registry.survivables.get(player).max_health),
-				PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
-		}
-		player_prev_health = registry.survivables.get(player).health;
-		player_prev_max_health = registry.survivables.get(player).max_health;
-	}
-
-	// Update Enemy HP labels at fixed intervals
-	if (accumulated_time_for_enemy_HP >= ENEMY_HP_LABEL_UPDATE_INTERVAL_MS) {
-		// Remove labels for dead or invalid enemies
-		for (int i = (int)registry.enemyHPLabels.size() - 1; i >= 0; --i) {
-			Entity label_entity = registry.enemyHPLabels.entities[i];
-			const EnemyHPLabel& hpLabel = registry.enemyHPLabels.components[i];
-			Entity enemy = hpLabel.enemy;
-
-			// Remove label if enemy is dead or doesn't have essential components
-			if (!registry.motions.has(enemy) || !registry.survivables.has(enemy)) {
-				registry.remove_all_components_of(label_entity);
-			}
-		}
-		
-		// <Enemy Entity ID, its HP Label Entity>
-		std::unordered_map<unsigned int, Entity> enemy_to_label;
-		for (size_t i = 0; i < registry.enemyHPLabels.size(); ++i) {
-			Entity label_entity = registry.enemyHPLabels.entities[i];
-			const EnemyHPLabel& hpLabel = registry.enemyHPLabels.components[i];
-			enemy_to_label[(unsigned int)hpLabel.enemy] = label_entity;
-		}
-
-		// Update or create labels for all valid enemies
-		for (Entity enemy : registry.deadlys.entities) {
-			if (!registry.motions.has(enemy) || !registry.survivables.has(enemy)) continue;
-
-			const Survivable& survivable = registry.survivables.get(enemy);
-			std::string hp_text = "HP: " + std::to_string((int)survivable.health) + 
-			                      "/" + std::to_string((int)survivable.max_health);
-
-			auto it = enemy_to_label.find((unsigned int) enemy);
-			if (it != enemy_to_label.end()) {
-				// Update existing HP label
-				Entity label = it->second;
-				Text& text = registry.texts.get(label);
-				if (text.content != hp_text) {
-					text.content = hp_text;
-				}
-				
-				// Remove flicker effect
-				if (registry.flickerOpacities.has(label)) {
-					registry.flickerOpacities.remove(label);
-				}
-			} else {
-				// Create new HP label
-				const Motion& motion = registry.motions.get(enemy);
-				Entity label = createText(
-					hp_text,
-					motion.position + ENEMY_HP_LABEL_OFFSET,
-					ENEMY_HP_LABEL_SIZE,
-					ENEMY_HP_LABEL_COLOR,
-					true
-				);
-
-				// Mark owner
-				EnemyHPLabel& hpLabel = registry.enemyHPLabels.emplace(label);
-				hpLabel.enemy = enemy;
-
-				// Attach to enemy
-				Attach& attach = registry.attaches.emplace(label);
-				attach.parent = enemy;
-				attach.local_offset = ENEMY_HP_LABEL_OFFSET;
-				attach.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
-				attach.inherit_position = true;
-				attach.inherit_angle = false;
-			}
-		}
-
-		accumulated_time_for_enemy_HP = 0.f;
-	}
-
-	accumulated_time_for_enemy_HP += elapsed_ms_since_last_update;
+	// Update HUD
+	hud_system->update(elapsed_ms_since_last_update, player, score_system);
 	return true;
 }
 
@@ -520,26 +390,8 @@ void WorldSystem::restart_game() {
 	player_gunPoint.position = PLAYER_GUNPOINT_OFFSET;
 	player_gunPoint.angle = 0.f;
 
-	if (is_fps_shown) {
-		registry.remove_all_components_of(fps_display);
-		fps_display = createText("FPS: " + std::to_string((int)fps_prev_interval),
-			FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
-	}
-
-	shell_type_display = createText("Shell Type: AP",
-		SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
-
-	prev_points = 0;
-
-	points_display = createText("Points: 0",
-		POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
-
-	player_prev_health = registry.survivables.get(player).health;
-	player_prev_max_health = registry.survivables.get(player).max_health;
-
-	player_health_display = createText(
-		"Player HP: " + std::to_string((int)player_prev_health) + "/" + std::to_string((int)player_prev_max_health),
-		PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+	// Initialize HUD
+	hud_system->initialize_hud(player, score_system);
 }
 
 // Compute collisions between entities
@@ -717,44 +569,48 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// Shell switching for player
 	if (action == GLFW_PRESS && registry.players.has(player)) {
+		ShellType new_shell_type = ShellType::AP;
+		bool shell_changed = false;
+		
 		if (key == GLFW_KEY_1) {
 			// Switch to AP
-			Weapon ap_weapon = WeaponPrototypes::create_weapon(ShellType::AP);
+			new_shell_type = ShellType::AP;
+			Weapon ap_weapon = WeaponPrototypes::create_weapon(new_shell_type);
 			if (registry.weapons.has(player)) {
 				registry.weapons.get(player) = ap_weapon;
 			} else {
 				registry.weapons.emplace(player, ap_weapon);
 			}
 			printf("Switched to AP shells\n");
-			registry.remove_all_components_of(shell_type_display);
-			shell_type_display = createText("Shell Type: AP",
-				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
+			shell_changed = true;
 		}
 		else if (key == GLFW_KEY_2) {
 			// Switch to HE
-			Weapon he_weapon = WeaponPrototypes::create_weapon(ShellType::HE);
+			new_shell_type = ShellType::HE;
+			Weapon he_weapon = WeaponPrototypes::create_weapon(new_shell_type);
 			if (registry.weapons.has(player)) {
 				registry.weapons.get(player) = he_weapon;
 			} else {
 				registry.weapons.emplace(player, he_weapon);
 			}
 			printf("Switched to HE shells\n");
-			registry.remove_all_components_of(shell_type_display);
-			shell_type_display = createText("Shell Type: HE",
-				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
+			shell_changed = true;
 		}
 		else if (key == GLFW_KEY_3) {
-		// Switch to Bullet
-		Weapon bullet_weapon = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		if (registry.weapons.has(player)) {
+			// Switch to Bullet
+			new_shell_type = ShellType::Bullet;
+			Weapon bullet_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+			if (registry.weapons.has(player)) {
 				registry.weapons.get(player) = bullet_weapon;
 			} else {
 				registry.weapons.emplace(player, bullet_weapon);
 			}
 			printf("Switched to Bullet shells\n");
-			registry.remove_all_components_of(shell_type_display);
-			shell_type_display = createText("Shell Type: Bullet",
-				SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, SHELL_TYPE_LABEL_COLOR, true);
+			shell_changed = true;
+		}
+		
+		if (shell_changed) {
+			hud_system->update_shell_type_display(new_shell_type);
 		}
 	}
 }
@@ -801,30 +657,6 @@ void WorldSystem::switch_to_basic_mode() {
 		return;
 	Motion& motion = registry.motions.get(player);
 	motion.drag_coef = player_drag_coef;
-}
-
-Entity WorldSystem::createText(const std::string& content, vec2 position, float scale, vec3 color, bool centered) {
-	Entity text_entity = Entity();
-
-	// Add motion component
-	Motion& motion = registry.motions.emplace(text_entity);
-	motion.position = position;
-	motion.scale = { scale, scale };
-
-	// Add text component
-	Text& text = registry.texts.emplace(text_entity);
-	text.content = content;
-	text.color = color;
-	text.scale = scale;
-	text.centered = centered;
-
-	// Add render request
-	RenderRequest& render_request = registry.renderRequests.emplace(text_entity);
-	render_request.used_texture = TEXTURE_ASSET_ID::FONT_ATLAS;
-	render_request.used_effect = EFFECT_ASSET_ID::TEXT;
-	render_request.used_geometry = GEOMETRY_BUFFER_ID::TEXT_QUAD;
-
-	return text_entity;
 }
 
 // Helper
