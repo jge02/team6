@@ -183,6 +183,12 @@ void RenderSystem::initializeGlGeometryBuffers()
 
 	// Counterclockwise as it's the default opengl front winding direction.
 	const std::vector<uint16_t> textured_indices = { 0, 3, 1, 1, 3, 2 };
+	
+	// Store vertex data in the Mesh struct for collision detection
+	meshes[(int)GEOMETRY_BUFFER_ID::SPRITE].vertices = textured_vertices;
+	meshes[(int)GEOMETRY_BUFFER_ID::SPRITE].vertex_indices = textured_indices;
+	meshes[(int)GEOMETRY_BUFFER_ID::SPRITE].original_size = {1.0f, 1.0f};
+	
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SPRITE, textured_vertices, textured_indices);
 
 	////////////////////////

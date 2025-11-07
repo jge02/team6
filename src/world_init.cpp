@@ -6,11 +6,12 @@
 using namespace GameConfig;
 
 // Helper function to attach a mesh bounding box to an entity
-void attachMeshBoundingBox(Entity entity, const Mesh& mesh)
+void attachMeshBoundingBox(Entity entity, const Mesh& mesh, float mass = GameConfig::DFLT_MASS)
 {
 	if (mesh.vertices.size() > 0 && mesh.vertex_indices.size() > 0)
 	{
 		MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+		bbox.mass = mass;
 		registry.meshBoundingBoxes.emplace(entity, bbox);
 		registry.aabb.emplace(entity);
 	}
@@ -48,6 +49,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	bbox.mass = PLAYER_MASS;
 	registry.meshBoundingBoxes.emplace(entity, bbox);
 	registry.aabb.emplace(entity);
 	
@@ -84,6 +86,16 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	
 	// Attach mesh bounding box for collision detection
 	attachMeshBoundingBox(entity, mesh);
+	
+	// Shrink the bounding box
+	if (registry.meshBoundingBoxes.has(entity)) {
+		MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
+		float shrink_factor = 0.5f; // Shrink factor
+		for (Edge& edge : bbox.edges) {
+			edge.vertices.first *= shrink_factor;
+			edge.vertices.second *= shrink_factor;
+		}
+	}
 	
 	registry.renderRequests.insert(
 		entity,
@@ -156,6 +168,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	bbox.mass = ENEMY_MASS;
 	registry.meshBoundingBoxes.emplace(entity, bbox);
 	registry.aabb.emplace(entity);
 	
@@ -221,6 +234,7 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 
 	// Mesh Bounding Box (for collision detection)
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	bbox.mass = ENEMY_MASS;
 	registry.meshBoundingBoxes.emplace(entity, bbox);
 	registry.aabb.emplace(entity);
 
@@ -275,6 +289,7 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 
 	// Attach mesh bounding box for collision detection using textured mesh
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	bbox.mass = ENEMY_MASS;
 	registry.meshBoundingBoxes.emplace(entity, bbox);
 	registry.aabb.emplace(entity);
 
@@ -397,7 +412,7 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 	shell.last_ricochet_edge_index = -1;
 	
 	// Attach mesh bounding box for collision detection
-	attachMeshBoundingBox(entity, mesh);
+	attachMeshBoundingBox(entity, mesh, SHELL_MASS);
 
 	registry.renderRequests.insert(
 		entity,

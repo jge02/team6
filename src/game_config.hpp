@@ -172,6 +172,19 @@ namespace GameConfig {
         const float WARSHIP_SMOOTH_ALPHA = 0.4f;
     }
 
+    // ========== Collision Physics Config ==========
+    const float SPATIAL_HASH_CELL_SIZE = 100.0f;
+    const float DFLT_BOUNCINESS_COEF = 0.3f;      // [0, 1]: 0 = inelastic, 1 = elastic
+    const float DFLT_FRICTION_COEF = 0.1f;
+    const float DFLT_MASS = 1.0f;
+    const float SHELL_MASS = 0.1f;
+    const float PLAYER_MASS = 2.0f;
+    const float ENEMY_MASS = 5.0f;
+    
+    // Continuous Collision Detection params
+    const int MAX_CCD_ITERATIONS = 5;             // Newton's method iterations
+    const float CCD_EPSILON = 0.001f;             // Convergence threshold
+
     // ========== Tutorial Config ==========
     namespace Tutorial {
         // Player starting position in tutorial
