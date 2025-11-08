@@ -139,6 +139,15 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		bm.dmg_forward_ratio = GameConfig::DMG_TO_BOSS_WHEN_HIT_MODULE;
 		registry.bossmodules.emplace(mod, bm);
 
+		// Module flicker (breathing glow) 
+		FlickerOpacity& flk = registry.flickerOpacities.emplace(mod);
+		flk.period_ms = 900.f + 80.f * (i % 3);  
+		flk.minimum_alpha = 0.5f;                
+		flk.maximum_alpha = 1.0f;                  
+		flk.enabled = true;
+		flk.alpha = flk.maximum_alpha;      
+
+
 		// Attach module on boss
 		Attach at;
 		at.parent = entity;
