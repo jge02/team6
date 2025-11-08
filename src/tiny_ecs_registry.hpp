@@ -49,6 +49,9 @@ public:
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
 
+	ComponentContainer<Boss> bosses;
+	ComponentContainer<BossModule> bossmodules;
+
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -90,6 +93,9 @@ public:
 		registry_list.push_back(&tutorialTargets);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
+		registry_list.push_back(&bosses);
+		registry_list.push_back(&bossmodules);
+
 	}
 
 	void clear_all_components() {

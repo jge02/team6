@@ -341,6 +341,9 @@ void WorldSystem::restart_game() {
 	// Reset score
 	score_system->reset_score();
 
+	// Reset BOSS cycle
+	spawning_system->reset_boss_cycle();
+
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");

@@ -3,6 +3,7 @@
 #include "render_system.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
+#include "components.hpp" 
 #include <cmath>
 
 using namespace GameConfig;
@@ -14,11 +15,52 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     , next_fish_spawn(0.f)
     , next_helgedog_spawn(0.f)
     , rng(rng)
-    , uniform_dist(0.f, 1.f) {
+    , uniform_dist(0.f, 1.f)
+    , is_boss_fight(false)
+    , boss_spawned_this_cycle(false)
+    , next_boss_threshold(BOSS_TRIGGER_SCORE)
+    , current_boss()              
+{
 }
+
+// get player's score
+int SpawningSystem::get_player_score() const {
+    if (!registry.players.entities.empty()) {
+        Entity player = registry.players.entities[0];
+        if (registry.players.has(player)) {
+            return registry.players.get(player).score;
+        }
+    }
+    return 0;
+}
+
+// return whether BOSS is alive or not
+bool SpawningSystem::is_boss_alive() const {
+    if (!registry.survivables.has(current_boss))
+        return false;
+    return registry.survivables.get(current_boss).health > 0;
+}
+
 
 void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed,
                                       float window_width, float window_height) {
+
+    if (is_boss_fight) {
+        if (is_boss_alive()) return; // BOSS Fight only have BOSS, No cruisers
+
+        is_boss_fight = false;          // close BOSS mode when boss is dead
+        boss_spawned_this_cycle = false;
+        next_boss_threshold += 100;
+        current_boss = Entity();
+    }
+
+    // Check wheher should move to BOSS fight
+     int score = get_player_score();
+     if (!boss_spawned_this_cycle && score >= next_boss_threshold) {
+         spawn_boss(renderer, window_width);
+         return; 
+     }
+   
     spawn_cruisers(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_fish(elapsed_ms, renderer, current_speed, window_width, window_height);
 	spawn_helldog(elapsed_ms, renderer, current_speed, window_width, window_height);
@@ -99,4 +141,12 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
             motion.angle = -M_PI / 2.0f;
         }
     }
+}
+
+void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
+    if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
+    current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION));
+    boss_spawned_this_cycle = true;
+    is_boss_fight = true; 
+    printf("BOSS FIGHT!\n");
 }

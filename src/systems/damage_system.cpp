@@ -240,6 +240,16 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		if (shell.owner == target_entity) {
 			continue;
 		}
+
+		// BOSS's module only hit player (no self hitting)
+		if (registry.bossmodules.has(shell.owner)) {
+			if (!registry.players.has(target_entity)) {
+				if (registry.motions.has(shell_entity)) {
+					Motion& sm = registry.motions.get(shell_entity);
+				}
+				continue; 
+			}
+		}
 		
 		// Clear last ricochet state if colliding with a different entity
 		if (shell.last_ricochet_entity != target_entity) {
@@ -260,6 +270,65 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		
 		bool penetrated = is_penetrated(shell_entity, target_entity, incident_angle_deg);
 		float damage = calc_shell_damage(shell, penetrated);
+
+		// handle Boss damage
+		if (damage > 0.0f && registry.bosses.has(target_entity)) {
+			// hit Boss main body
+			int dmg_boss = (int)(damage * GameConfig::DMG_TO_BOSS_WHEN_HIT_BOSS);
+			if (dmg_boss > 0 && registry.survivables.has(target_entity)) {
+				Survivable& s = registry.survivables.get(target_entity);
+				s.health -= dmg_boss;
+				if (s.health <= 0) {
+					handle_entity_death(target_entity, audio_system, score_system);
+				}
+				else {
+					if (audio_system) audio_system->play_sound("hit_shell");
+				}
+			}
+			else {
+				if (audio_system) audio_system->play_sound("block_shell", 1.2f);
+			}
+			registry.remove_all_components_of(shell_entity);
+			continue; 
+		}
+
+		if (damage > 0.0f && registry.bossmodules.has(target_entity)) {
+			// hit Boss's module
+			const BossModule& bm = registry.bossmodules.get(target_entity);
+
+			// BOSS's module get 100% hurt
+			int dmg_module = (int)(damage * GameConfig::DMG_TO_MODULE_WHEN_HIT_MODULE);
+			bool module_died_now = false;
+			if (dmg_module > 0 && registry.survivables.has(target_entity)) {
+				Survivable& ms = registry.survivables.get(target_entity);
+				ms.health -= dmg_module;
+				if (ms.health <= 0) {
+					handle_entity_death(target_entity, audio_system, score_system);
+					module_died_now = true;
+				}
+				else {
+					if (audio_system) audio_system->play_sound("hit_shell");
+				}
+			}
+
+			// BOSS's main body get dmg_forward_ratio% hurt
+			if (bm.boss && registry.survivables.has(bm.boss)) {
+				int dmg_boss = (int)(damage * glm::max(0.f, bm.dmg_forward_ratio));
+				if (dmg_boss > 0) {
+					Survivable& bs = registry.survivables.get(bm.boss);
+					bs.health -= dmg_boss;
+					if (bs.health <= 0) {
+						handle_entity_death(bm.boss, audio_system, score_system);
+					}
+					else {
+						if (audio_system && !module_died_now) audio_system->play_sound("hit_shell");
+					}
+				}
+			}
+			registry.remove_all_components_of(shell_entity);
+			continue; 
+		}
+
 		// Apply damage
 		if (damage > 0.0f) {
 		
@@ -334,6 +403,9 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		} else {
 			registry.colors.emplace(player, PLAYER_DEATH_COLOR);
 		}
+		if (registry.players.has(player)) {
+			registry.players.get(player).score = 0;
+		}
 	}
 }
 
@@ -355,9 +427,30 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 		}
 	}
 
-	registry.remove_all_components_of(enemy);
+	unsigned int points = 1; 
+	if (registry.enemies.has(enemy)) {
+		const Enemy& e = registry.enemies.get(enemy);
+		switch (e.type) {
+		case EnemyType::HELLDOG: points = HELLDOG_SCORE; break;
+		case EnemyType::CRUISER: points = CRUISER_SCORE; break;
+		case EnemyType::BOSS: points = BOSS_SCORE; break;
+		case EnemyType::BOSS_MODULE: points = BOSS_MODULE_SCORE; break;
+		default: points = 1; break;
+			// }
+		}
+	
+		registry.remove_all_components_of(enemy);
 
-	if (!in_tutorial) {
-		score_system->add_points(1);
+		if (!in_tutorial) {
+			if (!registry.players.entities.empty()) {
+				Entity player = registry.players.entities[0];
+				if (registry.players.has(player)) {
+					registry.players.get(player).score += points;
+				}
+			}
+			if (score_system) {
+				score_system->add_points(points);
+			}
+		}
 	}
 }

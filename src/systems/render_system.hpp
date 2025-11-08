@@ -29,7 +29,8 @@ class RenderSystem {
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BULLET_1, mesh_path("bullet_1.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::HELLDOG, mesh_path("helldog.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::CRUISER_1, mesh_path("cruiser_1.obj")),
-		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::PLAYER_1, mesh_path("player_1.obj"))
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::PLAYER_1, mesh_path("player_1.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_1_MAIN_BODY, mesh_path("boss_1_main_body.obj"))
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators.
@@ -45,7 +46,9 @@ class RenderSystem {
 			textures_path("bullet_2.png"),
 			textures_path("flame_1.png"),
 			"",// Font atlas will be generated programmatically
-			textures_path("helgedog.png")
+			textures_path("helgedog.png"),
+			textures_path("boss_1_main_body.png"),
+			textures_path("boss_1_module_1.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
