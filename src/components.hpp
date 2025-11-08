@@ -122,6 +122,7 @@ struct Edge {
 struct MeshBoundingBox {
 	std::vector<Edge> edges; // Edges forming the collision mesh boundary
 	bool is_active = true;   // Whether mesh collision detection is active
+	float mass = GameConfig::DFLT_MASS; // Mass for collision physics resolution
 };
 
 // AABB rectangle generated/updating from its MeshBoundingBox

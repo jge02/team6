@@ -1,6 +1,94 @@
 // internal
 #include "physics_system.hpp"
 #include "world_init.hpp"
+#include "game_config.hpp"
+#include <unordered_map>
+#include <cmath>
+
+using namespace GameConfig;
+
+// Transform a 2D point from local space to world space using motion data
+vec2 transformPoint2D(const vec2& localPoint, const Motion& motion);
+
+// Spatial hash helper structure
+struct SpatialHash {
+	std::unordered_map<int64_t, std::vector<Entity>> grid;
+	
+	// Hash function for 2D grid coordinates
+	static int64_t hash_coords(int x, int y) {
+		return ((int64_t) x << 32) | ((int64_t) y & 0xFFFFFFFF);
+	}
+	
+	// Get cell coordinates for a position
+	static void get_cell(const vec2& pos, int& out_x, int& out_y) {
+		out_x = (int) floor(pos.x / SPATIAL_HASH_CELL_SIZE);
+		out_y = (int) floor(pos.y / SPATIAL_HASH_CELL_SIZE);
+	}
+	
+	void clear() {
+		grid.clear();
+	}
+	
+	// Insert entity into spatial hash based on its mesh vertices (more precise than AABB)
+	void insert(Entity entity, const Motion& motion, const MeshBoundingBox& meshBB) {
+		int min_x = std::numeric_limits<int>::max();
+		int min_y = std::numeric_limits<int>::max();
+		int max_x = std::numeric_limits<int>::lowest();
+		int max_y = std::numeric_limits<int>::lowest();
+		
+		// Transform all mesh vertices to world space and find cell bounds
+		for (const Edge& edge : meshBB.edges) {
+			vec2 v0_world = transformPoint2D(edge.vertices.first, motion);
+			vec2 v1_world = transformPoint2D(edge.vertices.second, motion);
+			
+			int cell_x0, cell_y0, cell_x1, cell_y1;
+			get_cell(v0_world, cell_x0, cell_y0);
+			get_cell(v1_world, cell_x1, cell_y1);
+			
+			min_x = std::min(min_x, std::min(cell_x0, cell_x1));
+			min_y = std::min(min_y, std::min(cell_y0, cell_y1));
+			max_x = std::max(max_x, std::max(cell_x0, cell_x1));
+			max_y = std::max(max_y, std::max(cell_y0, cell_y1));
+		}
+		
+		// Insert into all cells that the mesh overlaps
+		for (int x = min_x; x <= max_x; ++x) {
+			for (int y = min_y; y <= max_y; ++y) {
+				int64_t key = hash_coords(x, y);
+				grid[key].push_back(entity);
+			}
+		}
+	}
+	
+	// Query potential collisions for an entity
+	void query(const AxisAlignedBoundingBox& aabb, std::vector<Entity>& out_entities) {
+		int min_x, min_y, max_x, max_y;
+		get_cell(aabb.min, min_x, min_y);
+		get_cell(aabb.max, max_x, max_y);
+		
+		// Check all cells that the AABB overlaps
+		for (int x = min_x; x <= max_x; ++x) {
+			for (int y = min_y; y <= max_y; ++y) {
+				int64_t key = hash_coords(x, y);
+				auto it = grid.find(key);
+				if (it != grid.end()) {
+					for (Entity e : it->second) {
+						out_entities.push_back(e);
+					}
+				}
+			}
+		}
+	}
+};
+
+// Get entity mass from its MeshBoundingBox component
+// Returns default mass if entity doesn't have a MeshBoundingBox
+float get_entity_mass(Entity entity) {
+	if (registry.meshBoundingBoxes.has(entity)) {
+		return registry.meshBoundingBoxes.get(entity).mass;
+	}
+	return DFLT_MASS;
+}
 
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
@@ -96,90 +184,269 @@ bool collidesAABB(const AxisAlignedBoundingBox& aabb1, const AxisAlignedBounding
 	return x_overlap && y_overlap;
 }
 
-// 2D Mesh-based collision detection using edges
-// Handles multiple simultaneous collisions by selecting the best collision normal
-bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
-                      const Motion& motion2, const MeshBoundingBox& bbox2,
-                      std::pair<vec2, vec2>& collision_normals,
-                      int& edge_index1, int& edge_index2)
+// Project a polygon onto an axis and return the min/max projection values
+void project_polygon(const std::vector<vec2>& vertices, const vec2& axis, float& min_proj, float& max_proj)
+{
+	min_proj = max_proj = glm::dot(vertices[0], axis);
+	
+	for (size_t i = 1; i < vertices.size(); ++i) {
+		float proj = glm::dot(vertices[i], axis);
+		if (proj < min_proj) min_proj = proj;
+		if (proj > max_proj) max_proj = proj;
+	}
+}
+
+// Separating Axis Theorem (SAT) collision detection for convex polygons
+// Returns true if collision detected, fills collision_info with MTV (Minimum Translation Vector)
+bool collides_SAT(const Motion& motion1, const MeshBoundingBox& bbox1,
+                  const Motion& motion2, const MeshBoundingBox& bbox2,
+                  vec2& mtv_direction, float& mtv_magnitude)
 {
 	if (!bbox1.is_active || !bbox2.is_active)
 		return false;
 	
-	// Pre-compute relative velocity once for priority calculations
-	const vec2 relative_velocity = motion1.velocity - motion2.velocity;
-	const float rel_vel_length_sq = glm::dot(relative_velocity, relative_velocity);
-	const bool has_relative_motion = (rel_vel_length_sq > 0.000001f);
-	vec2 rel_vel_dir(0.0f);
+	// Transform all vertices to world space
+	std::vector<vec2> vertices1, vertices2;
+	vertices1.reserve(bbox1.edges.size());
+	vertices2.reserve(bbox2.edges.size());
 	
-	if (has_relative_motion) {
-		rel_vel_dir = relative_velocity * glm::inversesqrt(rel_vel_length_sq);
+	for (const Edge& edge : bbox1.edges) {
+		vertices1.push_back(transformPoint2D(edge.vertices.first, motion1));
+	}
+	for (const Edge& edge : bbox2.edges) {
+		vertices2.push_back(transformPoint2D(edge.vertices.first, motion2));
 	}
 	
-	// Store all colliding edges to handle multiple simultaneous collisions
-	struct CollisionInfo {
-		int idx1;
-		int idx2;
-		vec2 normal1;
-		vec2 normal2;
-		float priority; // for picking the best collision, based on direction difference between normal and relative velocity
-	};
-	std::vector<CollisionInfo> collisions;
-	collisions.reserve(3); // Reserve space to avoid reallocation
+	float min_overlap = std::numeric_limits<float>::max();
+	vec2 min_axis(0.0f);
 	
-	// Test each edge from bbox1 against each edge from bbox2
-	int idx1 = 0;
-	for (const Edge& edge1 : bbox1.edges)
-	{
-		// Transform edge1 to world space
-		const vec2 e1_v0_world = transformPoint2D(edge1.vertices.first, motion1);
-		const vec2 e1_v1_world = transformPoint2D(edge1.vertices.second, motion1);
-		
-		int idx2 = 0;
-		for (const Edge& edge2 : bbox2.edges)
-		{
-			// Transform edge2 to world space
-			const vec2 e2_v0_world = transformPoint2D(edge2.vertices.first, motion2);
-			const vec2 e2_v1_world = transformPoint2D(edge2.vertices.second, motion2);
+	// Test all edge normals from both polygons as separating axes
+	auto test_axes = [&](const MeshBoundingBox& bbox, const Motion& motion) -> bool {
+		for (const Edge& edge : bbox.edges) {
+			// Get the normal in world space
+			vec2 axis = glm::normalize(transformVector2D(edge.normal, motion));
 			
-			// Check if edges intersect
-			if (segmentsIntersect(e1_v0_world, e1_v1_world, e2_v0_world, e2_v1_world))
-			{
-				// Transform normals to world space (normals are already normalized in local space)
-				const vec2 normal1_world = glm::normalize(transformVector2D(edge1.normal, motion1));
-				const vec2 normal2_world = glm::normalize(transformVector2D(edge2.normal, motion2));
-				
-				// Calculate priority: prefer normals that oppose the relative velocity
-				float priority = 0.0f;
-				if (has_relative_motion) {
-					// dot product: -1 (opposing) is best, +1 (same direction) is worst
-					priority = -glm::dot(rel_vel_dir, normal2_world);
-				}
-				
-				collisions.push_back({idx1, idx2, normal1_world, normal2_world, priority});
+			// Project both polygons onto this axis
+			float min1, max1, min2, max2;
+			project_polygon(vertices1, axis, min1, max1);
+			project_polygon(vertices2, axis, min2, max2);
+			
+			// Check for separation
+			float overlap1 = max1 - min2;
+			float overlap2 = max2 - min1;
+			
+			if (overlap1 <= 0 || overlap2 <= 0) {
+				// Found separating axis - no collision
+				return false;
 			}
-			idx2++;
+			
+			// Track the minimum overlap (MTV)
+			float overlap = std::min(overlap1, overlap2);
+			if (overlap < min_overlap) {
+				min_overlap = overlap;
+				min_axis = axis;
+				// Ensure MTV points from shape1 to shape2
+				vec2 center_diff = motion2.position - motion1.position;
+				if (glm::dot(center_diff, axis) < 0) {
+					min_axis = -axis;
+				}
+			}
 		}
-		idx1++;
+		return true;
+	};
+	
+	// Test axes from both shapes
+	if (!test_axes(bbox1, motion1)) return false;
+	if (!test_axes(bbox2, motion2)) return false;
+	
+	// No separating axis found - collision detected
+	mtv_direction = min_axis;
+	mtv_magnitude = min_overlap;
+	return true;
+}
+
+// Continuous Collision Detection using linear sweep
+// Returns the time of impact (0 to 1) or -1 if no collision
+float compute_time_of_impact(const Motion& motion1, const MeshBoundingBox& bbox1,
+                              const Motion& motion2, const MeshBoundingBox& bbox2,
+                              float step_seconds)
+{
+	// Quick check: if not moving relative to each other, skip CCD
+	vec2 relative_vel = motion1.velocity - motion2.velocity;
+	if (glm::length(relative_vel) < 0.001f) {
+		return -1.0f;
 	}
 	
-	// If no collisions found
-	if (collisions.empty()) {
+	// Use binary search to find time of impact
+	float t_min = 0.0f;
+	float t_max = 1.0f;
+	
+	for (int iter = 0; iter < MAX_CCD_ITERATIONS; ++iter) {
+		float t_mid = (t_min + t_max) * 0.5f;
+		
+		// Interpolate positions
+		Motion test_motion1 = motion1;
+		Motion test_motion2 = motion2;
+		test_motion1.position = motion1.prev_position + motion1.velocity * (t_mid * step_seconds);
+		test_motion2.position = motion2.prev_position + motion2.velocity * (t_mid * step_seconds);
+		
+		vec2 mtv_dir;
+		float mtv_mag;
+		bool colliding = collides_SAT(test_motion1, bbox1, test_motion2, bbox2, mtv_dir, mtv_mag);
+		
+		if (colliding) {
+			t_max = t_mid;
+		} else {
+			t_min = t_mid;
+		}
+		
+		if (t_max - t_min < CCD_EPSILON) {
+			break;
+		}
+	}
+	
+	return (t_min + t_max) * 0.5f;
+}
+
+// Collision physics resolution using impulse
+void resolve_collision(Motion& motion1, Motion& motion2, const vec2& collision_normal, 
+                       float tunneling_depth, Entity entity1, Entity entity2)
+{
+	float mass1 = get_entity_mass(entity1);
+	float mass2 = get_entity_mass(entity2);
+	
+	// Make shells and certain entities "infinitely" heavy when they shouldn't be affected
+	bool entity1_is_shell = registry.shells.has(entity1);
+	bool entity2_is_shell = registry.shells.has(entity2);
+	
+	// Check if either entity is an eatable
+	bool entity1_is_eatable = registry.eatables.has(entity1);
+	bool entity2_is_eatable = registry.eatables.has(entity2);
+	
+	// Shells and eatables don't get physically bounced by collision (handled by other systems)
+	if (entity1_is_shell || entity2_is_shell || entity1_is_eatable || entity2_is_eatable) {
+		return;
+	}
+	
+	// Calculate relative velocity
+	vec2 relative_velocity = motion1.velocity - motion2.velocity;
+	float vel_along_normal = glm::dot(relative_velocity, collision_normal);
+	
+	// Don't resolve if velocities are separating
+	if (vel_along_normal > 0) {
+		return;
+	}
+	
+	float bounciness_coef = DFLT_BOUNCINESS_COEF;
+	
+	// Calculate impulse scalar
+	float impulse_scalar = -(1.0f + bounciness_coef) * vel_along_normal;
+	impulse_scalar /= (1.0f / mass1 + 1.0f / mass2);
+	
+	// Apply impulse
+	vec2 impulse = impulse_scalar * collision_normal;
+	motion1.velocity += impulse / mass1;
+	motion2.velocity -= impulse / mass2;
+
+	// Positional correction to prevent tunneling (using tunneling depth)
+	const float percent = 0.4f; // tunneling percentage to correct
+	const float slop = 0.05f;   // tunneling allowance
+	vec2 correction = std::max(tunneling_depth - slop, 0.0f) / (1.0f / mass1 + 1.0f / mass2) * percent * collision_normal;
+	motion1.position += correction / mass1;
+	motion2.position -= correction / mass2;
+	
+	// Apply friction
+	// Tangent vector (perpendicular to normal)
+	vec2 tangent = relative_velocity - vel_along_normal * collision_normal;
+	float tangent_length = glm::length(tangent);
+	if (tangent_length > 0.001f) {
+		tangent = tangent / tangent_length;
+		
+		// Calculate friction impulse
+		float friction_impulse = -glm::dot(relative_velocity, tangent);
+		friction_impulse /= (1.0f / mass1 + 1.0f / mass2);
+		
+		// Clamp friction impulse (Coulomb's law)
+		friction_impulse = glm::clamp(friction_impulse, -abs(impulse_scalar) * DFLT_FRICTION_COEF, 
+		                               abs(impulse_scalar) * DFLT_FRICTION_COEF);
+		
+		// Apply friction impulse
+		vec2 friction = friction_impulse * tangent;
+		motion1.velocity += friction / mass1;
+		motion2.velocity -= friction / mass2;
+	}
+}
+
+// 2D Mesh-based collision detection using SAT (improved version)
+// Handles multiple simultaneous collisions by selecting the best collision normal
+bool collidesWithMesh(const Motion& motion1, const MeshBoundingBox& bbox1,
+                      const Motion& motion2, const MeshBoundingBox& bbox2,
+                      std::pair<vec2, vec2>& collision_normals,
+                      int& edge_index1, int& edge_index2,
+                      float& tunneling_depth)
+{
+	if (!bbox1.is_active || !bbox2.is_active)
+		return false;
+	
+	vec2 mtv_direction;
+	float mtv_magnitude;
+	
+	if (!collides_SAT(motion1, bbox1, motion2, bbox2, mtv_direction, mtv_magnitude)) {
 		return false;
 	}
 	
-	// Select the collision with the most opposing to velocity
-	const CollisionInfo* best = &collisions[0];
-	for (size_t i = 1; i < collisions.size(); ++i) {
-		if (collisions[i].priority > best->priority) {
-			best = &collisions[i];
+	// Store collision normals (MTV direction is the primary collision normal)
+	tunneling_depth = mtv_magnitude;
+
+	// Find the edges most aligned with the collision normal for damage system
+	edge_index1 = -1;
+	edge_index2 = -1;
+
+	vec2 best_normal_entity1 = mtv_direction;
+	vec2 best_normal_entity2 = -mtv_direction;
+	float max_dot1 = -1.0f;
+	float max_dot2 = -1.0f;
+
+	for (int i = 0; i < (int) bbox1.edges.size(); ++i) {
+		vec2 normal_world = transformVector2D(bbox1.edges[i].normal, motion1);
+		float len_sq = glm::dot(normal_world, normal_world);
+		if (len_sq < 0.0001f)
+			continue;
+		float len = sqrt(len_sq);
+		normal_world /= len;
+		float dot_val = glm::dot(normal_world, mtv_direction);
+		if (dot_val > 0.0001f && dot_val > max_dot1) {
+			max_dot1 = dot_val;
+			edge_index1 = i;
+			best_normal_entity1 = normal_world;
 		}
 	}
-	
-	// Store the best collision data
-	collision_normals = std::make_pair(best->normal1, best->normal2);
-	edge_index1 = best->idx1;
-	edge_index2 = best->idx2;
+
+	for (int i = 0; i < (int) bbox2.edges.size(); ++i) {
+		vec2 normal_world = transformVector2D(bbox2.edges[i].normal, motion2);
+		float len_sq = glm::dot(normal_world, normal_world);
+		if (len_sq < 0.0001f)
+			continue;
+		float len = sqrt(len_sq);
+		normal_world /= len;
+		float dot_val = glm::dot(normal_world, -mtv_direction);
+		if (dot_val > 0.0001f && dot_val > max_dot2) {
+			max_dot2 = dot_val;
+			edge_index2 = i;
+			best_normal_entity2 = normal_world;
+		}
+	}
+
+	// Fallback to opposite normals if aligned edges were not found
+	if (edge_index1 == -1) {
+		best_normal_entity1 = mtv_direction;
+	}
+	if (edge_index2 == -1) {
+		best_normal_entity2 = -best_normal_entity1;
+	}
+
+	collision_normals.first = best_normal_entity1;
+	collision_normals.second = best_normal_entity2;
 	
 	return true;
 }
@@ -208,13 +475,17 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto& motion_registry = registry.motions;
 	const float step_seconds = elapsed_ms / 1000.f;
 	
+	// Build spatial hash for broad-phase collision detection
+	SpatialHash spatial_hash;
+	
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
 		
-		// Store previous position before updating (for collision ricochet)
+		// Store previous position before updating (for collision ricochet and Continuous Collision Detection)
 		motion.prev_position = motion.position;
+		motion.prev_velocity = motion.velocity;
 		
 		// Update position
 		motion.position += motion.velocity * step_seconds;
@@ -224,26 +495,55 @@ void PhysicsSystem::step(float elapsed_ms)
 		{
 			const MeshBoundingBox& meshBB = registry.meshBoundingBoxes.get(entity);
 			updateAABBFromMesh(entity, motion, meshBB);
+			
+			// Insert into spatial hash using mesh vertices directly
+			spatial_hash.insert(entity, motion, meshBB);
 		}
 	}
 
-	// Check for collisions between all moving entities
-    ComponentContainer<Motion> &motion_container = registry.motions;
+	// Check for collisions using spatial hash acceleration structure
+	ComponentContainer<Motion> &motion_container = registry.motions;
+	
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
 		Motion& motion_i = motion_container.components[i];
 		Entity entity_i = motion_container.entities[i];
 		
-		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
-		for(uint j = i+1; j<motion_container.components.size(); j++)
+		// Skip if no AABB (can't use spatial hash)
+		if (!registry.aabb.has(entity_i)) {
+			continue;
+		}
+		
+		const AxisAlignedBoundingBox& aabb_i = registry.aabb.get(entity_i);
+		
+		// Query spatial hash for potential collisions
+		std::vector<Entity> potential_collisions;
+		spatial_hash.query(aabb_i, potential_collisions);
+		
+		// Check each potential collision
+		for (Entity entity_j : potential_collisions)
 		{
-			Motion& motion_j = motion_container.components[j];
-			Entity entity_j = motion_container.entities[j];
+			// Skip self-collision
+			if (entity_i == entity_j) {
+				continue;
+			}
+			
+			// Skip if already processed (only process each pair once)
+			if (entity_i >= entity_j) {
+				continue;
+			}
+			
+			if (!registry.motions.has(entity_j)) {
+				continue;
+			}
+			
+			Motion& motion_j = registry.motions.get(entity_j);
 			
 			bool collision_detected = false;
 			std::pair<vec2, vec2> collision_normals = std::make_pair(vec2(0), vec2(0));
 			int edge_index_i = -1;
 			int edge_index_j = -1;
+			float tunneling_depth = 0.0f;
 			
 			// Check if both entities have mesh bounding boxes
 			bool has_mesh_i = registry.meshBoundingBoxes.has(entity_i);
@@ -251,27 +551,18 @@ void PhysicsSystem::step(float elapsed_ms)
 			
 			if (has_mesh_i && has_mesh_j)
 			{
-				// Multi-step collision detection:
-				// AABB rectangle broad-phase
-				bool aabb_collision = false;
-				if (registry.aabb.has(entity_i) && registry.aabb.has(entity_j))
-				{
-					const AxisAlignedBoundingBox& aabb_i = registry.aabb.get(entity_i);
-					const AxisAlignedBoundingBox& aabb_j = registry.aabb.get(entity_j);
-					aabb_collision = collidesAABB(aabb_i, aabb_j);
-				}
-				else
-				{
-					// If AABB not available (should not happen, just in case), assume potential collision
-					aabb_collision = true;
-				}
+				// AABB broad-phase already passed (entity was in spatial hash query)
+				// precise SAT narrow-phase below:
+				MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
+				MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
+				collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, 
+				                                       collision_normals, edge_index_i, edge_index_j,
+				                                       tunneling_depth);
 				
-				// AABB collision detected -> mesh-mesh collision narrow-phase
-				if (aabb_collision)
-				{					
-					MeshBoundingBox& bbox_i = registry.meshBoundingBoxes.get(entity_i);
-					MeshBoundingBox& bbox_j = registry.meshBoundingBoxes.get(entity_j);
-					collision_detected = collidesWithMesh(motion_i, bbox_i, motion_j, bbox_j, collision_normals, edge_index_i, edge_index_j);
+				// If collision detected, apply physics resolution
+				if (collision_detected) {
+					resolve_collision(motion_i, motion_j, collision_normals.second, 
+					                  tunneling_depth, entity_i, entity_j);
 				}
 			}
 			else
