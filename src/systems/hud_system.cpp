@@ -12,13 +12,19 @@ HUDSystem::HUDSystem()
     , accumulated_fps_time(0.f)
     , current_fps(0.f)
     , frame_count(0)
-    , fps_display(Entity())
+    , dumb_fps_display(Entity())
+	, smart_fps_display(Entity())
     , previous_player_health(0.f)
     , previous_player_max_health(0.f)
-    , player_health_display(Entity())
+    , dumb_player_health_display(Entity())
+	, smart_player_health_display(Entity())
     , previous_points(0)
-    , points_display(Entity())
-    , shell_type_display(Entity())
+    , dumb_points_display(Entity())
+	, smart_points_display(Entity())
+    , dumb_shell_type_display(Entity())
+    , smart_shell_type_display_AP(Entity())
+    , smart_shell_type_display_HE(Entity())
+    , smart_shell_type_display_bullet(Entity())
     , accumulated_enemy_hp_time(0.f)
 {
 }
@@ -49,19 +55,27 @@ void HUDSystem::initialize_hud(Entity player, ScoreSystem* score_system) {
 
     // Initialize FPS display if enabled
     if (is_fps_shown) {
-        fps_display = create_text("FPS: " + std::to_string((int)current_fps),
-                                 FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
+        dumb_fps_display = create_text(DUMB_FPS_LABEL_PREFIX,
+                                 DUMB_FPS_LABEL_POS, DUMB_FPS_LABEL_SIZE, DUMB_FPS_LABEL_COLOR, true);
+
+        smart_fps_display = create_text(std::to_string((int)current_fps),
+			DUMB_FPS_LABEL_POS + SMART_FPS_LABEL_OFFSET, SMART_FPS_LABEL_SIZE, SMART_FPS_LABEL_COLOR, true);
     }
 
     // Initialize shell type display
-    shell_type_display = create_text("Shell Type: AP",
-                                    SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, 
-                                    SHELL_TYPE_LABEL_COLOR, true);
+    dumb_shell_type_display = create_text(DUMB_SHELL_TYPE_DISPLAY,
+                                    DUMB_SHELL_TYPE_LABEL_POS, DUMB_SHELL_TYPE_LABEL_SIZE, 
+                                    DUMB_SHELL_TYPE_LABEL_COLOR, true);
+
+    highlight_AP();
 
     // Initialize score display
     previous_points = 0;
-    points_display = create_text("Points: 0",
-                                POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
+    dumb_points_display = create_text(DUMB_POINTS_LABEL_PREFIX,
+                                DUMB_POINTS_LABEL_POS, DUMB_POINTS_LABEL_SIZE, DUMB_POINTS_LABEL_COLOR, true);
+
+    smart_points_display = create_text("0",
+		DUMB_POINTS_LABEL_POS + SMART_POINTS_LABEL_OFFSET, SMART_POINTS_LABEL_SIZE, SMART_POINTS_LABEL_COLOR, true);
 
     // Initialize player health display
     if (registry.survivables.has(player)) {
@@ -69,43 +83,45 @@ void HUDSystem::initialize_hud(Entity player, ScoreSystem* score_system) {
         previous_player_health = survivable.health;
         previous_player_max_health = survivable.max_health;
         
-        player_health_display = create_text(
-            "Player HP: " + std::to_string((int)survivable.health) + "/" + 
-            std::to_string((int)survivable.max_health),
-            PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+        dumb_player_health_display = create_text(
+            DUMB_PLAYER_HP_LABEL_PREFIX, DUMB_PLAYER_HP_LABEL_POS, DUMB_PLAYER_HP_LABEL_SIZE, DUMB_PLAYER_HP_LABEL_COLOR, true);
+
+        smart_player_health_display = create_text(std::to_string((int)survivable.health) + "/" +
+            std::to_string((int)survivable.max_health), DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET, SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR, true);
     }
 }
 
 void HUDSystem::update_shell_type_display(ShellType shell_type) {
-    registry.remove_all_components_of(shell_type_display);
-    
-    std::string shell_name;
+    registry.remove_all_components_of(smart_shell_type_display_AP);
+    registry.remove_all_components_of(smart_shell_type_display_HE);
+    registry.remove_all_components_of(smart_shell_type_display_bullet);
+
     switch (shell_type) {
         case ShellType::AP:
-            shell_name = "AP";
+            highlight_AP();
             break;
         case ShellType::HE:
-            shell_name = "HE";
+            highlight_HE();
             break;
         case ShellType::Bullet:
-            shell_name = "Bullet";
+            highlight_bullet();
             break;
         default:
-            shell_name = "Unknown";
+			// Unreachable
             break;
     }
     
-    shell_type_display = create_text("Shell Type: " + shell_name,
-                                    SHELL_TYPE_LABEL_POS, SHELL_TYPE_LABEL_SIZE, 
-                                    SHELL_TYPE_LABEL_COLOR, true);
+    //smart_shell_type_display_AP = 
 }
 
 void HUDSystem::toggle_fps_display() {
     is_fps_shown = !is_fps_shown;
     
     if (!is_fps_shown) {
-        registry.remove_all_components_of(fps_display);
-        fps_display = Entity();
+        registry.remove_all_components_of(dumb_fps_display);
+		registry.remove_all_components_of(smart_fps_display);
+        dumb_fps_display = Entity();
+		smart_fps_display = Entity();
     } else {
         fps_needs_update = true;
     }
@@ -113,15 +129,26 @@ void HUDSystem::toggle_fps_display() {
 
 // Clear all HUD elements
 void HUDSystem::clear_all() {
-    registry.remove_all_components_of(fps_display);
-    registry.remove_all_components_of(player_health_display);
-    registry.remove_all_components_of(points_display);
-    registry.remove_all_components_of(shell_type_display);
+    registry.remove_all_components_of(dumb_fps_display);
+	registry.remove_all_components_of(smart_fps_display);
+    registry.remove_all_components_of(dumb_player_health_display);
+	registry.remove_all_components_of(smart_player_health_display);
+    registry.remove_all_components_of(dumb_points_display);
+	registry.remove_all_components_of(smart_points_display);
+    registry.remove_all_components_of(dumb_shell_type_display);
+    registry.remove_all_components_of(smart_shell_type_display_AP);
+    registry.remove_all_components_of(smart_shell_type_display_HE);
+    registry.remove_all_components_of(smart_shell_type_display_bullet);
     
-    fps_display = Entity();
-    player_health_display = Entity();
-    points_display = Entity();
-    shell_type_display = Entity();
+    dumb_fps_display = Entity();
+	smart_fps_display = Entity();
+    dumb_player_health_display = Entity();
+    dumb_points_display = Entity();
+	smart_fps_display = Entity();
+    dumb_shell_type_display = Entity();
+    smart_shell_type_display_AP = Entity();
+    smart_shell_type_display_HE = Entity();
+    smart_shell_type_display_bullet = Entity();
 }
 
 // ========== Private Helpers ==========
@@ -140,9 +167,13 @@ void HUDSystem::update_fps_counter(float elapsed_ms) {
     
     // Update FPS display if shown and needs update
     if (is_fps_shown && fps_needs_update) {
-        registry.remove_all_components_of(fps_display);
-        fps_display = create_text("FPS: " + std::to_string(static_cast<int>(current_fps)),
-                                 FPS_LABEL_POS, FPS_LABEL_SIZE, FPS_LABEL_COLOR, true);
+		registry.remove_all_components_of(dumb_fps_display);
+        registry.remove_all_components_of(smart_fps_display);
+        dumb_fps_display = create_text(DUMB_FPS_LABEL_PREFIX,
+			DUMB_FPS_LABEL_POS, DUMB_FPS_LABEL_SIZE, DUMB_FPS_LABEL_COLOR, true);
+
+        smart_fps_display = create_text(std::to_string((int)current_fps),
+            DUMB_FPS_LABEL_POS + SMART_FPS_LABEL_OFFSET, SMART_FPS_LABEL_SIZE, SMART_FPS_LABEL_COLOR, true);
         fps_needs_update = false;
     }
 }
@@ -160,15 +191,14 @@ void HUDSystem::update_player_health_display(Entity player) {
         return;
     }
     
-    registry.remove_all_components_of(player_health_display);
+    registry.remove_all_components_of(smart_player_health_display);
     
     // Display health (clamp to 0 minimum)
     int display_health = static_cast<int>(std::max(0.f, survivable.health));
     int display_max_health = static_cast<int>(survivable.max_health);
     
-    player_health_display = create_text(
-        "Player HP: " + std::to_string(display_health) + "/" + std::to_string(display_max_health),
-        PLAYER_HP_LABEL_POS, PLAYER_HP_LABEL_SIZE, PLAYER_HP_LABEL_COLOR, true);
+    smart_player_health_display = create_text(std::to_string(display_health) + "/" +
+        std::to_string(display_max_health), DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET, SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR, true);
     
     previous_player_health = survivable.health;
     previous_player_max_health = survivable.max_health;
@@ -179,9 +209,10 @@ void HUDSystem::update_score_display(unsigned int score) {
         return;
     }
     
-    registry.remove_all_components_of(points_display);
-    points_display = create_text("Points: " + std::to_string(score),
-                                POINTS_LABEL_POS, POINTS_LABEL_SIZE, POINTS_LABEL_COLOR, true);
+	registry.remove_all_components_of(smart_points_display);
+
+    smart_points_display = create_text(std::to_string(score),
+        DUMB_POINTS_LABEL_POS + SMART_POINTS_LABEL_OFFSET, SMART_POINTS_LABEL_SIZE, SMART_POINTS_LABEL_COLOR, true);
     previous_points = score;
 }
 
@@ -227,7 +258,7 @@ void HUDSystem::update_or_create_enemy_labels() {
         }
         
         const Survivable& survivable = registry.survivables.get(enemy);
-        std::string hp_text = "HP: " + std::to_string(static_cast<int>(survivable.health)) + 
+        std::string hp_text = std::to_string(static_cast<int>(survivable.health)) + 
                              "/" + std::to_string(static_cast<int>(survivable.max_health));
         
         auto it = enemy_to_label.find(static_cast<unsigned int>(enemy));
@@ -267,6 +298,61 @@ void HUDSystem::update_or_create_enemy_labels() {
             attach.inherit_angle = false;
         }
     }
+}
+
+// TODO: Use the arrow image to replace "<=" for the following 3 functions
+inline void HUDSystem::highlight_AP()
+{
+    smart_shell_type_display_AP = create_text("AP <=", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_AP,
+        SMART_SHELL_TYPE_LABEL_SIZE_CURRENT,
+        SMART_SHELL_TYPE_LABEL_COLOR_CURRENT, true);
+
+    smart_shell_type_display_HE = create_text("HE", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_HE,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+
+    smart_shell_type_display_bullet = create_text("Bullet", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_BULLET,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+}
+
+inline void HUDSystem::highlight_HE()
+{
+    smart_shell_type_display_AP = create_text("AP", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_AP,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+
+    smart_shell_type_display_HE = create_text("HE <=", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_HE,
+        SMART_SHELL_TYPE_LABEL_SIZE_CURRENT,
+        SMART_SHELL_TYPE_LABEL_COLOR_CURRENT, true);
+
+    smart_shell_type_display_bullet = create_text("Bullet", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_BULLET,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+}
+
+inline void HUDSystem::highlight_bullet()
+{
+    smart_shell_type_display_AP = create_text("AP", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_AP,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+
+    smart_shell_type_display_HE = create_text("HE", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_HE,
+        SMART_SHELL_TYPE_LABEL_SIZE_OTHER,
+        SMART_SHELL_TYPE_LABEL_COLOR_OTHER, true);
+
+    smart_shell_type_display_bullet = create_text("Bullet <=", DUMB_SHELL_TYPE_LABEL_POS +
+        SMART_SHELL_TYPE_LABEL_OFFSET_BULLET,
+        SMART_SHELL_TYPE_LABEL_SIZE_CURRENT,
+        SMART_SHELL_TYPE_LABEL_COLOR_CURRENT, true);
 }
 
 // create text entity

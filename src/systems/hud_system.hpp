@@ -28,6 +28,12 @@ public:
      */
     void initialize_hud(Entity player, ScoreSystem* score_system);
 
+    void highlight_AP();
+
+    void highlight_HE();
+
+    void highlight_bullet();
+
     /**
      * Update shell type display
      * @param shell_type Current shell type
@@ -74,19 +80,25 @@ private:
     float accumulated_fps_time;
     float current_fps;
     int frame_count;
-    Entity fps_display;
+    Entity dumb_fps_display;
+	Entity smart_fps_display;
 
     // === Player Health Tracking ===
     float previous_player_health;
     float previous_player_max_health;
-    Entity player_health_display;
+    Entity dumb_player_health_display;
+	Entity smart_player_health_display;
 
     // === Score Tracking ===
     unsigned int previous_points;
-    Entity points_display;
+    Entity dumb_points_display;
+	Entity smart_points_display;
 
     // === Shell Type Display ===
-    Entity shell_type_display;
+    Entity dumb_shell_type_display;
+	Entity smart_shell_type_display_AP;
+    Entity smart_shell_type_display_HE;
+    Entity smart_shell_type_display_bullet;
 
     // === Enemy HP Labels ===
     float accumulated_enemy_hp_time;
