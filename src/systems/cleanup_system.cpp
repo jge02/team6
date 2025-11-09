@@ -103,7 +103,7 @@ void CleanupSystem::update_lightup_effects(float elapsed_ms)
 void CleanupSystem::update_invincible(float elapsed_ms) {
     for (Entity entity : registry.invincibles.entities) {
         Invincible& inv = registry.invincibles.get(entity);
-        if (inv.enabled) {
+        if (inv.enabled && !inv.permanent) {
             inv.timer_ms -= elapsed_ms;
             if (inv.timer_ms <= 0.f) {
                 inv.enabled = false;

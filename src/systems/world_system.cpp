@@ -613,6 +613,26 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			hud_system->update_shell_type_display(new_shell_type);
 		}
 	}
+	// Toggle permanent invincibility for player (for debugging)
+	if (key == GLFW_KEY_I && action == GLFW_PRESS && registry.players.has(player)) {
+	
+		if (!registry.invincibles.has(player))
+			registry.invincibles.emplace(player);
+
+		Invincible& inv = registry.invincibles.get(player);
+
+
+		inv.permanent = !inv.permanent;
+		inv.enabled = inv.permanent;
+
+		if (inv.permanent) {
+			printf("[DEBUG] Permanent Invincible Mode ON\n");
+		}
+		else {
+			printf("[DEBUG] Permanent Invincible Mode OFF\n");
+		}
+	}
+
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
