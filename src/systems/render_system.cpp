@@ -3,6 +3,7 @@
 #include "font_system.hpp"
 #include <SDL.h>
 #include <iostream>
+#include <algorithm>
 
 #include "tiny_ecs_registry.hpp"
 
@@ -439,11 +440,27 @@ void RenderSystem::draw()
 							  // sprites back to front
 	gl_has_errors();
 	mat3 projection_2D = createProjectionMatrix();
+	
+	// Sort entities by render layer (lower layer values render first, higher values render last)
+	std::vector<Entity> sorted_entities;
+	sorted_entities.reserve(registry.renderRequests.entities.size());
+	
+	for (Entity entity : registry.renderRequests.entities) {
+		if (registry.motions.has(entity)) {
+			sorted_entities.push_back(entity);
+		}
+	}
+	
+	// Sort by layer: entities without RenderLayer component default to layer 0
+	std::sort(sorted_entities.begin(), sorted_entities.end(), [](Entity a, Entity b) {
+		int layer_a = registry.renderLayers.has(a) ? registry.renderLayers.get(a).layer : 0;
+		int layer_b = registry.renderLayers.has(b) ? registry.renderLayers.get(b).layer : 0;
+		return layer_a < layer_b;
+	});
+	
 	// Draw all textured meshes that have a position and size component
-	for (Entity entity : registry.renderRequests.entities)
+	for (Entity entity : sorted_entities)
 	{
-		if (!registry.motions.has(entity))
-			continue;
 			
 		const RenderRequest& render_request = registry.renderRequests.get(entity);
 		

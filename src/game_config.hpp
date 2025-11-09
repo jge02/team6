@@ -13,6 +13,14 @@ namespace GameConfig {
     // ========== Window Config ==========
     const int WINDOW_WIDTH_PX = 1440;
     const int WINDOW_HEIGHT_PX = 850;
+    
+    // ========== Render Layer Config ==========
+    const int LAYER_BACKGROUND = -100;
+    const int LAYER_GAME_ENTITIES = 0;
+    const int LAYER_EFFECTS = 50;
+    const int LAYER_HUD = 100;
+    const int LAYER_ENEMY_HP_LABELS = 90;
+    
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
 	const int EFFECTS_VOLUME = 60; // 0 - 128
