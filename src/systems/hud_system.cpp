@@ -158,6 +158,7 @@ void HUDSystem::clear_all() {
     dumb_points_display = smart_points_display = Entity();
 
     shell_icon_ap = shell_icon_he = shell_icon_bullet = Entity();
+	popup = Entity();
 }
 
 // ========== Private Helpers ==========
