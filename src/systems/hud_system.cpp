@@ -100,7 +100,7 @@ void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSyste
             DUMB_PLAYER_HP_LABEL_PREFIX, DUMB_PLAYER_HP_LABEL_POS, DUMB_PLAYER_HP_LABEL_SIZE, DUMB_PLAYER_HP_LABEL_COLOR, true);
 
         smart_player_health_display = create_text(std::to_string((int)survivable.health) + "/" +
-            std::to_string((int)survivable.max_health), DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET, SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR, true);
+            std::to_string((int)survivable.max_health), DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET, SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR_NORMAL, true);
     }
 }
 
@@ -194,10 +194,18 @@ void HUDSystem::update_player_health_display(Entity player) {
     int display_health = static_cast<int>(std::max(0.f, survivable.health));
     int display_max_health = static_cast<int>(survivable.max_health);
 
-    smart_player_health_display = create_text(
-        std::to_string(display_health) + "/" + std::to_string(display_max_health),
-        DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET,
-        SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR, true);
+    if (survivable.health <= SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD * PLAYER_MAX_HEALTH) {
+        smart_player_health_display = create_text(
+            std::to_string(display_health) + "/" + std::to_string(display_max_health),
+            DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET,
+            SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR_LOW_HP, true);
+    }
+    else {
+        smart_player_health_display = create_text(
+            std::to_string(display_health) + "/" + std::to_string(display_max_health),
+            DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET,
+            SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR_NORMAL, true);
+    }
 
     previous_player_health = survivable.health;
     previous_player_max_health = survivable.max_health;
