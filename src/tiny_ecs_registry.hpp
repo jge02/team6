@@ -48,6 +48,8 @@ public:
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
+	ComponentContainer<DamageEvent> damageEvents;
+	ComponentContainer<DamagePopup> damagePopups;
 
 
 	// constructor that adds all containers for looping over them
@@ -90,6 +92,8 @@ public:
 		registry_list.push_back(&tutorialTargets);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
+		registry_list.push_back(&damageEvents);
+		registry_list.push_back(&damagePopups);
 	}
 
 	void clear_all_components() {

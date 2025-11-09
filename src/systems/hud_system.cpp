@@ -47,6 +47,8 @@ void HUDSystem::update(float elapsed_ms, Entity player, ScoreSystem* score_syste
 
     // Update enemy HP labels
     update_enemy_hp_labels(elapsed_ms);
+    process_damage_events();
+    update_damage_popups(elapsed_ms);
 }
 
 void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
@@ -379,4 +381,48 @@ void HUDSystem::select_shell_icon(Entity icon) {
     set_scale(shell_icon_bullet, SHELL_ICON_SIZE_OTHER);
 
     set_scale(icon, SHELL_ICON_SIZE_CURRENT);
+}
+
+void HUDSystem::process_damage_events() {
+    for (int i = (int)registry.damageEvents.size() - 1; i >= 0; --i) {
+        Entity damage_event_e = registry.damageEvents.entities[i];
+        DamageEvent& damage_event = registry.damageEvents.components[i];
+        if (damage_event.amount <= 0) { registry.damageEvents.remove(damage_event_e); continue; }
+        std::string text = std::string("-") + std::to_string(damage_event.amount);
+        vec2 start_pos = damage_event.position + vec2({0.f, -60.f});
+        Entity popup = create_text(text, start_pos, 1.2f, vec3({1.0f, 0.2f, 0.2f}), true);
+        if (registry.renderLayers.has(popup)) {
+            registry.renderLayers.get(popup).layer = LAYER_HUD;
+        }
+        registry.damagePopups.emplace(popup);
+        FlickerOpacity& damage_popup_flicker = registry.flickerOpacities.emplace(popup);
+        damage_popup_flicker.alpha = 1.0f;
+        damage_popup_flicker.minimum_alpha = 0.0f;
+        damage_popup_flicker.maximum_alpha = 1.0f;
+        damage_popup_flicker.enabled = false;
+        registry.damageEvents.remove(damage_event_e);
+    }
+}
+
+void HUDSystem::update_damage_popups(float elapsed_ms) {
+    for (int i = (int)registry.damagePopups.size() - 1; i >= 0; --i) {
+        Entity damage_popup_entity = registry.damagePopups.entities[i];
+        DamagePopup& damage_popup = registry.damagePopups.components[i];
+        if (registry.motions.has(damage_popup_entity)) {
+            Motion& m = registry.motions.get(damage_popup_entity);
+            m.position.y += damage_popup_rise_speed * (elapsed_ms / 1000.f);
+        }
+        if (registry.flickerOpacities.has(damage_popup_entity)) {
+            FlickerOpacity& damage_popup_flicker = registry.flickerOpacities.get(damage_popup_entity);
+            float alpha = glm::clamp(damage_popup.remaining_ms / 1500.f, 0.f, 1.f);
+            damage_popup_flicker.alpha = alpha;
+            damage_popup_flicker.minimum_alpha = alpha;
+            damage_popup_flicker.maximum_alpha = alpha;
+            damage_popup_flicker.enabled = false;
+        }
+        damage_popup.remaining_ms -= elapsed_ms;
+        if (damage_popup.remaining_ms <= 0.f) {
+            registry.remove_all_components_of(damage_popup_entity);
+        }
+    }
 }

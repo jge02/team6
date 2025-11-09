@@ -378,6 +378,15 @@ struct EnemyHPLabel {
 	Entity enemy; // owner
 };
 
+struct DamageEvent {
+	vec2 position{0,0};
+	int amount = 0;
+};
+
+struct DamagePopup {
+	float remaining_ms = 1500.f;
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture

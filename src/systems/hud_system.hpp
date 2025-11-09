@@ -55,6 +55,10 @@ private:
     void cleanup_invalid_enemy_labels();
     void update_or_create_enemy_labels();
 
+    // === Damage Popups ===
+    void process_damage_events();
+    void update_damage_popups(float elapsed_ms);
+
     // === Helper Methods ===
     Entity create_text(const std::string& content, vec2 position,
         float scale, vec3 color, bool centered);
@@ -93,4 +97,7 @@ private:
 
     // === Enemy HP Labels ===
     float accumulated_enemy_hp_time;
+
+    // === Damage Popups ===
+    float damage_popup_rise_speed = -50.f;
 };
