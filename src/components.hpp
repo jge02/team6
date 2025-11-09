@@ -50,6 +50,7 @@ struct Eatable
 
 struct Invincible {
 	bool enabled = false;           // currently invincible?
+	bool permanent = false;			//Invincible model 
 	float timer_ms = 0.f;           // time left in ms
 	float duration_ms = GameConfig::PLAYER_HIT_INVINCIBLE_TIME_MS;     // total invincibility duration
 };
