@@ -163,8 +163,12 @@ namespace GameConfig {
 	const float DUMB_PLAYER_HP_LABEL_SIZE = 1.4f;
 
 	const vec2 SMART_PLAYER_HP_LABEL_OFFSET = vec2({ 200.0f, 5.0f }); // Offset from bottom-left corner
-	const vec3 SMART_PLAYER_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+	const vec3 SMART_PLAYER_HP_LABEL_COLOR_NORMAL = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+    const vec3 SMART_PLAYER_HP_LABEL_COLOR_LOW_HP = vec3({ 0.9f, 0.1f, 0.0f }); // Red color when player's HP is low 
 	const float SMART_PLAYER_HP_LABEL_SIZE = 2.0f;
+
+    // TODO: Change the threshold to 0.1 in M4, after the attribute inflation is implemented
+    const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.34f; // Threshold to consider low HP
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
