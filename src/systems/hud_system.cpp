@@ -26,6 +26,7 @@ HUDSystem::HUDSystem()
     , shell_icon_he(Entity())
     , shell_icon_bullet(Entity())
     , accumulated_enemy_hp_time(0.f)
+	, popup(Entity())
 {
 }
 
@@ -47,8 +48,8 @@ void HUDSystem::update(float elapsed_ms, Entity player, ScoreSystem* score_syste
 
     // Update enemy HP labels
     update_enemy_hp_labels(elapsed_ms);
-    process_damage_events();
-    update_damage_popups(elapsed_ms);
+    process_popup_events();
+    update_popups(elapsed_ms);
 }
 
 void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
@@ -149,6 +150,8 @@ void HUDSystem::clear_all() {
     registry.remove_all_components_of(shell_icon_ap);
     registry.remove_all_components_of(shell_icon_he);
     registry.remove_all_components_of(shell_icon_bullet);
+
+    registry.remove_all_components_of(popup);
 
     dumb_fps_display = smart_fps_display = Entity();
     dumb_player_health_display = smart_player_health_display = Entity();
@@ -383,14 +386,21 @@ void HUDSystem::select_shell_icon(Entity icon) {
     set_scale(icon, SHELL_ICON_SIZE_CURRENT);
 }
 
-void HUDSystem::process_damage_events() {
+void HUDSystem::process_popup_events() {
     for (int i = (int)registry.damageEvents.size() - 1; i >= 0; --i) {
         Entity damage_event_e = registry.damageEvents.entities[i];
         DamageEvent& damage_event = registry.damageEvents.components[i];
-        if (damage_event.amount <= 0) { registry.damageEvents.remove(damage_event_e); continue; }
-        std::string text = std::string("-") + std::to_string(damage_event.amount);
+        if (damage_event.amount == 0) {
+            registry.damageEvents.remove(damage_event_e);
+            continue;
+        }
+        bool is_heal = damage_event.amount < 0;
+        int abs_amount = is_heal ? -damage_event.amount : damage_event.amount;
+        std::string sign = is_heal ? "+" : "-";
+        std::string text = sign + std::to_string(abs_amount);
         vec2 start_pos = damage_event.position + vec2({0.f, -60.f});
-        Entity popup = create_text(text, start_pos, 1.2f, vec3({1.0f, 0.2f, 0.2f}), true);
+        vec3 color = is_heal ? vec3({0.2f, 1.0f, 0.2f}) : vec3({1.0f, 0.2f, 0.2f});
+        Entity popup = create_text(text, start_pos, 1.2f, color, true);
         if (registry.renderLayers.has(popup)) {
             registry.renderLayers.get(popup).layer = LAYER_HUD;
         }
@@ -404,16 +414,16 @@ void HUDSystem::process_damage_events() {
     }
 }
 
-void HUDSystem::update_damage_popups(float elapsed_ms) {
+void HUDSystem::update_popups(float elapsed_ms) {
     for (int i = (int)registry.damagePopups.size() - 1; i >= 0; --i) {
-        Entity damage_popup_entity = registry.damagePopups.entities[i];
+        popup = registry.damagePopups.entities[i];
         DamagePopup& damage_popup = registry.damagePopups.components[i];
-        if (registry.motions.has(damage_popup_entity)) {
-            Motion& m = registry.motions.get(damage_popup_entity);
+        if (registry.motions.has(popup)) {
+            Motion& m = registry.motions.get(popup);
             m.position.y += damage_popup_rise_speed * (elapsed_ms / 1000.f);
         }
-        if (registry.flickerOpacities.has(damage_popup_entity)) {
-            FlickerOpacity& damage_popup_flicker = registry.flickerOpacities.get(damage_popup_entity);
+        if (registry.flickerOpacities.has(popup)) {
+            FlickerOpacity& damage_popup_flicker = registry.flickerOpacities.get(popup);
             float alpha = glm::clamp(damage_popup.remaining_ms / 1500.f, 0.f, 1.f);
             damage_popup_flicker.alpha = alpha;
             damage_popup_flicker.minimum_alpha = alpha;
@@ -422,7 +432,7 @@ void HUDSystem::update_damage_popups(float elapsed_ms) {
         }
         damage_popup.remaining_ms -= elapsed_ms;
         if (damage_popup.remaining_ms <= 0.f) {
-            registry.remove_all_components_of(damage_popup_entity);
+            registry.remove_all_components_of(popup);
         }
     }
 }

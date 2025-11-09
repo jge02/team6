@@ -56,8 +56,8 @@ private:
     void update_or_create_enemy_labels();
 
     // === Damage Popups ===
-    void process_damage_events();
-    void update_damage_popups(float elapsed_ms);
+    void process_popup_events();
+    void update_popups(float elapsed_ms);
 
     // === Helper Methods ===
     Entity create_text(const std::string& content, vec2 position,
@@ -100,4 +100,5 @@ private:
 
     // === Damage Popups ===
     float damage_popup_rise_speed = -50.f;
+    Entity popup;
 };
