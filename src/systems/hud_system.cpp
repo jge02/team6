@@ -282,6 +282,11 @@ void HUDSystem::update_or_create_enemy_labels() {
                 true
             );
 
+            // Layer for enemy HP labels (below HUD but above game entities)
+            if (registry.renderLayers.has(label)) {
+                registry.renderLayers.get(label).layer = LAYER_ENEMY_HP_LABELS;
+            }
+
             EnemyHPLabel& hp_label = registry.enemyHPLabels.emplace(label);
             hp_label.enemy = enemy;
 
@@ -319,6 +324,10 @@ Entity HUDSystem::create_text(const std::string& content, vec2 position,
     render_request.used_effect = EFFECT_ASSET_ID::TEXT;
     render_request.used_geometry = GEOMETRY_BUFFER_ID::TEXT_QUAD;
 
+    // Add render layer - HUD texts should be on top
+    RenderLayer& layer = registry.renderLayers.emplace(text_entity);
+    layer.layer = LAYER_HUD;
+
     return text_entity;
 }
 
@@ -340,6 +349,10 @@ Entity HUDSystem::create_sprite(RenderSystem* renderer, TEXTURE_ASSET_ID tex,
     // Render
     registry.renderRequests.insert(e,
         { tex, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+
+    // Add render layer - HUD sprites should be on top
+    RenderLayer& layer = registry.renderLayers.emplace(e);
+    layer.layer = LAYER_HUD;
 
     return e;
 }
