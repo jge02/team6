@@ -60,6 +60,7 @@ private:
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
 	void on_mouse_button(int button, int action, int mods);
+	void on_mouse_scroll(double xoffset, double yoffset);
 
 	// restart level
 	void restart_game();
