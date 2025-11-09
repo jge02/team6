@@ -57,7 +57,8 @@ namespace GameConfig {
     const int CRUISER_IMPACT_DAMAGE = 1;
     const float CRUISER_SPAWN_DELAY_MS = 4000.f;
     const float CRUISER_MOVE_SPEED = 250.f;
-    const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
+    const vec2 CRUISER_GUNPOINT_OFFSET = { -70.f, 0.f };
+    const vec2 CRUISER_1_GUNPOINT_OFFSET = { -70.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
 
 	// Common Enemy Shooting Config
