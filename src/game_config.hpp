@@ -153,7 +153,7 @@ namespace GameConfig {
 
 	const std::string DUMB_POINTS_LABEL_PREFIX = "Points: ";
 
-	const vec2 DUMB_POINTS_LABEL_POS = vec2({ 1160.0f, 50.0f }); // Top-right corner
+	const vec2 DUMB_POINTS_LABEL_POS = vec2({ 1180.0f, 50.0f }); // Top-right corner
     const vec3 DUMB_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float DUMB_POINTS_LABEL_SIZE = 1.4f;
 
@@ -167,7 +167,7 @@ namespace GameConfig {
     
 	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
 
-	const vec2 DUMB_PLAYER_HP_LABEL_POS = vec2({ 100.0f, 800.0f }); // Bottom-left corner
+	const vec2 DUMB_PLAYER_HP_LABEL_POS = vec2({ 100.0f, 820.0f }); // Bottom-left corner
 	const vec3 DUMB_PLAYER_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float DUMB_PLAYER_HP_LABEL_SIZE = 1.4f;
 
@@ -182,13 +182,15 @@ namespace GameConfig {
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
     // === Shell HUD Icons config ===
-    static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 400.f, WINDOW_HEIGHT_PX - 100.f }; 
-    static const vec2 SHELL_ICON_SIZE_CURRENT = { 150.f, 150.f };    
-    static const vec2 SHELL_ICON_SIZE_OTHER = { 100.f, 100.f };    
+    static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 350.f, WINDOW_HEIGHT_PX - 80.f }; 
+    static const vec2 SHELL_ICON_SIZE_CURRENT = { 112.5f, 112.5f };
+    static const vec2 SHELL_ICON_SIZE_OTHER = { 75.f, 75.f };
 
     static const vec2 SHELL_ICON_OFFSET_AP = { 0.f, 0.f };
-    static const vec2 SHELL_ICON_OFFSET_HE = { 150.f, 0.f };
-    static const vec2 SHELL_ICON_OFFSET_BULLET = { 300.f, 0.f };
+    static const vec2 SHELL_ICON_OFFSET_HE = { 112.5f, 0.f };
+    static const vec2 SHELL_ICON_OFFSET_BULLET = { 225.f, 0.f };
+    
+    static const float SHELL_ICON_OPACITY = 0.5f;
  
 // ========== AI Config ==========
     namespace AI {

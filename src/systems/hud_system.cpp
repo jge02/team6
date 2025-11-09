@@ -67,19 +67,22 @@ void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSyste
     shell_icon_ap = create_sprite(renderer,
         TEXTURE_ASSET_ID::ICON_AP,
         SHELL_ICON_BASE_POS + SHELL_ICON_OFFSET_AP,
-        SHELL_ICON_SIZE_CURRENT);
+        SHELL_ICON_SIZE_CURRENT,
+        SHELL_ICON_OPACITY);
 
     // HE icon
     shell_icon_he = create_sprite(renderer,
         TEXTURE_ASSET_ID::ICON_HE,
         SHELL_ICON_BASE_POS + SHELL_ICON_OFFSET_HE,
-        SHELL_ICON_SIZE_OTHER);
+        SHELL_ICON_SIZE_OTHER,
+        SHELL_ICON_OPACITY);
 
     // Bullet icon
     shell_icon_bullet = create_sprite(renderer,
         TEXTURE_ASSET_ID::ICON_BULLET,
         SHELL_ICON_BASE_POS + SHELL_ICON_OFFSET_BULLET,
-        SHELL_ICON_SIZE_OTHER);
+        SHELL_ICON_SIZE_OTHER,
+        SHELL_ICON_OPACITY);
 
 
     // Initialize score display
@@ -332,7 +335,7 @@ Entity HUDSystem::create_text(const std::string& content, vec2 position,
 }
 
 Entity HUDSystem::create_sprite(RenderSystem* renderer, TEXTURE_ASSET_ID tex,
-    vec2 position, vec2 size) {
+    vec2 position, vec2 size, float opacity) {
 
     Entity e;
 
@@ -353,6 +356,15 @@ Entity HUDSystem::create_sprite(RenderSystem* renderer, TEXTURE_ASSET_ID tex,
     // Add render layer - HUD sprites should be on top
     RenderLayer& layer = registry.renderLayers.emplace(e);
     layer.layer = LAYER_HUD;
+
+    // Add opacity if not 100% opaque
+    if (opacity < 1.0f) {
+        FlickerOpacity& flicker = registry.flickerOpacities.emplace(e);
+        flicker.alpha = opacity;
+        flicker.minimum_alpha = opacity;
+        flicker.maximum_alpha = opacity;
+        flicker.enabled = false; // Not flickering, fixed opacity
+    }
 
     return e;
 }
