@@ -614,7 +614,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 	// Toggle permanent invincibility for player (for debugging)
-	if (key == GLFW_KEY_F1 && action == GLFW_PRESS && registry.players.has(player)) {
+	if (key == GLFW_KEY_I && action == GLFW_PRESS && registry.players.has(player)) {
 	
 		if (!registry.invincibles.has(player))
 			registry.invincibles.emplace(player);
