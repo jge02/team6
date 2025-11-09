@@ -129,9 +129,11 @@ GLFWwindow* WorldSystem::create_window() {
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
 	auto mouse_button_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button(_0, _1, _2); };
+	auto scroll_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_scroll(_0, _1); };
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 	glfwSetMouseButtonCallback(window, mouse_button_redirect);
+	glfwSetScrollCallback(window, scroll_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
@@ -650,6 +652,83 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 		input_system->handle_mouse_button(button, action, mods);
 	} else {
 		menu_system->onMouseButton(button, action, mods);
+	}
+}
+
+void WorldSystem::on_mouse_scroll(double xoffset, double yoffset) {
+	// Only handle scroll in game or in tutorial
+	if (!is_in_game() && !is_in_tutorial()) {
+		return;
+	}
+
+	// Only switch shells for player entity
+	if (!registry.players.has(player)) {
+		return;
+	}
+
+	// Get current shell type
+	ShellType current_shell_type = ShellType::AP;
+	if (registry.weapons.has(player)) {
+		current_shell_type = registry.weapons.get(player).shell_proto.type;
+	}
+
+	// Determine new shell type based on scroll direction
+	ShellType new_shell_type = current_shell_type;
+	
+	if (yoffset < 0) {
+		// Scroll down -> next shell type (AP -> HE -> Bullet -> AP)
+		switch (current_shell_type) {
+			case ShellType::AP:
+				new_shell_type = ShellType::HE;
+				break;
+			case ShellType::HE:
+				new_shell_type = ShellType::Bullet;
+				break;
+			case ShellType::Bullet:
+				new_shell_type = ShellType::AP;
+				break;
+		}
+	} else if (yoffset > 0) {
+		// Scroll up -> previous shell type (AP -> Bullet -> HE -> AP)
+		switch (current_shell_type) {
+			case ShellType::AP:
+				new_shell_type = ShellType::Bullet;
+				break;
+			case ShellType::HE:
+				new_shell_type = ShellType::AP;
+				break;
+			case ShellType::Bullet:
+				new_shell_type = ShellType::HE;
+				break;
+		}
+	}
+
+	// Apply the new shell type if it changed
+	if (new_shell_type != current_shell_type) {
+		Weapon new_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+		if (registry.weapons.has(player)) {
+			registry.weapons.get(player) = new_weapon;
+		} else {
+			registry.weapons.emplace(player, new_weapon);
+		}
+
+		// Update HUD display
+		hud_system->update_shell_type_display(new_shell_type);
+
+		// Print confirmation message
+		const char* shell_name = "";
+		switch (new_shell_type) {
+			case ShellType::AP:
+				shell_name = "AP";
+				break;
+			case ShellType::HE:
+				shell_name = "HE";
+				break;
+			case ShellType::Bullet:
+				shell_name = "Bullet";
+				break;
+		}
+		printf("Switched to %s shells\n", shell_name);
 	}
 }
 
