@@ -50,7 +50,7 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
 
         // Add gun point component to the cruiser
         GunPoint& gunPoint = registry.gunPoints.emplace(cruiser);
-        gunPoint.position = CRUISER_GUNPOINT_OFFSET;
+        gunPoint.position = use_alt ? CRUISER_GUNPOINT_OFFSET : CRUISER_1_GUNPOINT_OFFSET;
         gunPoint.angle = 0.f;
     }
 }

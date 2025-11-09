@@ -60,7 +60,7 @@ private:
         float scale, vec3 color, bool centered);
 
     Entity create_sprite(RenderSystem* renderer, TEXTURE_ASSET_ID tex,
-        vec2 position, vec2 size);
+        vec2 position, vec2 size, float opacity = 1.0f);
 
     void select_shell_icon(Entity icon);
 
