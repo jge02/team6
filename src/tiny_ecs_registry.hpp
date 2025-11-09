@@ -44,11 +44,10 @@ public:
 	ComponentContainer<EnemyHPLabel> enemyHPLabels;
 	ComponentContainer<TutorialState> tutorialStates;
 	ComponentContainer<TutorialTarget> tutorialTargets;
-
+	ComponentContainer<DamageSkins> damageSkins;
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
-
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<BossModule> bossmodules;
 
@@ -95,6 +94,7 @@ public:
 		registry_list.push_back(&invincibles);
 		registry_list.push_back(&bosses);
 		registry_list.push_back(&bossmodules);
+		registry_list.push_back(&damageSkins);
 
 	}
 

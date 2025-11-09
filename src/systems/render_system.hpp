@@ -48,6 +48,8 @@ class RenderSystem {
 			"",// Font atlas will be generated programmatically
 			textures_path("helgedog.png"),
 			textures_path("boss_1_main_body.png"),
+			textures_path("damaged_boss_1_main_body_1.png"),
+			textures_path("damaged_boss_1_main_body_2.png"),
 			textures_path("boss_1_module_1.png")
 	};
 

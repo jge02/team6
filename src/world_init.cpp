@@ -103,6 +103,15 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	attachMeshBoundingBox(entity, bodyMesh);
 
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::BOSS_1_BODY;
+	skins.texture_1 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_1;   
+	skins.texture_2 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_2;  
+	skins.mid_threshold = 0.5f;
+	skins.low_threshold = 0.25f;
+	skins.stage = -1; 
+
 	// --------------BOSS MODULE----------------
 	for (int i = 0; i < GameConfig::BOSS_MODULE_COUNT; ++i) {
 		auto mod = Entity();

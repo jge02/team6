@@ -431,7 +431,9 @@ enum class TEXTURE_ASSET_ID {
 	FONT_ATLAS = FLAME_1 + 1,
 	HELLDOG = FONT_ATLAS + 1,
 	BOSS_1_BODY = HELLDOG + 1,
-	BOSS_1_MODULE_1 = BOSS_1_BODY + 1,
+	BOSS_1_DAMAGED_1 = BOSS_1_BODY + 1,
+	BOSS_1_DAMAGED_2 = BOSS_1_DAMAGED_1 + 1,
+	BOSS_1_MODULE_1 = BOSS_1_DAMAGED_2 + 1,
 	TEXTURE_COUNT = BOSS_1_MODULE_1 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -468,5 +470,16 @@ struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+};
+
+// components.hpp
+struct DamageSkins {
+	TEXTURE_ASSET_ID teture_normal = TEXTURE_ASSET_ID::BOSS_1_BODY;
+	TEXTURE_ASSET_ID texture_1 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_1;
+	TEXTURE_ASSET_ID texture_2 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_2;
+
+	float mid_threshold = 0.5f;   
+	float low_threshold = 0.25f;  
+	int   stage = -1;   
 };
 

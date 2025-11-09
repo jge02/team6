@@ -38,7 +38,7 @@ namespace GameConfig {
     const size_t MAX_NUM_DEADLYS = 100; // on screen
 
     // ========== Boss Config ==========
-    const int  BOSS_TRIGGER_SCORE = 0;  
+    const int  BOSS_TRIGGER_SCORE = 20;  
     const int BOSS_SCORE = 40;
     const int BOSS_MODULE_SCORE = 5;
 
