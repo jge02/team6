@@ -391,7 +391,7 @@ void WorldSystem::restart_game() {
 	player_gunPoint.angle = 0.f;
 
 	// Initialize HUD
-	hud_system->initialize_hud(player, score_system);
+	hud_system->initialize_hud(renderer, player, score_system);
 }
 
 // Compute collisions between entities
