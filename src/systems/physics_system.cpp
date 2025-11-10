@@ -576,7 +576,10 @@ void PhysicsSystem::step(float elapsed_ms)
 						}
 					}
 					
-					if (!is_attached) {
+					// Skip physics resolution if both entities are BossModules
+					bool both_boss_modules = registry.bossmodules.has(entity_i) && registry.bossmodules.has(entity_j);
+					
+					if (!is_attached && !both_boss_modules) {
 						resolve_collision_physics(motion_i, motion_j, collision_normals.second, 
 						                  tunneling_depth, entity_i, entity_j);
 					}

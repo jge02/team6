@@ -268,6 +268,8 @@ namespace GameConfig {
     const float SHELL_MASS = 0.1f;
     const float PLAYER_MASS = 2.0f;
     const float ENEMY_MASS = 5.0f;
+    const float BOSS_MASS = 50.f;
+    const float BOSS_MODULE_MASS = 10.f;
     
     // Continuous Collision Detection params
     const int MAX_CCD_ITERATIONS = 5;             // Newton's method iterations
