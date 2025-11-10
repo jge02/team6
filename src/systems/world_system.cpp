@@ -431,7 +431,16 @@ void WorldSystem::handle_collisions() {
 					if (pu.type == PowerUpType::HEALTH_UP) {
 						if (registry.survivables.has(entity)) {
 							Survivable& surv = registry.survivables.get(entity);
+							float old_health = surv.health;
 							surv.health = std::min(surv.max_health, surv.health + FISH_HEAL_AMOUNT);
+							int heal_amount = (int)std::max(0.f, surv.health - old_health);
+							if (heal_amount > 0) {
+								Entity ev; DamageEvent& de = registry.damageEvents.emplace(ev);
+								if (registry.motions.has(entity)) { 
+									de.position = registry.motions.get(entity).position;
+								}
+								de.amount = -heal_amount;
+							}
 							printf("[PowerUp] Player healed +%d HP (%.1f / %.1f)\n",
 								FISH_HEAL_AMOUNT, surv.health, surv.max_health);
 						}
@@ -476,7 +485,16 @@ void WorldSystem::handle_collisions() {
 					if (pu.type == PowerUpType::HEALTH_UP) {
 						if (registry.survivables.has(entity_other)) {
 							Survivable& surv = registry.survivables.get(entity_other);
+							float old_health = surv.health;
 							surv.health = std::min(surv.max_health, surv.health + 1.0f);
+							int heal_amount = (int)std::max(0.f, surv.health - old_health);
+							if (heal_amount > 0) {
+								Entity ev; DamageEvent& de = registry.damageEvents.emplace(ev);
+								if (registry.motions.has(entity_other)) {
+									de.position = registry.motions.get(entity_other).position;
+								}
+								de.amount = -heal_amount;
+							}
 							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",surv.health, surv.max_health);
 						}
 					}

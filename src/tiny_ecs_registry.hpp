@@ -48,6 +48,8 @@ public:
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
+	ComponentContainer<DamageEvent> damageEvents;
+	ComponentContainer<DamagePopup> damagePopups;
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<BossModule> bossmodules;
 	ComponentContainer<HitFlash> hitFlashes;
@@ -92,6 +94,8 @@ public:
 		registry_list.push_back(&tutorialTargets);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
+		registry_list.push_back(&damageEvents);
+		registry_list.push_back(&damagePopups);
 		registry_list.push_back(&bosses);
 		registry_list.push_back(&bossmodules);
 		registry_list.push_back(&damageSkins);

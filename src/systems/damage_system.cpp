@@ -346,6 +346,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			}
 			Survivable& survivable = registry.survivables.get(target_entity);
 			survivable.health -= (int)damage;
+						
+			// Display DamageEvent when player damages enemy
+			if (registry.players.has(shell.owner) && registry.deadlys.has(target_entity)) {
+				Entity damage_event_entity;
+				DamageEvent& damage_event = registry.damageEvents.emplace(damage_event_entity);
+				if (registry.motions.has(target_entity)) damage_event.position = registry.motions.get(target_entity).position;
+				damage_event.amount = (int)damage;
+			}
 			
 			// Check if entity died
 			if (survivable.health <= 0) {
