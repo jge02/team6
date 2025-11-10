@@ -17,6 +17,8 @@ namespace GameConfig {
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
     const int LAYER_GAME_ENTITIES = 0;
+    const int LAYER_BOSS_MODULES = 1;
+    const int LAYER_BOSS_BODY = 2;
     const int LAYER_EFFECTS = 50;
     const int LAYER_HUD = 100;
     const int LAYER_ENEMY_HP_LABELS = 90;
