@@ -309,6 +309,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 
+		cleanup_system->update_hit_flashes(elapsed_ms_since_last_update);
 		// Update invincibility timers
 		cleanup_system->update_invincible(elapsed_ms_since_last_update);
 

@@ -286,6 +286,11 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				// Optional: play hit by shell sound / feedback when not dead
 				if (audio_system != nullptr)
 					audio_system->play_sound("hit_shell");
+
+				if (!registry.hitFlashes.has(target_entity))
+					registry.hitFlashes.emplace(target_entity);
+				else
+					registry.hitFlashes.get(target_entity).timer_ms = 0.f;
 			}
 		} else {
 			// Optional: play no damage hit sound / feedback
