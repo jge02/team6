@@ -101,7 +101,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	registry.bosses.emplace(entity);
 
-	attachMeshBoundingBox(entity, bodyMesh);
+	attachMeshBoundingBox(entity, bodyMesh, BOSS_MASS);
 
 
 	DamageSkins& skins = registry.damageSkins.emplace(entity);
@@ -176,7 +176,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		GunPoint& gp = registry.gunPoints.emplace(mod);
 		gp.position = GameConfig::BOSS_TURRET_GUNPOINT; 
 
-		attachMeshBoundingBox(mod, modMesh);
+		attachMeshBoundingBox(mod, modMesh, BOSS_MODULE_MASS);
 	}
 
 	return entity;
