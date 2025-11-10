@@ -50,7 +50,10 @@ public:
 	ComponentContainer<Invincible> invincibles;
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<BossModule> bossmodules;
-
+	ComponentContainer<AIComponent> aiComponents;
+	ComponentContainer<PowerUp> powerUps;
+	ComponentContainer<Invincible> invincibles;
+	ComponentContainer<HitFlash> hitFlashes;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -95,7 +98,7 @@ public:
 		registry_list.push_back(&bosses);
 		registry_list.push_back(&bossmodules);
 		registry_list.push_back(&damageSkins);
-
+		registry_list.push_back(&hitFlashes);
 	}
 
 	void clear_all_components() {
