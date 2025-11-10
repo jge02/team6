@@ -49,6 +49,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		GLint locOffset = glGetUniformLocation(program, "uUvOffset");
 		GLint invincible_loc = glGetUniformLocation(program, "is_invincible");
 		GLint invincible_timer_loc = glGetUniformLocation(program, "invincible_timer_ms");
+		GLint is_hit_flash_loc = glGetUniformLocation(program, "is_hit_flash");
+	
 
 		gl_has_errors();
 		assert(in_texcoord_loc >= 0);
@@ -84,7 +86,6 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			const Invincible& inv = registry.invincibles.get(entity);
 			invincible = inv.enabled;
 			timer = inv.timer_ms;
-		
 		}
 		//override if dead
 		if (registry.deathTimers.has(entity))
@@ -92,6 +93,11 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glUniform1i(invincible_loc, invincible);
 		glUniform1f(invincible_timer_loc, timer);
+
+
+		int is_hit_flash = registry.hitFlashes.has(entity) ? 1 : 0;
+		if (is_hit_flash_loc >= 0)
+			glUniform1i(is_hit_flash_loc, is_hit_flash);
 
 		//set information for animation
 		float sx = 1.f, sy = 1.f;

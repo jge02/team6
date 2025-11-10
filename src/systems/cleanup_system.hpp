@@ -20,4 +20,6 @@ public:
     void update_lightup_effects(float elapsed_ms);
 
     void update_invincible(float elapsed_ms);
+
+    void update_hit_flashes(float elapsed_ms);
 };

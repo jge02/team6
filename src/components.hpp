@@ -173,6 +173,12 @@ struct LightUp
 	float counter_ms = 1000;
 };
 
+struct HitFlash {
+	float timer_ms = 0.f;
+	float duration_ms = 40.f; 
+};
+
+
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
 struct ColoredVertex
 {
