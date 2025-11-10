@@ -74,8 +74,8 @@ namespace GameConfig {
     const int   BOSS_MODULE_MAX_HP = 10;
     const float BOSS_MODULE_ARMOR = 1.f;
     const vec2  BOSS_MODULE_OFFSETS[BOSS_MODULE_COUNT] = {
-        { -120.f,  60.f }, { 120.f,  60.f },
-        { -150.f, -20.f }, { 150.f, -20.f }
+        { -120.f,  75.f }, { 120.f,  75.f },
+        { -160.f, -9.7 }, { 160.f, -9.7}
     };
 
 	// --- Helldog Config ---
@@ -86,10 +86,10 @@ namespace GameConfig {
     const int HELLDOG_SCORE = 1;
 
 	// --- Cruiser Config ---
-    const int CRUISER_MAX_HEALTH = 5;
+    const int CRUISER_MAX_HEALTH = 10;
     const int CRUISER_IMPACT_DAMAGE = 1;
     const float CRUISER_SPAWN_DELAY_MS = 4000.f;
-    const float CRUISER_MOVE_SPEED = 250.f;
+    const float CRUISER_MOVE_SPEED = 150.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -70.f, 0.f };
     const vec2 CRUISER_1_GUNPOINT_OFFSET = { -70.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;

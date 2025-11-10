@@ -116,21 +116,21 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	for (int i = 0; i < GameConfig::BOSS_MODULE_COUNT; ++i) {
 		auto mod = Entity();
 
-		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1);
 		registry.meshPtrs.emplace(mod, &modMesh);
 		registry.renderRequests.insert(
 			mod,
 			{
 				TEXTURE_ASSET_ID::BOSS_1_MODULE_1, 
 				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
+				GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1
 			}
 		);
 
 		Motion& mm = registry.motions.emplace(mod);
 		mm.position = pos;
 		mm.angle = 0.f;
-		mm.scale = vec2({ 70.f, 70.f });
+		mm.scale = vec2({ 130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
 		registry.enemies.emplace(mod);
@@ -301,16 +301,16 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 		});
 
 
-	
-	FlickerOpacity& f = registry.flickerOpacities.emplace(entity);
-	f.period_ms = 1200.f;
-	f.minimum_alpha = 0.15f;
-	f.maximum_alpha = 1.0f;
-	f.enabled = true;
-	f.alpha = 1.f; 
-
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
 	registry.aiComponents.emplace(entity, ai);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::CRUISER;
+	skins.texture_1 = TEXTURE_ASSET_ID::CRUISER_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::CRUISER_DAMAGED_2;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
 
 	return entity;
 }
@@ -424,6 +424,14 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
 	registry.aiComponents.emplace(entity, ai);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::CRUISER_1;
+	skins.texture_1 = TEXTURE_ASSET_ID::CRUISER_1_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::CRUISER_1_DAMAGED_2;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
 
 	return entity;
 }
