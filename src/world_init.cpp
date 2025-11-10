@@ -259,6 +259,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	motion.angle = 0.f;
 	motion.velocity = { 0, 100.f };
 	motion.position = position;
+	motion.absolute_velocity = CRUISER_MOVE_SPEED;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
@@ -329,6 +330,7 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 	motion.velocity = { 0.f, 60.f };
 	motion.position = position;
 	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	motion.absolute_velocity = HELLDOG_MOVE_SPEED;
 
 
 	registry.deadlys.emplace(entity);
@@ -380,8 +382,9 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	// Initialize the motion
 	auto& motion = registry.motions.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = { 0, 50.f };
+	motion.velocity = { 0, CRUISER_1_MOVE_SPEED };
 	motion.position = position;
+	motion.absolute_velocity = CRUISER_1_MOVE_SPEED;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });

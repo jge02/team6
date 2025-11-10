@@ -120,6 +120,7 @@ struct Motion {
 	vec2 prev_position = { 0, 0 };  // Position from previous step
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
+	float absolute_velocity = 0;
 
 };
 

@@ -79,6 +79,8 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
         if (registry.aiComponents.has(entity))
         {
+            const float base_speed = motion.absolute_velocity;
+
             AIComponent& ai = registry.aiComponents.get(entity);
 
             // --- Handle state transition to ATTACK ---
@@ -91,12 +93,11 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
                 curve.direction = (uniform_dist(*rng) < PROB_TURNS_RIGHT) ? 1 : 2;
 
                 // Initialize previous velocity
-                motion.prev_velocity = { 0.f, CRUISER_MOVE_SPEED };
+                motion.prev_velocity = { 0.f, base_speed };
                 motion.velocity = motion.prev_velocity;
             }
 
             vec2 next_velocity = { 0.f, 0.f };
-            const float base_speed = CRUISER_MOVE_SPEED;
 
             // --- Determine movement based on AI intent ---
             switch (ai.intent)
