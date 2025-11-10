@@ -50,9 +50,6 @@ public:
 	ComponentContainer<Invincible> invincibles;
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<BossModule> bossmodules;
-	ComponentContainer<AIComponent> aiComponents;
-	ComponentContainer<PowerUp> powerUps;
-	ComponentContainer<Invincible> invincibles;
 	ComponentContainer<HitFlash> hitFlashes;
 
 	// constructor that adds all containers for looping over them
