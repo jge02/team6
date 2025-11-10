@@ -89,8 +89,8 @@ namespace GameConfig {
     const int CRUISER_MAX_HEALTH = 10;
     const int CRUISER_IMPACT_DAMAGE = 1;
     const float CRUISER_SPAWN_DELAY_MS = 4000.f;
-    const float CRUISER_MOVE_SPEED = 150.f;
-    const float CRUISER_1_MOVE_SPEED = 180.f;
+    const float CRUISER_MOVE_SPEED = 225.f;
+    const float CRUISER_1_MOVE_SPEED = 200.f;
     const vec2 CRUISER_GUNPOINT_OFFSET = { -70.f, 0.f };
     const vec2 CRUISER_1_GUNPOINT_OFFSET = { -70.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
@@ -268,8 +268,8 @@ namespace GameConfig {
     const float SHELL_MASS = 0.1f;
     const float PLAYER_MASS = 2.0f;
     const float ENEMY_MASS = 5.0f;
-    const float BOSS_MASS = 50.f;
-    const float BOSS_MODULE_MASS = 10.f;
+    const float BOSS_BODY_MASS = 50.f;
+    const float BOSS_MODULE_MASS = 50.f;
     
     // Continuous Collision Detection params
     const int MAX_CCD_ITERATIONS = 5;             // Newton's method iterations

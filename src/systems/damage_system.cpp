@@ -197,21 +197,37 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 
 				// Only apply damage if player is still alive
 				if (registry.survivables.has(player)) {
-					// Invincible check 
-					Invincible& inv = registry.invincibles.has(player)
-						? registry.invincibles.get(player)
-						: registry.invincibles.emplace(player);
+					// Check if the deadly entity is a Boss or BossModule - instant death regardless of invincibility
+					bool is_boss_collision = registry.bosses.has(deadly_entity) || registry.bossmodules.has(deadly_entity);
+					
+					if (!is_boss_collision) {
+						// Invincible check for non-Boss enemies
+						Invincible& inv = registry.invincibles.has(player)
+							? registry.invincibles.get(player)
+							: registry.invincibles.emplace(player);
 
-					if (inv.enabled) {
-						// If player is invincible, skip damage
-						continue;
+						if (inv.enabled) {
+							// If player is invincible, skip damage
+							continue;
+						}
 					}
+					
 					Survivable& player_surv = registry.survivables.get(player);
-					player_surv.health -= (int)enemy.impact_damage;
-
-					// Activate invincibility frames
-					inv.enabled = true;
-					inv.timer_ms = inv.duration_ms;
+					
+					// Boss collision with Player: Player instant death
+					if (is_boss_collision) {
+						player_surv.health = 0;
+					} else {
+						// Normal enemy collision: apply damage
+						player_surv.health -= (int)enemy.impact_damage;
+						
+						// Activate invincibility frames
+						Invincible& inv = registry.invincibles.has(player)
+							? registry.invincibles.get(player)
+							: registry.invincibles.emplace(player);
+						inv.enabled = true;
+						inv.timer_ms = inv.duration_ms;
+					}
 
 					// Player death check
 					if (player_surv.health <= 0) {

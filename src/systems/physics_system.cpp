@@ -312,16 +312,43 @@ float compute_time_of_impact(const Motion& motion1, const MeshBoundingBox& bbox1
 void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& collision_normal, 
                        float tunneling_depth, Entity entity1, Entity entity2)
 {
+	// Check if entity1 is a BossModule - if so, redirect physics to the Boss body
+	Entity physics_entity1 = entity1;
+	Motion* physics_motion1 = &motion1;
 	float mass1 = get_entity_mass(entity1);
+	
+	if (registry.bossmodules.has(entity1)) {
+		const BossModule& bm1 = registry.bossmodules.get(entity1);
+		if (bm1.boss && registry.motions.has(bm1.boss)) {
+			// Redirect physics interactions to the Boss body
+			physics_entity1 = bm1.boss;
+			physics_motion1 = &registry.motions.get(bm1.boss);
+			mass1 = get_entity_mass(bm1.boss);
+		}
+	}
+	
+	// Check if entity2 is a BossModule - if so, redirect physics to the Boss body
+	Entity physics_entity2 = entity2;
+	Motion* physics_motion2 = &motion2;
 	float mass2 = get_entity_mass(entity2);
 	
+	if (registry.bossmodules.has(entity2)) {
+		const BossModule& bm2 = registry.bossmodules.get(entity2);
+		if (bm2.boss && registry.motions.has(bm2.boss)) {
+			// Redirect physics interactions to the Boss body
+			physics_entity2 = bm2.boss;
+			physics_motion2 = &registry.motions.get(bm2.boss);
+			mass2 = get_entity_mass(bm2.boss);
+		}
+	}
+	
 	// Make shells and certain entities "infinitely" heavy when they shouldn't be affected
-	bool entity1_is_shell = registry.shells.has(entity1);
-	bool entity2_is_shell = registry.shells.has(entity2);
+	bool entity1_is_shell = registry.shells.has(physics_entity1);
+	bool entity2_is_shell = registry.shells.has(physics_entity2);
 	
 	// Check if either entity is an eatable
-	bool entity1_is_eatable = registry.eatables.has(entity1);
-	bool entity2_is_eatable = registry.eatables.has(entity2);
+	bool entity1_is_eatable = registry.eatables.has(physics_entity1);
+	bool entity2_is_eatable = registry.eatables.has(physics_entity2);
 	
 	// Shells and eatables don't get physically bounced by collision (handled by other systems)
 	if (entity1_is_shell || entity2_is_shell || entity1_is_eatable || entity2_is_eatable) {
@@ -329,7 +356,7 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 	}
 	
 	// Calculate relative velocity
-	vec2 relative_velocity = motion1.velocity - motion2.velocity;
+	vec2 relative_velocity = physics_motion1->velocity - physics_motion2->velocity;
 	float vel_along_normal = glm::dot(relative_velocity, collision_normal);
 	
 	// Don't resolve if velocities are separating
@@ -345,15 +372,15 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 	
 	// Apply impulse
 	vec2 impulse = impulse_scalar * collision_normal;
-	motion1.velocity += impulse / mass1;
-	motion2.velocity -= impulse / mass2;
+	physics_motion1->velocity += impulse / mass1;
+	physics_motion2->velocity -= impulse / mass2;
 
 	// Positional correction to prevent tunneling (using tunneling depth)
 	const float percent = 0.4f; // tunneling percentage to correct
 	const float slop = 0.05f;   // tunneling allowance
 	vec2 correction = std::max(tunneling_depth - slop, 0.0f) / (1.0f / mass1 + 1.0f / mass2) * percent * collision_normal;
-	motion1.position += correction / mass1;
-	motion2.position -= correction / mass2;
+	physics_motion1->position += correction / mass1;
+	physics_motion2->position -= correction / mass2;
 	
 	// Apply friction
 	// Tangent vector (perpendicular to normal)
@@ -372,8 +399,8 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 		
 		// Apply friction impulse
 		vec2 friction = friction_impulse * tangent;
-		motion1.velocity += friction / mass1;
-		motion2.velocity -= friction / mass2;
+		physics_motion1->velocity += friction / mass1;
+		physics_motion2->velocity -= friction / mass2;
 	}
 }
 
@@ -576,10 +603,17 @@ void PhysicsSystem::step(float elapsed_ms)
 						}
 					}
 					
-					// Skip physics resolution if both entities are BossModules
-					bool both_boss_modules = registry.bossmodules.has(entity_i) && registry.bossmodules.has(entity_j);
+					// Skip physics resolution if both entities are BossModules && attached to same Boss body
+					bool same_boss_body = false;
+					if (registry.bossmodules.has(entity_i) && registry.bossmodules.has(entity_j)) {
+						const BossModule& bm_i = registry.bossmodules.get(entity_i);
+						const BossModule& bm_j = registry.bossmodules.get(entity_j);
+						if (bm_i.boss == bm_j.boss) {
+							same_boss_body = true;
+						}
+					}
 					
-					if (!is_attached && !both_boss_modules) {
+					if (!is_attached && !same_boss_body) {
 						resolve_collision_physics(motion_i, motion_j, collision_normals.second, 
 						                  tunneling_depth, entity_i, entity_j);
 					}
