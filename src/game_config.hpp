@@ -46,11 +46,44 @@ namespace GameConfig {
     // ========== Enemy Config ==========
     const size_t MAX_NUM_DEADLYS = 100; // on screen
 
+    // ========== Boss Config ==========
+    const int  BOSS_TRIGGER_SCORE = 20;  
+    const int BOSS_SCORE = 40;
+    const int BOSS_MODULE_SCORE = 5;
+
+    const float BOSS_1_WIDTH = 340.f;
+    const float BOSS_1_HEIGHT = 220.f;
+
+    const float BOSS_Y_POSITION = 150.f;
+    const float BOSS_SPEED_X = 80.f;
+    const float BOSS_SPEED_Y = 0.f;
+    const float BOSS_BOUND_MARGIN = 20.f;
+    const int   BOSS_MAX_HP = 160;
+    const float BOSS_ARMOR = 2.f;
+
+    const float DMG_TO_BOSS_WHEN_HIT_BOSS = 1.00f; 
+    const float DMG_TO_MODULE_WHEN_HIT_BOSS = 0.00f; 
+    const float DMG_TO_MODULE_WHEN_HIT_MODULE = 1.00f; 
+    const float DMG_TO_BOSS_WHEN_HIT_MODULE = 0.5f; 
+
+    const float BOSS_TURRET_COOLDOWN_MS = 400.f;
+    const vec2  BOSS_TURRET_GUNPOINT = { 30.f, 0.f };
+
+    // --- Boss Module Config ---
+    const int   BOSS_MODULE_COUNT = 4;
+    const int   BOSS_MODULE_MAX_HP = 10;
+    const float BOSS_MODULE_ARMOR = 1.f;
+    const vec2  BOSS_MODULE_OFFSETS[BOSS_MODULE_COUNT] = {
+        { -120.f,  60.f }, { 120.f,  60.f },
+        { -150.f, -20.f }, { 150.f, -20.f }
+    };
+
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 1;
     const int HELLDOG_IMPACT_DAMAGE = 1;
     const float HELLDOG_SPAWN_DELAY_MS = 2000.f;
 	const float HELLDOG_MOVE_SPEED = 280.f;
+    const int HELLDOG_SCORE = 1;
 
 	// --- Cruiser Config ---
     const int CRUISER_MAX_HEALTH = 5;
@@ -60,6 +93,7 @@ namespace GameConfig {
     const vec2 CRUISER_GUNPOINT_OFFSET = { -70.f, 0.f };
     const vec2 CRUISER_1_GUNPOINT_OFFSET = { -70.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
+    const int CRUISER_SCORE = 4;
 
 	// Common Enemy Shooting Config
     const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;

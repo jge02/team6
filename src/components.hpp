@@ -9,10 +9,11 @@
 struct Player
 {
 	float damage_factor = 1.0f;
+	unsigned int score = 0;
 };
 
 // Enemy Component - enemy metadata and combat behavior
-enum class EnemyType { HELLDOG, CRUISER, WARSHIP_CARRIER };
+enum class EnemyType { HELLDOG, CRUISER, WARSHIP_CARRIER, BOSS, BOSS_MODULE};
 
 struct Enemy {
 	EnemyType type = EnemyType::CRUISER; // enemy classification
@@ -20,7 +21,22 @@ struct Enemy {
 	bool has_weapon = true;               // if the enemy has a Weapon component
 };
 
-// PowerUp Component - collectible items that enhance the player
+// Boss component
+struct Boss {
+	
+};
+
+enum class BossModuleType { Turret, Spawner };
+
+struct BossModule {
+	Entity boss;    // father
+	BossModuleType type = BossModuleType::Turret;
+	int   slot = 0;              // attach position number
+	vec2  local_offset = { 0,0 };  
+	float dmg_forward_ratio = 0.5f; // amount of hurt transfered to father
+};
+
+
 enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP };
 
 struct PowerUp {
@@ -424,7 +440,11 @@ enum class TEXTURE_ASSET_ID {
 	FLAME_1 = BULLET_2 + 1,
 	FONT_ATLAS = FLAME_1 + 1,
 	HELLDOG = FONT_ATLAS + 1,
-	TEXTURE_COUNT = HELLDOG + 1
+	BOSS_1_BODY = HELLDOG + 1,
+	BOSS_1_DAMAGED_1 = BOSS_1_BODY + 1,
+	BOSS_1_DAMAGED_2 = BOSS_1_DAMAGED_1 + 1,
+	BOSS_1_MODULE_1 = BOSS_1_DAMAGED_2 + 1,
+	TEXTURE_COUNT = BOSS_1_MODULE_1 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -451,7 +471,8 @@ enum class GEOMETRY_BUFFER_ID {
 	TEXT_QUAD = SCREEN_TRIANGLE + 1,
 	HELLDOG = TEXT_QUAD + 1,
 	PLAYER_1 = HELLDOG + 1,
-	GEOMETRY_COUNT = PLAYER_1 + 1
+	BOSS_1_MAIN_BODY = PLAYER_1 + 1,
+	GEOMETRY_COUNT = BOSS_1_MAIN_BODY + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
@@ -459,5 +480,16 @@ struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+};
+
+// components.hpp
+struct DamageSkins {
+	TEXTURE_ASSET_ID teture_normal = TEXTURE_ASSET_ID::BOSS_1_BODY;
+	TEXTURE_ASSET_ID texture_1 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_1;
+	TEXTURE_ASSET_ID texture_2 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_2;
+
+	float mid_threshold = 0.5f;   
+	float low_threshold = 0.25f;  
+	int   stage = -1;   
 };
 

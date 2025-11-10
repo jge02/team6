@@ -28,6 +28,7 @@
 #include "attach_system.hpp"
 #include "tutorial_system.hpp"
 #include "hud_system.hpp"
+#include "damage_skin_system.hpp"
 
 using namespace GameConfig;
 
@@ -54,6 +55,7 @@ WorldSystem::WorldSystem() {
 	attach_system = new AttachSystem();
 	tutorial_system = new TutorialSystem();
 	hud_system = new HUDSystem();
+	damage_skin_system = new DamageSkinSystem();
 }
 
 WorldSystem::~WorldSystem() {
@@ -74,6 +76,7 @@ WorldSystem::~WorldSystem() {
 	delete attach_system;
 	delete tutorial_system;
 	delete hud_system;
+	delete damage_skin_system;
 
 	Mix_CloseAudio();
 
@@ -242,6 +245,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
 		                                        mouse_held, renderer, audio_system);
 		shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+		damage_skin_system->update(elapsed_ms_since_last_update);
 		
 		// Update attachment EARLY: before cleanup to ensure proper parent-child handling
 		attach_system->update_attachment(elapsed_ms_since_last_update);
@@ -343,6 +347,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 void WorldSystem::restart_game() {
 	// Reset score
 	score_system->reset_score();
+
+	// Reset BOSS cycle
+	spawning_system->reset_boss_cycle();
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();

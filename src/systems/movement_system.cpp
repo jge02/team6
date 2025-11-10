@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
+#include "components.hpp"  
 #include <cmath>
 #include <algorithm>
 
@@ -188,6 +189,33 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             // Update previous velocity for next frame
             motion.prev_velocity = motion.velocity;
         }
+    }
+
+    // BOSS move left and right on the top of the screen
+    for (Entity e : registry.bosses.entities) {
+        if (!registry.bosses.has(e) || !registry.motions.has(e) || registry.deathTimers.has(e))
+            continue;
+
+        Motion& m = registry.motions.get(e);
+
+        m.position.y = GameConfig::BOSS_Y_POSITION;
+
+        m.position.x += m.velocity.x * elapsed_sec;
+
+        const float left_bound = SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x);
+        const float right_bound = window_width_px
+            - (SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x));
+
+        if (m.position.x < left_bound) {
+            m.position.x = left_bound;
+            m.velocity.x = std::abs(m.velocity.x);    
+        }
+        else if (m.position.x > right_bound) {
+            m.position.x = right_bound;
+            m.velocity.x = -std::abs(m.velocity.x); 
+        }
+
+        m.angle = 0.f;
     }
 }
 
