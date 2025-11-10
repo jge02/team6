@@ -112,6 +112,10 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	skins.low_threshold = 0.25f;
 	skins.stage = -1; 
 
+	// Set render layer for boss body
+	RenderLayer& bossLayer = registry.renderLayers.emplace(entity);
+	bossLayer.layer = GameConfig::LAYER_BOSS_BODY;
+
 	// --------------BOSS MODULE----------------
 	for (int i = 0; i < GameConfig::BOSS_MODULE_COUNT; ++i) {
 		auto mod = Entity();
@@ -156,6 +160,9 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		flk.enabled = true;
 		flk.alpha = flk.maximum_alpha;      
 
+		// Set render layer for boss modules
+		RenderLayer& moduleLayer = registry.renderLayers.emplace(mod);
+		moduleLayer.layer = GameConfig::LAYER_BOSS_MODULES;
 
 		// Attach module on boss
 		Attach at;
