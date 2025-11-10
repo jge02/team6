@@ -152,6 +152,20 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
             continue;
         }
 
+        // Check if enemy's AABB is touching any screen bounds - disable shooting if so
+        if (registry.aabb.has(cruiser)) {
+            const AxisAlignedBoundingBox& enemy_aabb = registry.aabb.get(cruiser);
+            
+            bool touching_left = enemy_aabb.min.x <= 0.f;
+            bool touching_right = enemy_aabb.max.x >= window_width_px;
+            bool touching_top = enemy_aabb.min.y <= 0.f;
+            bool touching_bottom = enemy_aabb.max.y >= window_height_px;
+            
+            if (touching_left || touching_right || touching_top || touching_bottom) {
+                continue;
+            }
+        }
+
         Motion& cruiser_motion = registry.motions.get(cruiser);
         GunPoint& gunPoint = registry.gunPoints.get(cruiser);
 

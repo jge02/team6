@@ -66,6 +66,7 @@ struct Eatable
 
 struct Invincible {
 	bool enabled = false;           // currently invincible?
+	bool permanent = false;			//Invincible model 
 	float timer_ms = 0.f;           // time left in ms
 	float duration_ms = GameConfig::PLAYER_HIT_INVINCIBLE_TIME_MS;     // total invincibility duration
 };
@@ -419,7 +420,10 @@ struct EnemyHPLabel {
 
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
-	CRUISER = FISH + 1,
+	ICON_AP = FISH + 1,
+	ICON_HE = ICON_AP + 1,
+	ICON_BULLET = ICON_HE + 1,
+	CRUISER = ICON_BULLET + 1,
 	CRUISER_1 = CRUISER + 1,
 	PLAYER_1 = CRUISER_1 + 1,
 	DARKSTARTS = PLAYER_1 + 1,

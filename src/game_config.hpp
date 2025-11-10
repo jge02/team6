@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.hpp"
+#include <string>
 
 enum class ShellType {
     AP,	// Armor Piercing
@@ -12,6 +13,14 @@ namespace GameConfig {
     // ========== Window Config ==========
     const int WINDOW_WIDTH_PX = 1440;
     const int WINDOW_HEIGHT_PX = 850;
+    
+    // ========== Render Layer Config ==========
+    const int LAYER_BACKGROUND = -100;
+    const int LAYER_GAME_ENTITIES = 0;
+    const int LAYER_EFFECTS = 50;
+    const int LAYER_HUD = 100;
+    const int LAYER_ENEMY_HP_LABELS = 90;
+    
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
 	const int EFFECTS_VOLUME = 60; // 0 - 128
@@ -81,7 +90,8 @@ namespace GameConfig {
     const int CRUISER_IMPACT_DAMAGE = 1;
     const float CRUISER_SPAWN_DELAY_MS = 4000.f;
     const float CRUISER_MOVE_SPEED = 250.f;
-    const vec2 CRUISER_GUNPOINT_OFFSET = { -45.f, 0.f };
+    const vec2 CRUISER_GUNPOINT_OFFSET = { -70.f, 0.f };
+    const vec2 CRUISER_1_GUNPOINT_OFFSET = { -70.f, 0.f };
     const float CRUISER_FIRING_COOLDOWN_MS = 1000.f;
     const int CRUISER_SCORE = 4;
 
@@ -150,28 +160,71 @@ namespace GameConfig {
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
 
     // ========== Label Config ==========
-	const vec2 FPS_LABEL_POS = vec2({ 120.0f, 50.0f }); // Top-left corner
-	const vec3 FPS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-	const float FPS_LABEL_SIZE = 1.0f;
+	const std::string DUMB_FPS_LABEL_PREFIX = "FPS: ";
 
-	const vec2 SHELL_TYPE_LABEL_POS = vec2({ 1190.0f, 800.0f }); // Bottom-right corner
-	const vec3 SHELL_TYPE_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-    const float SHELL_TYPE_LABEL_SIZE = 1.0f;
+	const vec2 DUMB_FPS_LABEL_POS = vec2({ 120.0f, 50.0f }); // Top-left corner
+	const vec3 DUMB_FPS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float DUMB_FPS_LABEL_SIZE = 1.4f;
 
-	const vec2 POINTS_LABEL_POS = vec2({ 1190.0f, 50.0f }); // Top-right corner
-    const vec3 POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-	const float POINTS_LABEL_SIZE = 1.0f;
+	const vec2 SMART_FPS_LABEL_OFFSET = vec2({ 120.0f, 5.0f }); // Offset from top-left corner
+	const vec3 SMART_FPS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+	const float SMART_FPS_LABEL_SIZE = 2.0f;
+
+    const std::string DUMB_SHELL_TYPE_DISPLAY = "Shell Type: "; 
+
+	const vec2 DUMB_SHELL_TYPE_LABEL_POS = vec2({ 960.0f, 750.0f }); // Bottom-right corner
+	const vec3 DUMB_SHELL_TYPE_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+    const float DUMB_SHELL_TYPE_LABEL_SIZE = 1.0f;
+
+    const vec2 SMART_SHELL_TYPE_LABEL_OFFSET_AP = vec2({ 250.0f, -45.0f });
+    const vec2 SMART_SHELL_TYPE_LABEL_OFFSET_HE = vec2({ 250.0f, 5.0f });
+    const vec2 SMART_SHELL_TYPE_LABEL_OFFSET_BULLET = vec2({ 250.0f, 55.0f });
+
+    const vec3 SMART_SHELL_TYPE_LABEL_COLOR_OTHER = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+    const vec3 SMART_SHELL_TYPE_LABEL_COLOR_CURRENT = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+    const float SMART_SHELL_TYPE_LABEL_SIZE_OTHER = 1.4f;
+    const float SMART_SHELL_TYPE_LABEL_SIZE_CURRENT = 2.0f;
+
+	const std::string DUMB_POINTS_LABEL_PREFIX = "Points: ";
+
+	const vec2 DUMB_POINTS_LABEL_POS = vec2({ 1180.0f, 50.0f }); // Top-right corner
+    const vec3 DUMB_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float DUMB_POINTS_LABEL_SIZE = 1.4f;
+
+	const vec2 SMART_POINTS_LABEL_OFFSET = vec2({ 190.0f, 5.0f }); // Offset from top-right corner
+	const vec3 SMART_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+	const float SMART_POINTS_LABEL_SIZE = 2.0f;
 
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -100.f, -100.f }); // Offset from enemy position
 	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-	const float ENEMY_HP_LABEL_SIZE = 1.0f;
-     
-	const vec2 PLAYER_HP_LABEL_POS = vec2({ 220.0f, 800.0f }); // Bottom-left corner
-	const vec3 PLAYER_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-	const float PLAYER_HP_LABEL_SIZE = 1.0f;
+	const float ENEMY_HP_LABEL_SIZE = 0.9f;
+    
+	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
+
+	const vec2 DUMB_PLAYER_HP_LABEL_POS = vec2({ 100.0f, 820.0f }); // Bottom-left corner
+	const vec3 DUMB_PLAYER_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const float DUMB_PLAYER_HP_LABEL_SIZE = 1.4f;
+
+	const vec2 SMART_PLAYER_HP_LABEL_OFFSET = vec2({ 200.0f, 5.0f }); // Offset from bottom-left corner
+	const vec3 SMART_PLAYER_HP_LABEL_COLOR_NORMAL = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
+    const vec3 SMART_PLAYER_HP_LABEL_COLOR_LOW_HP = vec3({ 0.9f, 0.1f, 0.0f }); // Red color when player's HP is low 
+	const float SMART_PLAYER_HP_LABEL_SIZE = 2.0f;
+
+    // TODO: Change the threshold to 0.1 in M4, after the attribute inflation is implemented
+    const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.34f; // Threshold to consider low HP
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
+    // === Shell HUD Icons config ===
+    static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 350.f, WINDOW_HEIGHT_PX - 80.f }; 
+    static const vec2 SHELL_ICON_SIZE_CURRENT = { 112.5f, 112.5f };
+    static const vec2 SHELL_ICON_SIZE_OTHER = { 75.f, 75.f };
+
+    static const vec2 SHELL_ICON_OFFSET_AP = { 0.f, 0.f };
+    static const vec2 SHELL_ICON_OFFSET_HE = { 112.5f, 0.f };
+    static const vec2 SHELL_ICON_OFFSET_BULLET = { 225.f, 0.f };
+    
+    static const float SHELL_ICON_OPACITY = 0.5f;
  
 // ========== AI Config ==========
     namespace AI {

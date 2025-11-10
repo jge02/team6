@@ -36,6 +36,9 @@ class RenderSystem {
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, texture_count> texture_paths = {
 			textures_path("green_fish.png"),
+			textures_path("icon_ap.png"),
+			textures_path("icon_he.png"),
+			textures_path("icon_bullet.png"),
 			textures_path("cruiser.png"),
 			textures_path("cruiser_1.png"),
 			textures_path("player_1.png"),
