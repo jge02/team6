@@ -101,7 +101,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	registry.bosses.emplace(entity);
 
-	attachMeshBoundingBox(entity, bodyMesh, BOSS_MASS);
+	attachMeshBoundingBox(entity, bodyMesh, BOSS_BODY_MASS);
 
 
 	DamageSkins& skins = registry.damageSkins.emplace(entity);
