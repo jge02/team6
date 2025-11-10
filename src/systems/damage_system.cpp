@@ -325,8 +325,6 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		registry.lightUps.remove(player); // remove light up on death
 		registry.invincibles.remove(player); // remove invincibility on death
 		
-		registry.lightUps.remove(player);
-		registry.invincibles.remove(player);
 		if (audio_system != nullptr) {
 			audio_system->play_sound("player_death",2.f);
 		}
