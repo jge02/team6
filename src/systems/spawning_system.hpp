@@ -10,9 +10,17 @@ class RenderSystem;
 class SpawningSystem {
 public:
     SpawningSystem(std::default_random_engine* rng);
-    
+
     void update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed, 
                          float window_width, float window_height);
+
+    // reset BOSS when restart game
+    void reset_boss_cycle() {
+        is_boss_fight = false;
+        boss_spawned_this_cycle = false;
+        next_boss_threshold = BOSS_TRIGGER_SCORE;
+        current_boss = Entity(); 
+    }
     
 private:
     void spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -21,6 +29,16 @@ private:
                     float window_width, float window_height);
     void spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
                          float window_width, float window_height);
+
+    // Boss
+    void spawn_boss(RenderSystem* renderer, float window_width);
+    bool is_boss_alive() const;
+    int get_player_score() const;
+    bool is_boss_fight;           
+    bool boss_spawned_this_cycle; 
+    int  next_boss_threshold; 
+    Entity current_boss; 
+
     // Spawn timers
     float next_cruiser_spawn;
     float next_fish_spawn;

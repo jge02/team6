@@ -309,7 +309,7 @@ float compute_time_of_impact(const Motion& motion1, const MeshBoundingBox& bbox1
 }
 
 // Collision physics resolution using impulse
-void resolve_collision(Motion& motion1, Motion& motion2, const vec2& collision_normal, 
+void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& collision_normal, 
                        float tunneling_depth, Entity entity1, Entity entity2)
 {
 	float mass1 = get_entity_mass(entity1);
@@ -560,9 +560,26 @@ void PhysicsSystem::step(float elapsed_ms)
 				                                       tunneling_depth);
 				
 				// If collision detected, apply physics resolution
+				// Skip physics resolution if entities have parent-child attachment
 				if (collision_detected) {
-					resolve_collision(motion_i, motion_j, collision_normals.second, 
-					                  tunneling_depth, entity_i, entity_j);
+					bool is_attached = false;
+					// Check if entity_i is attached to entity_j
+					if (registry.attaches.has(entity_i)) {
+						if (registry.attaches.get(entity_i).parent == entity_j) {
+							is_attached = true;
+						}
+					}
+					// Check if entity_j is attached to entity_i
+					if (registry.attaches.has(entity_j)) {
+						if (registry.attaches.get(entity_j).parent == entity_i) {
+							is_attached = true;
+						}
+					}
+					
+					if (!is_attached) {
+						resolve_collision_physics(motion_i, motion_j, collision_normals.second, 
+						                  tunneling_depth, entity_i, entity_j);
+					}
 				}
 			}
 			else

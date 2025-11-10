@@ -27,6 +27,9 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position);
 // a line for debugging purposes
 Entity createLine(vec2 position, vec2 size, vec3 color);
 
+// the boss
+Entity createBoss(RenderSystem* renderer, vec2 pos);
+
 // AABB rectangle for debugging purposes
 void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color);
 

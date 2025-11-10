@@ -44,13 +44,15 @@ public:
 	ComponentContainer<EnemyHPLabel> enemyHPLabels;
 	ComponentContainer<TutorialState> tutorialStates;
 	ComponentContainer<TutorialTarget> tutorialTargets;
-
+	ComponentContainer<DamageSkins> damageSkins;
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
 	ComponentContainer<Invincible> invincibles;
 	ComponentContainer<DamageEvent> damageEvents;
 	ComponentContainer<DamagePopup> damagePopups;
-
+	ComponentContainer<Boss> bosses;
+	ComponentContainer<BossModule> bossmodules;
+	ComponentContainer<HitFlash> hitFlashes;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -94,6 +96,10 @@ public:
 		registry_list.push_back(&invincibles);
 		registry_list.push_back(&damageEvents);
 		registry_list.push_back(&damagePopups);
+		registry_list.push_back(&bosses);
+		registry_list.push_back(&bossmodules);
+		registry_list.push_back(&damageSkins);
+		registry_list.push_back(&hitFlashes);
 	}
 
 	void clear_all_components() {

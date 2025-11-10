@@ -13,6 +13,10 @@ uniform int light_up;
 // Invincibility
 uniform bool is_invincible;
 uniform float invincible_timer_ms; 
+
+// Hit flash
+uniform bool is_hit_flash;
+
 // Output color
 layout(location = 0) out  vec4 color;
 
@@ -21,6 +25,13 @@ void main()
 	vec4 texColor = texture(sampler0, sampleUv);
 	color = vec4(fcolor, 1.0) *  texColor;
 	color.a *= alpha;
+
+	// If hit flash is active, blend color towards white
+	if (is_hit_flash)
+{
+    
+    color.rgb = mix(color.rgb, vec3(1.0), 0.8);
+}
 
 	// If invincible, apply a flashing effect
 	if (is_invincible)

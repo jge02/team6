@@ -63,6 +63,126 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
+
+Entity createBoss(RenderSystem* renderer, vec2 pos)
+{
+	// --------------BOSS MAIN BODY----------------
+	auto entity = Entity();
+
+	Mesh& bodyMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_MAIN_BODY);
+	registry.meshPtrs.emplace(entity, &bodyMesh);
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::BOSS_1_BODY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::BOSS_1_MAIN_BODY
+		}
+	);
+
+	// Motion
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = { GameConfig::BOSS_SPEED_X, BOSS_SPEED_Y };
+	motion.scale = vec2({ BOSS_1_WIDTH, BOSS_1_HEIGHT });
+
+	registry.deadlys.emplace(entity);
+	Enemy& e = registry.enemies.emplace(entity);
+	e.type = EnemyType::BOSS;
+	e.impact_damage = 0.f;
+
+	Survivable& hp = registry.survivables.emplace(entity);
+	hp.max_health = GameConfig::BOSS_MAX_HP;
+	hp.health = GameConfig::BOSS_MAX_HP;
+
+	Armor& ar = registry.armors.emplace(entity);
+	ar.thickness = GameConfig::BOSS_ARMOR;
+
+	registry.bosses.emplace(entity);
+
+	attachMeshBoundingBox(entity, bodyMesh);
+
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::BOSS_1_BODY;
+	skins.texture_1 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_1;   
+	skins.texture_2 = TEXTURE_ASSET_ID::BOSS_1_DAMAGED_2;  
+	skins.mid_threshold = 0.5f;
+	skins.low_threshold = 0.25f;
+	skins.stage = -1; 
+
+	// --------------BOSS MODULE----------------
+	for (int i = 0; i < GameConfig::BOSS_MODULE_COUNT; ++i) {
+		auto mod = Entity();
+
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+		registry.meshPtrs.emplace(mod, &modMesh);
+		registry.renderRequests.insert(
+			mod,
+			{
+				TEXTURE_ASSET_ID::BOSS_1_MODULE_1, 
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
+
+		Motion& mm = registry.motions.emplace(mod);
+		mm.position = pos;
+		mm.angle = 0.f;
+		mm.scale = vec2({ 70.f, 70.f });
+
+		registry.deadlys.emplace(mod);
+		registry.enemies.emplace(mod);
+		Survivable& mhp = registry.survivables.emplace(mod);
+		mhp.max_health = BOSS_MODULE_MAX_HP;
+		mhp.health = BOSS_MODULE_MAX_HP;
+		registry.armors.emplace(mod).thickness = BOSS_MODULE_ARMOR;
+
+		// BossModule local position (data is in game config)
+		BossModule bm;
+		bm.boss = entity;                             
+		bm.type = BossModuleType::Turret;            
+		bm.slot = i;
+		bm.local_offset = GameConfig::BOSS_MODULE_OFFSETS[i];  // local position
+		bm.dmg_forward_ratio = GameConfig::DMG_TO_BOSS_WHEN_HIT_MODULE;
+		registry.bossmodules.emplace(mod, bm);
+
+		// Module flicker (breathing glow) 
+		FlickerOpacity& flk = registry.flickerOpacities.emplace(mod);
+		flk.period_ms = 900.f + 80.f * (i % 3);  
+		flk.minimum_alpha = 0.5f;                
+		flk.maximum_alpha = 1.0f;                  
+		flk.enabled = true;
+		flk.alpha = flk.maximum_alpha;      
+
+
+		// Attach module on boss
+		Attach at;
+		at.parent = entity;
+		at.local_offset = bm.local_offset;  
+		at.local_angle = 0.f;
+		at.inherit_position = true;
+		at.inherit_angle = true;
+		at.inherit_scale = Attach::ScaleInherit::None;
+		at.base_scale = mm.scale;
+		at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+		registry.attaches.emplace(mod, at);
+
+		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
+		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		registry.weapons.emplace(mod, w);
+
+		GunPoint& gp = registry.gunPoints.emplace(mod);
+		gp.position = GameConfig::BOSS_TURRET_GUNPOINT; 
+
+		attachMeshBoundingBox(mod, modMesh);
+	}
+
+	return entity;
+}
+
+
 Entity createFish(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity

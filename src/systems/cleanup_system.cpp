@@ -114,3 +114,13 @@ void CleanupSystem::update_invincible(float elapsed_ms) {
     }
 }
 
+void CleanupSystem::update_hit_flashes(float elapsed_ms) {
+    for (Entity e : registry.hitFlashes.entities) {
+        HitFlash& hf = registry.hitFlashes.get(e);
+        hf.timer_ms += elapsed_ms;
+        if (hf.timer_ms >= hf.duration_ms) {
+            registry.hitFlashes.remove(e);
+        }
+    }
+}
+
