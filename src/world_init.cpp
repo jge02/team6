@@ -116,21 +116,21 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	for (int i = 0; i < GameConfig::BOSS_MODULE_COUNT; ++i) {
 		auto mod = Entity();
 
-		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1);
 		registry.meshPtrs.emplace(mod, &modMesh);
 		registry.renderRequests.insert(
 			mod,
 			{
 				TEXTURE_ASSET_ID::BOSS_1_MODULE_1, 
 				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
+				GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1
 			}
 		);
 
 		Motion& mm = registry.motions.emplace(mod);
 		mm.position = pos;
 		mm.angle = 0.f;
-		mm.scale = vec2({ 70.f, 70.f });
+		mm.scale = vec2({ 130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
 		registry.enemies.emplace(mod);
@@ -259,6 +259,7 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	motion.angle = 0.f;
 	motion.velocity = { 0, 100.f };
 	motion.position = position;
+	motion.absolute_velocity = CRUISER_MOVE_SPEED;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
@@ -301,16 +302,16 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 		});
 
 
-	
-	FlickerOpacity& f = registry.flickerOpacities.emplace(entity);
-	f.period_ms = 1200.f;
-	f.minimum_alpha = 0.15f;
-	f.maximum_alpha = 1.0f;
-	f.enabled = true;
-	f.alpha = 1.f; 
-
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
 	registry.aiComponents.emplace(entity, ai);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::CRUISER;
+	skins.texture_1 = TEXTURE_ASSET_ID::CRUISER_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::CRUISER_DAMAGED_2;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
 
 	return entity;
 }
@@ -329,6 +330,7 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 	motion.velocity = { 0.f, 60.f };
 	motion.position = position;
 	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	motion.absolute_velocity = HELLDOG_MOVE_SPEED;
 
 
 	registry.deadlys.emplace(entity);
@@ -380,8 +382,9 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	// Initialize the motion
 	auto& motion = registry.motions.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = { 0, 50.f };
+	motion.velocity = { 0, CRUISER_1_MOVE_SPEED };
 	motion.position = position;
+	motion.absolute_velocity = CRUISER_1_MOVE_SPEED;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	motion.scale = vec2({ -CRUISER_BB_WIDTH, CRUISER_BB_HEIGHT });
@@ -424,6 +427,14 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
 	registry.aiComponents.emplace(entity, ai);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::CRUISER_1;
+	skins.texture_1 = TEXTURE_ASSET_ID::CRUISER_1_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::CRUISER_1_DAMAGED_2;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
 
 	return entity;
 }

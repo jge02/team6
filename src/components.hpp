@@ -120,6 +120,7 @@ struct Motion {
 	vec2 prev_position = { 0, 0 };  // Position from previous step
 	float drag_coef = 10000.f;
 	vec2 scale = { 10, 10 };
+	float absolute_velocity = 0;
 
 };
 
@@ -439,8 +440,12 @@ enum class TEXTURE_ASSET_ID {
 	ICON_HE = ICON_AP + 1,
 	ICON_BULLET = ICON_HE + 1,
 	CRUISER = ICON_BULLET + 1,
-	CRUISER_1 = CRUISER + 1,
-	PLAYER_1 = CRUISER_1 + 1,
+	CRUISER_DAMAGED_1 = CRUISER + 1,
+	CRUISER_DAMAGED_2 = CRUISER_DAMAGED_1 + 1,
+	CRUISER_1 = CRUISER_DAMAGED_2 + 1,
+	CRUISER_1_DAMAGED_1 = CRUISER_1 + 1,
+	CRUISER_1_DAMAGED_2 = CRUISER_1_DAMAGED_1 + 1,
+	PLAYER_1 = CRUISER_1_DAMAGED_2 + 1,
 	DARKSTARTS = PLAYER_1 + 1,
 	PLANTS = DARKSTARTS + 1,
 	BACKGROUND_1 = PLANTS + 1,
@@ -481,7 +486,8 @@ enum class GEOMETRY_BUFFER_ID {
 	HELLDOG = TEXT_QUAD + 1,
 	PLAYER_1 = HELLDOG + 1,
 	BOSS_1_MAIN_BODY = PLAYER_1 + 1,
-	GEOMETRY_COUNT = BOSS_1_MAIN_BODY + 1
+	BOSS_1_MODULE_1 = BOSS_1_MAIN_BODY + 1,
+	GEOMETRY_COUNT = BOSS_1_MODULE_1 + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
