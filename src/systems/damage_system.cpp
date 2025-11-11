@@ -460,7 +460,6 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		// Player death effects
 		if (registry.motions.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.angle = (float)M_PI;
 			motion.velocity = { 0.f, PLAYER_DEATH_SINK_SPEED };
 		}
 		

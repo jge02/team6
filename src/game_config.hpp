@@ -264,8 +264,8 @@ namespace GameConfig {
 
     // ========== Collision Physics Config ==========
     const float SPATIAL_HASH_CELL_SIZE = 100.0f;
-    const float DFLT_BOUNCINESS_COEF = 0.3f;      // [0, 1]: 0 = inelastic, 1 = elastic
-    const float DFLT_FRICTION_COEF = 0.1f;
+    const float DFLT_BOUNCINESS_COEF = 0.1f;      // [0, 1]: 0 = inelastic, 1 = elastic
+    const float DFLT_FRICTION_COEF = 5.0f;
     const float DFLT_MASS = 1.0f;
     const float SHELL_MASS = 0.1f;
     const float PLAYER_MASS = 2.0f;
