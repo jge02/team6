@@ -601,7 +601,7 @@ Entity createExplosion_1(RenderSystem* renderer, vec2 pos)
 {
 	auto e = Entity();
 
-	// Mesh£¨SPRITE£©
+	// Mesh (sprite)
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(e, &mesh);
 
