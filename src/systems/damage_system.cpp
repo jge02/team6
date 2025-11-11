@@ -296,6 +296,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			if (dmg_boss > 0 && registry.survivables.has(target_entity)) {
 				Survivable& s = registry.survivables.get(target_entity);
 				s.health -= dmg_boss;
+				if (registry.players.has(shell.owner)) { 
+					Entity event; 
+					DamageEvent& dmg_event = registry.damageEvents.emplace(event); 
+					if (registry.motions.has(target_entity)) {
+						dmg_event.position = registry.motions.get(target_entity).position;
+						dmg_event.amount = dmg_boss;
+					}
+				}
 				if (s.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
 				}
@@ -320,6 +328,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			if (dmg_module > 0 && registry.survivables.has(target_entity)) {
 				Survivable& ms = registry.survivables.get(target_entity);
 				ms.health -= dmg_module;
+				if (registry.players.has(shell.owner)) {
+					Entity event;
+					DamageEvent& dmg_event = registry.damageEvents.emplace(event);
+					if (registry.motions.has(target_entity)) { 
+						dmg_event.position = registry.motions.get(target_entity).position;
+						dmg_event.amount = dmg_module; 
+					}
+				}
 				if (ms.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
 					module_died_now = true;
@@ -335,6 +351,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (dmg_boss > 0) {
 					Survivable& bs = registry.survivables.get(bm.boss);
 					bs.health -= dmg_boss;
+					if (registry.players.has(shell.owner)) { 
+						Entity event; 
+						DamageEvent& dmg_event = registry.damageEvents.emplace(event); 
+						if (registry.motions.has(bm.boss)) { 
+							dmg_event.position = registry.motions.get(bm.boss).position; 
+							dmg_event.amount = dmg_boss;
+						}
+					}
 					if (bs.health <= 0) {
 						handle_entity_death(bm.boss, audio_system, score_system);
 					}
