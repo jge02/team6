@@ -41,6 +41,7 @@ WorldSystem::WorldSystem() {
 
 	// Create systems
 	damage_system = new DamageSystem(&rng);
+	damage_system->set_renderer(renderer);
 	spawning_system = new SpawningSystem(&rng);
 	shooting_system = new ShootingSystem(&rng);
 	input_system = new InputSystem();
@@ -312,6 +313,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			restart_game();
 			return true;
 		}
+
+		cleanup_system->update_destroy_on_anim_end(); 
 
 		cleanup_system->update_hit_flashes(elapsed_ms_since_last_update);
 		// Update invincibility timers

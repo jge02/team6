@@ -58,7 +58,10 @@ class RenderSystem {
 			textures_path("boss_1_main_body.png"),
 			textures_path("damaged_boss_1_main_body_1.png"),
 			textures_path("damaged_boss_1_main_body_2.png"),
-			textures_path("boss_1_module_1.png")
+			textures_path("boss_1_module_1.png"),
+			textures_path("explosure_1.png"),
+			textures_path("explosure_2.png"),
+			textures_path("explosure_3.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -5,6 +5,8 @@
 #include "components.hpp"
 #include "game_config.hpp"
 #include <iostream>
+#include "render_system.hpp"
+#include "world_init.hpp" 
 
 using namespace GameConfig;
 
@@ -400,12 +402,48 @@ void DamageSystem::handle_entity_death(Entity entity, AudioSystem* audio_system,
 {
 	// Player
 	if (registry.players.has(entity)) {
+
+		// explose before kill
+		vec2 pos = registry.motions.get(entity).position;
+
+		createExplosion_1(renderer, pos);
+
 		kill_player(entity, audio_system);
 	}
 	// Enemy
 	else if (registry.deadlys.has(entity)) {
-		kill_enemy(entity, score_system, audio_system);
+
+		// explose before kill
+		vec2 pos = registry.motions.get(entity).position;
+		
+		if (registry.enemies.has(entity)) {
+			const Enemy& enemy = registry.enemies.get(entity);
+
+			switch (enemy.type) {
+			case EnemyType::HELLDOG:
+				createExplosion_1(renderer, pos);
+				break;
+			case EnemyType::CRUISER:
+				createExplosion_2(renderer, pos);
+				break;
+			case EnemyType::BOSS_MODULE:
+				createExplosion_2(renderer, pos);
+				break;
+			case EnemyType::BOSS:
+				createExplosion_3(renderer, pos);
+				break;
+			default:
+				createExplosion_1(renderer, pos);
+				break;
+			}
+		}
+		else {
+			createExplosion_1(renderer, pos);
+		}
 	}
+
+		kill_enemy(entity, score_system, audio_system);
+	
 }
 
 void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
@@ -422,7 +460,6 @@ void DamageSystem::kill_player(Entity player, AudioSystem* audio_system)
 		// Player death effects
 		if (registry.motions.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.angle = (float)M_PI;
 			motion.velocity = { 0.f, PLAYER_DEATH_SINK_SPEED };
 		}
 		
@@ -467,7 +504,7 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 		default: points = 1; break;
 			// }
 		}
-	
+
 		registry.remove_all_components_of(enemy);
 
 		if (!in_tutorial) {

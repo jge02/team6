@@ -597,6 +597,130 @@ Entity createGunPoint(vec2 offset)
 	return entity;
 }
 
+Entity createExplosion_1(RenderSystem* renderer, vec2 pos)
+{
+	auto e = Entity();
+
+	// Mesh£¨SPRITE£©
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(e, &mesh);
+
+	// Motion
+	Motion& m = registry.motions.emplace(e);
+	m.position = pos;
+	m.scale = { 140.f, 140.f }; // 
+
+	registry.renderRequests.insert(e, {
+		TEXTURE_ASSET_ID::EXPLOUSURE_1,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+
+	// set flame animation
+	SpriteSheet ss;
+	ss.cols = 4;
+	ss.rows = 3;
+	ss.startFrame = 0;
+	ss.endFrame = 11;
+	ss.fps = 12.f;
+	ss.loop = false;
+	ss.pingpong = false;
+	ss.cur = 0;
+
+	registry.spriteSheets.emplace(e, ss);
+
+	SubtextureUV uv;
+	uv.uvScale = { 1.f / ss.cols, 1.f / ss.rows };
+	int f = ss.cur;                        
+	int cx = f % ss.cols;
+	int cy = f / ss.cols;
+	int row_gl = (ss.rows - 1) - cy;
+	uv.uvOffset = { cx * uv.uvScale.x, row_gl * uv.uvScale.y };
+
+
+	registry.subtextureUVs.emplace(e, uv);
+	registry.destroyOnAnimEnd.emplace(e);
+
+	return e;
+}
+
+
+Entity createExplosion_2(RenderSystem* renderer, vec2 pos)
+{
+	auto e = Entity();
+
+	// Mesh£¨SPRITE£©
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(e, &mesh);
+
+	// Motion
+	Motion& m = registry.motions.emplace(e);
+	m.position = pos;
+	m.scale = { 220.f, 220.f }; // 
+
+	registry.renderRequests.insert(e, {
+		TEXTURE_ASSET_ID::EXPLOUSURE_2,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+
+	// set flame animation
+	SpriteSheet ss;
+	ss.cols = 4;
+	ss.rows = 4;
+	ss.startFrame = 0;
+	ss.endFrame = 15;
+	ss.fps = 16.f;
+	ss.loop = false;
+	ss.pingpong = false;
+	ss.cur = 0;
+	registry.spriteSheets.emplace(e, ss);
+
+	registry.destroyOnAnimEnd.emplace(e);
+
+	return e;
+}
+
+
+Entity createExplosion_3(RenderSystem* renderer, vec2 pos)
+{
+	auto e = Entity();
+
+	// Mesh£¨SPRITE£©
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(e, &mesh);
+
+	// Motion
+	Motion& m = registry.motions.emplace(e);
+	m.position = pos;
+	m.scale = { 400.f, 300.f }; // 
+
+	registry.renderRequests.insert(e, {
+		TEXTURE_ASSET_ID::EXPLOUSURE_3,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+
+	// set flame animation
+	SpriteSheet ss;
+	ss.cols = 5;
+	ss.rows = 4;
+	ss.startFrame = 0;
+	ss.endFrame = 19;
+	ss.fps = 19.f;
+	ss.loop = false;
+	ss.pingpong = false;
+	ss.cur = 0;
+	registry.spriteSheets.emplace(e, ss);
+
+	registry.destroyOnAnimEnd.emplace(e);
+
+	return e;
+}
+
 
 // Create a background entity that covers the entire window
 Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID texture, float vertical_speed)
@@ -655,6 +779,7 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 	ss.pingpong = false;
 	ss.cur = 0;
 	registry.spriteSheets.emplace(entity, ss);
+
 
 	// attach flame on player
 	Attach at;

@@ -53,6 +53,8 @@ public:
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<BossModule> bossmodules;
 	ComponentContainer<HitFlash> hitFlashes;
+	ComponentContainer<DestroyOnAnimEnd> destroyOnAnimEnd;
+	ComponentContainer<SpawnedExplosion> spawnedExplosion;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -100,6 +102,8 @@ public:
 		registry_list.push_back(&bossmodules);
 		registry_list.push_back(&damageSkins);
 		registry_list.push_back(&hitFlashes);
+		registry_list.push_back(&destroyOnAnimEnd);
+		registry_list.push_back(&spawnedExplosion);
 	}
 
 	void clear_all_components() {
