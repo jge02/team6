@@ -219,7 +219,7 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
         m.angle = 0.f;
     }
     for (Entity e : registry.bossmodules.entities) {
-        if (!registry.motions.has(e) || registry.deathTimers.has(e))
+        if (!registry.bossmodules.has(e) || !registry.motions.has(e) || registry.deathTimers.has(e))
             continue;
         if (!registry.attaches.has(e))
             continue;
@@ -233,7 +233,9 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
         BossModule& bm = registry.bossmodules.get(e);
         if (bm.type != BossModuleType::Turret)
             continue;
-
+        if (!registry.motions.has(module.parent) || registry.deathTimers.has(module.parent)) {
+            continue;
+        }
         Motion& player_motion = registry.motions.get(player);
         Motion& boss_motion = registry.motions.get(module.parent);
 
