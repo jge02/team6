@@ -218,6 +218,34 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
 
         m.angle = 0.f;
     }
+    for (Entity e : registry.bossmodules.entities) {
+        if (!registry.motions.has(e) || registry.deathTimers.has(e))
+            continue;
+        if (!registry.attaches.has(e))
+            continue;
+
+        Attach& module = registry.attaches.get(e);
+
+  
+        Entity player = registry.players.entities[0];
+        if (!registry.motions.has(player))
+            continue;
+        BossModule& bm = registry.bossmodules.get(e);
+        if (bm.type != BossModuleType::Turret)
+            continue;
+
+        Motion& player_motion = registry.motions.get(player);
+        Motion& boss_motion = registry.motions.get(module.parent);
+
+        vec2 dir_to_player = player_motion.position - boss_motion.position;
+
+       
+        float angle_to_player = atan2f(dir_to_player.y, dir_to_player.x) - M_PI / 2;
+
+       
+        module.local_angle = angle_to_player ;
+    
+    }
 }
 
        
@@ -300,3 +328,4 @@ inline vec2 MovementSystem::hermite_interpolation(float x0, float y0, float x1, 
 
     return sp * glm::vec2(std::cos(a), std::sin(a));
 }
+

@@ -170,7 +170,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		at.local_offset = bm.local_offset;  
 		at.local_angle = 0.f;
 		at.inherit_position = true;
-		at.inherit_angle = true;
+		at.inherit_angle = false;
 		at.inherit_scale = Attach::ScaleInherit::None;
 		at.base_scale = mm.scale;
 		at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
