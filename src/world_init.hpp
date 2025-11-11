@@ -48,3 +48,11 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 // a flame
 Entity createFlame(RenderSystem* renderer, Entity parent);
 
+// a explosure effect (small)
+Entity createExplosion_1(RenderSystem* renderer, vec2 pos);
+
+// a explosure effect (middle)
+Entity createExplosion_2(RenderSystem* renderer, vec2 pos);
+
+// a explosure effect (big)
+Entity createExplosion_3(RenderSystem* renderer, vec2 pos);

@@ -22,4 +22,6 @@ public:
     void update_invincible(float elapsed_ms);
 
     void update_hit_flashes(float elapsed_ms);
+
+    void update_destroy_on_anim_end();
 };

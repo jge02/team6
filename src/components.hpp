@@ -410,6 +410,11 @@ struct DamagePopup {
 	float remaining_ms = 1500.f;
 };
 
+struct DestroyOnAnimEnd {};
+
+struct SpawnedExplosion {};
+
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -458,7 +463,10 @@ enum class TEXTURE_ASSET_ID {
 	BOSS_1_DAMAGED_1 = BOSS_1_BODY + 1,
 	BOSS_1_DAMAGED_2 = BOSS_1_DAMAGED_1 + 1,
 	BOSS_1_MODULE_1 = BOSS_1_DAMAGED_2 + 1,
-	TEXTURE_COUNT = BOSS_1_MODULE_1 + 1
+	EXPLOUSURE_1 = BOSS_1_MODULE_1 + 1,
+	EXPLOUSURE_2 = EXPLOUSURE_1 + 1,
+	EXPLOUSURE_3 = EXPLOUSURE_2 + 1,
+	TEXTURE_COUNT = EXPLOUSURE_3 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -124,3 +124,23 @@ void CleanupSystem::update_hit_flashes(float elapsed_ms) {
     }
 }
 
+void CleanupSystem::update_destroy_on_anim_end()
+{
+  
+    for (int i = (int)registry.destroyOnAnimEnd.components.size() - 1; i >= 0; --i)
+    {
+        Entity e = registry.destroyOnAnimEnd.entities[i];
+
+        if (!registry.spriteSheets.has(e)) {
+            registry.remove_all_components_of(e);
+            continue;
+        }
+
+        const auto& ss = registry.spriteSheets.get(e);
+
+        if (!ss.loop && !ss.playing) {
+            registry.remove_all_components_of(e);
+        }
+    }
+}
+
