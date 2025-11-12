@@ -324,10 +324,14 @@ struct MenuState {
 
 // Tutorial system components
 enum class TutorialStep {
-	MOVEMENT = 0,      // Step 1: Move to target
-	SHOOTING = 1,      // Step 2: Shoot targets
-	COMBAT = 2,        // Step 3: Destroy enemy
-	COMPLETED = 3      // All steps done
+	MOVEMENT = 0,            // Step 1: Move to target
+	SWITCH_AMMO_TUTORIAL = 1, // Step 2: Switch ammo and fire each type
+	AP_TUTORIAL = 2,         // AP shell tutorial
+	HE_TUTORIAL = 3,         // HE shell tutorial
+	BULLET_TUTORIAL = 4,     // Bullet shell tutorial
+	RICOCHET_TUTORIAL = 5,   // Ricochet tutorial
+	PENETRATION_TUTORIAL = 6,// Block/Penetration tutorial
+	COMPLETED = 7            // All steps done
 };
 
 struct TutorialState {
@@ -338,12 +342,35 @@ struct TutorialState {
 	int hits_taken = 0;             // For dodging step
 	vec2 target_position = {0, 0};  // Target position for movement
 	bool is_active = false;         // Whether tutorial is running
+	
+	// Step transition state
+	bool in_step_transition = false;  // Whether player is transitioning to next step
+	float transition_timer_ms = 0.f;  // Time elapsed in transition
+	static constexpr float TRANSITION_DURATION_MS = 1000.f;  // Duration of transition animation (1 second)
+	vec2 transition_start_pos = {0, 0};  // Starting position for transition
+	bool transition_just_completed = false;  // Flag to clear input when transition completes
+	
+	// New fields for shell-specific tutorials
+	int he_penetrations = 0;        // Count of HE penetrations
+	int he_splashes = 0;            // Count of HE splash damage (non-penetration)
+	int bullet_kills = 0;           // Count of helldog kills with bullets
+	int ricochets = 0;              // Count of ricochets triggered
+	int heavy_armor_kills = 0;      // Count of heavy armored cruiser kills
+	// Fields for SWITCH_AMMO_TUTORIAL: shots fired per shell type
+	int switch_ap_shots = 0;
+	int switch_he_shots = 0;
+	int switch_bullet_shots = 0;
 };
 
 struct TutorialTarget {
 	bool is_destroyed = false;
 	int hit_count = 0;              // Number of times hit
 	int hits_required = 3;          // Hits needed to destroy
+};
+
+// Marker component for entities created as part of the tutorial
+struct TutorialEntity {
+	// empty marker
 };
 
 // SpriteSheet for animation

@@ -7,6 +7,7 @@
 #include <iostream>
 #include "render_system.hpp"
 #include "world_init.hpp" 
+#include "tutorial_system.hpp"
 
 using namespace GameConfig;
 
@@ -100,6 +101,13 @@ bool DamageSystem::handle_ricochet(Entity shell_entity, Entity armored_entity,
 		// Store ricochet information to prevent immediate re-collision
 		shell.last_ricochet_entity = armored_entity;
 		shell.last_ricochet_edge_index = colliding_edge_index;
+
+		if (tutorial_system != nullptr && registry.shells.has(shell_entity)) {
+			const Shell& shell_data = registry.shells.get(shell_entity);
+			if (registry.players.has(shell_data.owner)) {
+				tutorial_system->onRicochet();
+			}
+		}
 		
 		return true; // Ricochet!
 	}
@@ -289,6 +297,10 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		bool penetrated = is_penetrated(shell_entity, target_entity, incident_angle_deg);
 		float damage = calc_shell_damage(shell, penetrated);
 
+		if (tutorial_system != nullptr) {
+			tutorial_system->onShellDamage(target_entity, shell, penetrated, damage);
+		}
+
 		// handle Boss damage
 		if (damage > 0.0f && registry.bosses.has(target_entity)) {
 			// hit Boss main body
@@ -389,6 +401,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			Survivable& survivable = registry.survivables.get(target_entity);
 			survivable.health -= (int)damage;
 						
+			bool prevent_death_in_tutorial = tutorial_system != nullptr &&
+				tutorial_system->shouldPreventEnemyDeath(target_entity, survivable);
+
 			// Display DamageEvent when player damages enemy
 			if (registry.players.has(shell.owner) && registry.deadlys.has(target_entity)) {
 				Entity damage_event_entity;
@@ -398,7 +413,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			}
 			
 			// Check if entity died
-			if (survivable.health <= 0) {
+			if (survivable.health <= 0 && !prevent_death_in_tutorial) {
 				handle_entity_death(target_entity, audio_system, score_system);
 			}
 			else {
@@ -505,16 +520,9 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 		audio_system->play_sound("enemyDeath");
 	}
 
-	bool in_tutorial = false;
-	if (!registry.tutorialStates.entities.empty()) {
-		for (Entity tutorial_entity : registry.tutorialStates.entities) {
-			TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
-			if (tutorial_state.is_active && tutorial_state.current_step == TutorialStep::COMBAT) {
-				tutorial_state.targets_destroyed++;
-				in_tutorial = true;
-				break;
-			}
-		}
+	bool suppress_score = false;
+	if (tutorial_system != nullptr) {
+		suppress_score = tutorial_system->onEnemyKilled(enemy);
 	}
 
 	unsigned int points = 1; 
@@ -531,7 +539,7 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 
 		registry.remove_all_components_of(enemy);
 
-		if (!in_tutorial) {
+		if (!suppress_score) {
 			if (!registry.players.entities.empty()) {
 				Entity player = registry.players.entities[0];
 				if (registry.players.has(player)) {

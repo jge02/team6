@@ -51,20 +51,7 @@ void HUDSystem::update(float elapsed_ms, Entity player, ScoreSystem* score_syste
     process_popup_events();
     update_popups(elapsed_ms);
 }
-
-void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
-    // Clear any existing HUD elements
-    clear_all();
-
-    // Initialize FPS display if enabled
-    if (is_fps_shown) {
-        dumb_fps_display = create_text(DUMB_FPS_LABEL_PREFIX,
-            DUMB_FPS_LABEL_POS, DUMB_FPS_LABEL_SIZE, DUMB_FPS_LABEL_COLOR, true);
-
-        smart_fps_display = create_text(std::to_string((int)current_fps),
-            DUMB_FPS_LABEL_POS + SMART_FPS_LABEL_OFFSET, SMART_FPS_LABEL_SIZE, SMART_FPS_LABEL_COLOR, true);
-    }
-
+void HUDSystem::initialize_icon(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
     // ========= shell icon (picture) =========
     // AP icon
     shell_icon_ap = create_sprite(renderer,
@@ -86,6 +73,21 @@ void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSyste
         SHELL_ICON_BASE_POS + SHELL_ICON_OFFSET_BULLET,
         SHELL_ICON_SIZE_OTHER,
         SHELL_ICON_OPACITY);
+}
+void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
+    // Clear any existing HUD elements
+    clear_all();
+
+    // Initialize FPS display if enabled
+    if (is_fps_shown) {
+        dumb_fps_display = create_text(DUMB_FPS_LABEL_PREFIX,
+            DUMB_FPS_LABEL_POS, DUMB_FPS_LABEL_SIZE, DUMB_FPS_LABEL_COLOR, true);
+
+        smart_fps_display = create_text(std::to_string((int)current_fps),
+            DUMB_FPS_LABEL_POS + SMART_FPS_LABEL_OFFSET, SMART_FPS_LABEL_SIZE, SMART_FPS_LABEL_COLOR, true);
+    }
+    // ========= shell icon (picture) =========
+    initialize_icon(  renderer,  player,   score_system);
 
 
     // Initialize score display
@@ -109,7 +111,6 @@ void HUDSystem::initialize_hud(RenderSystem* renderer, Entity player, ScoreSyste
             std::to_string((int)survivable.max_health), DUMB_PLAYER_HP_LABEL_POS + SMART_PLAYER_HP_LABEL_OFFSET, SMART_PLAYER_HP_LABEL_SIZE, SMART_PLAYER_HP_LABEL_COLOR_NORMAL, true);
     }
 }
-
 void HUDSystem::update_shell_type_display(ShellType shell_type) {
     switch (shell_type) {
     case ShellType::AP:

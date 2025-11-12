@@ -286,8 +286,26 @@ namespace GameConfig {
         // Step completion conditions
         const float MOVEMENT_COMPLETION_DISTANCE = 50.f;
         const float MOVEMENT_COMPLETION_DISTANCE_SQ = MOVEMENT_COMPLETION_DISTANCE * MOVEMENT_COMPLETION_DISTANCE;
-        const int SHOOTING_TARGETS_REQUIRED = 3;
-        const int COMBAT_ENEMIES_REQUIRED = 1;
+    const int SHOOTING_TARGETS_REQUIRED = 3;
+        
+        // AP Tutorial conditions
+        const int AP_CRUISERS_REQUIRED = 2;
+    // Switch-ammo tutorial: number of shots required per shell type
+    const int SWITCH_AMMO_REQUIRED_SHOTS = 10;
+        
+        // HE Tutorial conditions
+        const int HE_PENETRATIONS_REQUIRED = 3;
+        const int HE_SPLASHES_REQUIRED = 3;
+        
+        // Bullet Tutorial conditions
+        const int BULLET_HELLDOGS_REQUIRED = 4;
+        
+        // Ricochet Tutorial conditions
+        const int RICOCHET_REQUIRED = 3;
+        
+        // Penetration Tutorial conditions
+        const int HEAVY_ARMOR_KILLS_REQUIRED = 1;
+        const float HEAVY_ARMOR_THICKNESS = 3.0f;
 
         // Entity position
         const float TARGET_SPAWN_X = 1040.f;
@@ -295,6 +313,21 @@ namespace GameConfig {
         const float TARGET_SPAWN_Y_SPACING = 200.f;
         const float ENEMY_SPAWN_X = 1040.f;
         const float MOVEMENT_TARGET_X = 1140.f;
+        
+        // AP Tutorial enemy positions
+        const float AP_CRUISER_SPAWN_X = 1040.f;
+        const float AP_CRUISER_Y_1 = 300.f;
+        const float AP_CRUISER_Y_2 = 550.f;
+        
+        // HE Tutorial target positions
+        const float HE_TARGET_SPAWN_X = 1040.f;
+        const float HE_TARGET_Y_START = 200.f;
+        const float HE_TARGET_Y_SPACING = 150.f;
+        
+        // Bullet Tutorial helldog spawn positions
+        const float BULLET_HELLDOG_SPAWN_X = 1200.f;
+        const float BULLET_HELLDOG_Y_START = 200.f;
+        const float BULLET_HELLDOG_Y_SPACING = 150.f;
 
         // Entity properties
         const float TARGET_HEALTH = 5.f;
@@ -303,23 +336,44 @@ namespace GameConfig {
 
         // UI Layout
         const vec2 INSTRUCTION_TEXT_POS = { 720.f, 50.f };
-        const float INSTRUCTION_TEXT_SCALE = 1.0f;
+    // Instruction text scale (reduced to avoid overflow)
+    const float INSTRUCTION_TEXT_SCALE = 0.9f;
         const vec3 INSTRUCTION_TEXT_COLOR = { 1.0f, 1.0f, 1.0f };
 
-        const vec2 PROGRESS_TEXT_POS = { 720.f, 100.f };
-        const float PROGRESS_TEXT_SCALE = 0.8f;
+    const vec2 PROGRESS_TEXT_POS = { 720.f, 100.f };
+    const float PROGRESS_TEXT_SCALE = 0.8f;
         const vec3 PROGRESS_TEXT_COLOR = { 1.0f, 1.0f, 0.0f };
+        
+    // Description text position
+    const vec2 DESCRIPTION_TEXT_POS = { 720.f, 25.f };
+    // Increase description text size slightly for readability
+    const float DESCRIPTION_TEXT_SCALE = 0.9f;
+        const vec3 DESCRIPTION_TEXT_COLOR = { 0.8f, 0.8f, 1.0f };
 
-        // Step text strings
-        const char* const MOVEMENT_INSTRUCTION = "Step 1: Use WASD to move to the target marker";
-        const char* const SHOOTING_INSTRUCTION = "Step 2: Left-click to shoot and destroy 3 targets";
-        const char* const COMBAT_INSTRUCTION = "Step 3: Destroy the enemy cruiser!";
-        const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu";
+    // Step text strings
+    const char* const MOVEMENT_INSTRUCTION = "Step 1: Use WASD to move to the target marker";
+    const char* const SWITCH_AMMO_INSTRUCTION = "Fire 10 shots with each ammo type (AP, HE, Bullet).";
+    const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu";
+        
+    // New tutorial instructions
+    // Shorter instruction strings to avoid wrapping/off-screen
+    const char* const AP_TUTORIAL_INSTRUCTION = "AP: Destroy 2 Cruisers";
+    const char* const HE_TUTORIAL_INSTRUCTION = "HE: Cause penetration and splash";
+    const char* const BULLET_TUTORIAL_INSTRUCTION = "Bullet: Destroy 4 Helldogs";
+    const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 3";
+    const char* const PENETRATION_TUTORIAL_INSTRUCTION = "Penetration: Destroy Heavy Armored Cruiser";
 
-        const char* const MOVEMENT_PROGRESS = "Tutorial Step 1/3 - Movement";
-        const char* const SHOOTING_PROGRESS_PREFIX = "Tutorial Step 2/3 - Shooting (Targets: ";
-        const char* const COMBAT_PROGRESS = "Tutorial Step 3/3 - Combat";
-        const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
+    const char* const MOVEMENT_PROGRESS = "Tutorial Step 1 - Movement";
+    const char* const SWITCH_AMMO_PROGRESS_PREFIX = "Switch Ammo Progress";
+    const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
+
+    // New tutorial descriptions
+    const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
+    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage.";
+    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates.";
+    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity.";
+    const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells.";
+    const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
     }
 
 }

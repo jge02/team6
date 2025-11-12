@@ -18,6 +18,9 @@ public:
     bool is_mouse_button_held(int button) const;
     vec2 get_mouse_position() const;
     
+    // Clear all input states
+    void clear_all_keys();
+    
     // Key state structure
     struct KeyState {
         bool up = false;
