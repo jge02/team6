@@ -9,6 +9,7 @@ class ECSRegistry;
 class AudioSystem;
 class ScoreSystem;
 class RenderSystem;
+class TutorialSystem;
 
 class DamageSystem
 {
@@ -22,6 +23,7 @@ public:
 	void handle_entity_death(Entity entity, AudioSystem* audio_system, ScoreSystem* score_system);
 
 	void set_renderer(RenderSystem* r) { renderer = r; }
+	void set_tutorial_system(TutorialSystem* tutorial_system_ptr) { tutorial_system = tutorial_system_ptr; }
 
 private:
 	// Helper function to calculate incident angle (deg) between shell velocity and collision normal
@@ -44,6 +46,7 @@ private:
 	void kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSystem* audio_system);
 
 	RenderSystem* renderer = nullptr;
+	TutorialSystem* tutorial_system = nullptr;
 	
 	std::default_random_engine* rng;
 	std::uniform_real_distribution<float> uniform_dist;

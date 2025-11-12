@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "components.hpp"
 #include "tiny_ecs.hpp"
+#include "hud_system.hpp"
 
 // Forward declarations
 class RenderSystem;
@@ -14,7 +15,7 @@ public:
     TutorialSystem();
 
     // Initialize tutorial system
-    bool init(RenderSystem* renderer);
+    bool init(RenderSystem* renderer, HUDSystem* hud_system_ptr);
 
     // Start a new tutorial session
     void startTutorial();
@@ -31,11 +32,30 @@ public:
     // Get the tutorial state entity
     Entity getTutorialStateEntity() const;
 
+    // Get the tutorial player entity
+    Entity getTutorialPlayerEntity() const;
+
+    // Handle keyboard input for tutorial
+    void handle_key_input(int key, int action, HUDSystem* hud_system);
+
+    // Handle mouse scroll input for tutorial
+    void handle_scroll_input(double yoffset, HUDSystem* hud_system);
+
+    // Event hooks so other systems don't need tutorial-specific logic
+    void onPlayerShot(ShellType shell_type);
+    void onRicochet();
+    void onShellDamage(Entity target, const Shell& shell, bool penetrated, float damage);
+    bool shouldPreventEnemyDeath(Entity enemy, Survivable& survivable);
+    bool onEnemyKilled(Entity enemy);
+    void onTutorialTargetDestroyed(Entity target);
+
 private:
     RenderSystem* renderer;
+    HUDSystem* hud_system;
     Entity tutorial_state_entity;
     Entity player_entity;
     Entity progress_text_entity;  // Progress display text entity
+    Entity description_text_entity; // Description text entity for shell tutorials
     std::vector<Entity> tutorial_entities;  // All entities created during tutorial
 
     // Initialize a specific tutorial step
@@ -50,6 +70,7 @@ private:
     // Create tutorial UI elements
     void createStepInstructions(TutorialStep step);
     void updateProgressDisplay(const TutorialState& state);
+    void updateDescriptionDisplay(TutorialStep step);
 
     // Clean up tutorial entities
     void clearTutorialEntities();

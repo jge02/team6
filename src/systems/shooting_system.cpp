@@ -5,6 +5,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "components.hpp"
 #include "game_config.hpp"
+#include "tutorial_system.hpp"
 #include <cmath>
 
 using namespace GameConfig;
@@ -125,6 +126,9 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
         player_shoot_timer_ms = weapon.firing_cooldown_ms;
         if (audio_system != nullptr) {
             audio_system->play_sound("shoot",0.2f);
+        }
+        if (tutorial_system != nullptr) {
+            tutorial_system->onPlayerShot(weapon.shell_proto.type);
         }
     }
 }

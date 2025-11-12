@@ -40,6 +40,11 @@ vec2 InputSystem::get_mouse_position() const {
     return mouse_position;
 }
 
+void InputSystem::clear_all_keys() {
+    key_states.clear();
+    mouse_button_states.clear();
+}
+
 InputSystem::KeyState InputSystem::get_movement_keys() const {
     KeyState state;
     state.up = is_key_down(GLFW_KEY_W) || is_key_down(GLFW_KEY_UP);

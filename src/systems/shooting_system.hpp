@@ -7,6 +7,7 @@
 
 class RenderSystem;
 class AudioSystem;
+class TutorialSystem;
 
 class ShootingSystem {
 public:
@@ -16,6 +17,8 @@ public:
                                 bool mouse_button_held, RenderSystem* renderer, AudioSystem* audio_system);
     
     void update_enemy_shooting(float elapsed_ms, Entity player, RenderSystem* renderer);
+
+    void set_tutorial_system(TutorialSystem* tutorial_system_ptr) { tutorial_system = tutorial_system_ptr; }
     
 private:
     // Helper
@@ -30,4 +33,6 @@ private:
     
     std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;
+
+    TutorialSystem* tutorial_system = nullptr;
 };

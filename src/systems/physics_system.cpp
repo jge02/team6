@@ -354,6 +354,17 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 	if (entity1_is_shell || entity2_is_shell || entity1_is_eatable || entity2_is_eatable) {
 		return;
 	}
+
+	// If either entity is a tutorial entity, treat it as effectively immovable (very large mass)
+	bool entity1_is_tutorial = registry.tutorialEntities.has(physics_entity1);
+	bool entity2_is_tutorial = registry.tutorialEntities.has(physics_entity2);
+	// If both are tutorial entities, skip physics resolution entirely
+	if (entity1_is_tutorial && entity2_is_tutorial) {
+		return;
+	}
+	const float IMMOVABLE_MASS = 1e8f;
+	if (entity1_is_tutorial) mass1 = IMMOVABLE_MASS;
+	if (entity2_is_tutorial) mass2 = IMMOVABLE_MASS;
 	
 	// Calculate relative velocity
 	vec2 relative_velocity = physics_motion1->velocity - physics_motion2->velocity;
@@ -370,17 +381,18 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 	float impulse_scalar = -(1.0f + bounciness_coef) * vel_along_normal;
 	impulse_scalar /= (1.0f / mass1 + 1.0f / mass2);
 	
-	// Apply impulse
+	// Apply impulse (skip applying to tutorial-marked entities so they don't get pushed)
 	vec2 impulse = impulse_scalar * collision_normal;
-	physics_motion1->velocity += impulse / mass1;
-	physics_motion2->velocity -= impulse / mass2;
+	if (!entity1_is_tutorial) physics_motion1->velocity += impulse / mass1;
+	if (!entity2_is_tutorial) physics_motion2->velocity -= impulse / mass2;
 
 	// Positional correction to prevent tunneling (using tunneling depth)
 	const float percent = 0.4f; // tunneling percentage to correct
 	const float slop = 0.05f;   // tunneling allowance
 	vec2 correction = std::max(tunneling_depth - slop, 0.0f) / (1.0f / mass1 + 1.0f / mass2) * percent * collision_normal;
-	physics_motion1->position += correction / mass1;
-	physics_motion2->position -= correction / mass2;
+	// Positional correction to prevent tunneling (apply only to non-tutorial entities)
+	if (!entity1_is_tutorial) physics_motion1->position += correction / mass1;
+	if (!entity2_is_tutorial) physics_motion2->position -= correction / mass2;
 	
 	// Apply friction
 	// Tangent vector (perpendicular to normal)
@@ -397,10 +409,10 @@ void resolve_collision_physics(Motion& motion1, Motion& motion2, const vec2& col
 		friction_impulse = glm::clamp(friction_impulse, -abs(impulse_scalar) * DFLT_FRICTION_COEF, 
 		                               abs(impulse_scalar) * DFLT_FRICTION_COEF);
 		
-		// Apply friction impulse
+		// Apply friction impulse (skip tutorial entities)
 		vec2 friction = friction_impulse * tangent;
-		physics_motion1->velocity += friction / mass1;
-		physics_motion2->velocity -= friction / mass2;
+		if (!entity1_is_tutorial) physics_motion1->velocity += friction / mass1;
+		if (!entity2_is_tutorial) physics_motion2->velocity -= friction / mass2;
 	}
 }
 

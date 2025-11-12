@@ -57,6 +57,9 @@ WorldSystem::WorldSystem() {
 	tutorial_system = new TutorialSystem();
 	hud_system = new HUDSystem();
 	damage_skin_system = new DamageSkinSystem();
+
+	damage_system->set_tutorial_system(tutorial_system);
+	shooting_system->set_tutorial_system(tutorial_system);
 }
 
 WorldSystem::~WorldSystem() {
@@ -206,7 +209,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	menu_system->init(renderer_arg);
 
 	// Initialize tutorial system
-	tutorial_system->init(renderer_arg);
+	tutorial_system->init(renderer_arg, hud_system);
 
 	// Don't start game immediately - let menu system handle it
 	// restart_game() will be called when player chooses to start
@@ -224,7 +227,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (current_state == GameState::IN_GAME && previous_state != GameState::IN_GAME) {
 		restart_game();
 	} else if (current_state == GameState::TUTORIAL_IN_PROGRESS && previous_state != GameState::TUTORIAL_IN_PROGRESS) {
-		tutorial_system->startTutorial();
+		initialize_tutorial();
 	}
 	previous_state = current_state;
 	
@@ -330,7 +333,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		animation_system->update_animation(elapsed_ms_since_last_update);
 	} else if (is_in_tutorial()) {
 		// Handle tutorial-specific updates
-		update_tutorial_step(elapsed_ms_since_last_update);
+		update_tutorial_systems(elapsed_ms_since_last_update);
 	}
 
 	// Handle FPS display toggle
@@ -549,12 +552,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// Handle tutorial input
 	if (is_in_tutorial()) {
-		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-			tutorial_system->endTutorial();
-			menu_system->switchToState(GameState::MAIN_MENU);
-			return;
-		}
-		input_system->handle_keyboard(key, action, mod);
+		handle_tutorial_input(key, action, mod);
 		return;
 	}
 
@@ -685,8 +683,13 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 }
 
 void WorldSystem::on_mouse_scroll(double xoffset, double yoffset) {
-	// Only handle scroll in game or in tutorial
-	if (!is_in_game() && !is_in_tutorial()) {
+	if (is_in_tutorial()) {
+		tutorial_system->handle_scroll_input(yoffset, hud_system);
+		return;
+	}
+
+	// Only handle scroll in main game
+	if (!is_in_game()) {
 		return;
 	}
 
@@ -829,7 +832,10 @@ void WorldSystem::update_tutorial_step(float elapsed_ms) {
 	cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
 	// Update visual effects
+	damage_skin_system->update(elapsed_ms);
 	cleanup_system->update_lightup_effects(elapsed_ms);
+	cleanup_system->update_hit_flashes(elapsed_ms);
+	cleanup_system->update_invincible(elapsed_ms);
 	flicker_system->update_flicker(elapsed_ms);
 	attach_system->update_attachment(elapsed_ms);
 	animation_system->update_animation(elapsed_ms);
@@ -846,17 +852,84 @@ void WorldSystem::handle_tutorial_collisions() {
 			if (survivable.health <= 0.f && !target.is_destroyed) {
 				target.is_destroyed = true;
 
-				// Update tutorial state
-				for (Entity tutorial_entity : registry.tutorialStates.entities) {
-					TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_entity);
-					if (tutorial_state.is_active) {
-						tutorial_state.targets_destroyed++;
-						break;
-					}
-				}
+				tutorial_system->onTutorialTargetDestroyed(entity);
 
 				registry.remove_all_components_of(entity);
 			}
 		}
 	}
+}
+
+// ============================================
+// Tutorial Separation Functions
+// ============================================
+
+void WorldSystem::initialize_tutorial() {
+	// Clear all shells before starting tutorial
+	for (auto& entity : registry.shells.entities) {
+		registry.remove_all_components_of(entity);
+	}
+	
+	// Start tutorial system
+	tutorial_system->startTutorial();
+
+	// Initialize HUD for tutorial
+	Entity tutorial_player = Entity();
+	if (!registry.players.entities.empty()) {
+		tutorial_player = registry.players.entities[0];
+	}
+
+	hud_system->initialize_icon(renderer, tutorial_player, score_system);
+
+	// Set initial shell type display
+	ShellType default_type = ShellType::AP;
+	if (registry.weapons.has(tutorial_player)) {
+		default_type = registry.weapons.get(tutorial_player).shell_proto.type;
+	}
+	hud_system->update_shell_type_display(default_type);
+}
+
+void WorldSystem::handle_tutorial_input(int key, int action, int mod) {
+	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+		tutorial_system->endTutorial();
+		hud_system->clear_all();
+		
+		// Clear all shells before switching to menu
+		for (auto& entity : registry.shells.entities) {
+			registry.remove_all_components_of(entity);
+		}
+		
+		menu_system->switchToState(GameState::MAIN_MENU);
+		return;
+	}
+
+	// Disable player input during step transition
+	if (registry.tutorialStates.entities.size() > 0) {
+		TutorialState& tutorial_state = registry.tutorialStates.get(registry.tutorialStates.entities[0]);
+		if (tutorial_state.in_step_transition) {
+			return;  // Skip all input processing during transition
+		}
+	}
+
+	input_system->handle_keyboard(key, action, mod);
+	
+	// Let tutorial system handle shell switching
+	tutorial_system->handle_key_input(key, action, hud_system);
+}
+
+void WorldSystem::update_tutorial_systems(float elapsed_ms) {
+	// Update tutorial step logic
+	update_tutorial_step(elapsed_ms);
+	
+	// Check if transition just finished and clear input states to prevent momentum carryover
+	if (registry.tutorialStates.entities.size() > 0) {
+		TutorialState& tutorial_state = registry.tutorialStates.get(registry.tutorialStates.entities[0]);
+		if (tutorial_state.transition_just_completed) {
+			input_system->clear_all_keys();
+			tutorial_state.transition_just_completed = false;  // Reset flag
+		}
+	}
+	
+	// Update HUD (same as in-game)
+	hud_system->update(elapsed_ms, player, score_system);
 }

@@ -44,6 +44,7 @@ public:
 	ComponentContainer<EnemyHPLabel> enemyHPLabels;
 	ComponentContainer<TutorialState> tutorialStates;
 	ComponentContainer<TutorialTarget> tutorialTargets;
+    ComponentContainer<TutorialEntity> tutorialEntities;
 	ComponentContainer<DamageSkins> damageSkins;
 	ComponentContainer<AIComponent> aiComponents;
 	ComponentContainer<PowerUp> powerUps;
@@ -94,6 +95,7 @@ public:
 		registry_list.push_back(&enemyHPLabels);
 		registry_list.push_back(&tutorialStates);
 		registry_list.push_back(&tutorialTargets);
+		registry_list.push_back(&tutorialEntities);
 		registry_list.push_back(&powerUps);
 		registry_list.push_back(&invincibles);
 		registry_list.push_back(&damageEvents);

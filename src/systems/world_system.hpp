@@ -73,6 +73,9 @@ private:
 	// Tutorial-specific update logic
 	void update_tutorial_step(float elapsed_ms);
 	void handle_tutorial_collisions();
+	void initialize_tutorial();
+	void handle_tutorial_input(int key, int action, int mod);
+	void update_tutorial_systems(float elapsed_ms);
 
 	// OpenGL window handle
 	GLFWwindow* window;

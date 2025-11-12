@@ -28,7 +28,7 @@ public:
      * @param score_system Pointer to score system for score display initialization
      */
     void initialize_hud(RenderSystem* renderer, Entity player, ScoreSystem* score_system);
-
+     void initialize_icon(RenderSystem* renderer, Entity player, ScoreSystem* score_system);
     void update_shell_type_display(ShellType shell_type);
 
     // Toggle FPS display on/off
