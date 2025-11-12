@@ -981,5 +981,29 @@ void TutorialSystem::handle_key_input(int key, int action, HUDSystem* hud_system
         }
     }
 
+    // Apply new shell type if changed
+    if (new_shell_type != current_shell_type) {
+        Weapon new_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+        registry.weapons.get(tutorial_player) = new_weapon;
+
+        if (hud_system != nullptr) {
+            hud_system->update_shell_type_display(new_shell_type);
+        }
+
+        const char* shell_name = "";
+        switch (new_shell_type) {
+            case ShellType::AP:
+                shell_name = "AP";
+                break;
+            case ShellType::HE:
+                shell_name = "HE";
+                break;
+            case ShellType::Bullet:
+                shell_name = "Bullet";
+                break;
+        }
+        printf("Switched to %s shells\n", shell_name);
+    }
+
 
 }
