@@ -4,18 +4,22 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include <iostream>
+#include <cmath>
 
 namespace Tutorial = GameConfig::Tutorial;
 
 TutorialSystem::TutorialSystem()
     : renderer(nullptr)
+    , hud_system(nullptr)
     , tutorial_state_entity(Entity())
     , player_entity(Entity())
-    , progress_text_entity(Entity()) {
+    , progress_text_entity(Entity())
+    , description_text_entity(Entity()) {
 }
 
-bool TutorialSystem::init(RenderSystem* renderer_ptr) {
+bool TutorialSystem::init(RenderSystem* renderer_ptr, HUDSystem* hud_system_ptr) {
     this->renderer = renderer_ptr;
+    this->hud_system = hud_system_ptr;
     return true;
 }
 
@@ -32,10 +36,22 @@ void TutorialSystem::startTutorial() {
     tutorial_state.step_timer = 0.f;
     tutorial_state.targets_destroyed = 0;
     tutorial_state.hits_taken = 0;
+    tutorial_state.he_penetrations = 0;
+    tutorial_state.he_splashes = 0;
+    tutorial_state.bullet_kills = 0;
+    tutorial_state.ricochets = 0;
+    tutorial_state.heavy_armor_kills = 0;
 
     // Create player at starting position
     player_entity = createPlayer(renderer, Tutorial::PLAYER_START_POS);
     tutorial_entities.push_back(player_entity);
+
+    // Give the tutorial player a very large amount of health so they don't die during exercises
+    if (registry.survivables.has(player_entity)) {
+        Survivable& s = registry.survivables.get(player_entity);
+        s.max_health = 9999.f;
+        s.health = 9999.f;
+    }
 
     // Initialize player gun point
     GunPoint& player_gunPoint = registry.gunPoints.emplace(player_entity);
@@ -57,6 +73,36 @@ void TutorialSystem::step(float elapsed_ms) {
     }
 
     auto& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
+    
+    // Handle step transition animation
+    if (tutorial_state.in_step_transition) {
+        tutorial_state.transition_timer_ms += elapsed_ms;
+        
+        // Update player position during transition (smooth movement to left)
+        if (registry.motions.has(player_entity)) {
+            Motion& player_motion = registry.motions.get(player_entity);
+            float transition_progress = std::min(1.f, tutorial_state.transition_timer_ms / tutorial_state.TRANSITION_DURATION_MS);
+            
+            // Smooth interpolation using ease-in-out (cubic)
+            float t = transition_progress;
+            float eased_t = t < 0.5f ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2;
+            
+            // Interpolate from current position to target position
+            vec2 target_pos = GameConfig::Tutorial::PLAYER_START_POS;
+            player_motion.position = tutorial_state.transition_start_pos + (target_pos - tutorial_state.transition_start_pos) * eased_t;
+            player_motion.velocity = {0.f, 0.f};  // Disable movement during transition
+        }
+        
+        // Check if transition is complete
+        if (tutorial_state.transition_timer_ms >= tutorial_state.TRANSITION_DURATION_MS) {
+            tutorial_state.in_step_transition = false;
+            tutorial_state.transition_just_completed = true;  // Flag that transition just completed
+            // Initialize the new step after transition completes
+            initStep(tutorial_state.current_step);
+        }
+        return;  // Skip other updates during transition
+    }
+    
     tutorial_state.step_timer += elapsed_ms;
 
     // Check if step is completed and advance
@@ -89,6 +135,10 @@ Entity TutorialSystem::getTutorialStateEntity() const {
     return tutorial_state_entity;
 }
 
+Entity TutorialSystem::getTutorialPlayerEntity() const {
+    return player_entity;
+}
+
 // ============================================
 // Step initialization
 // ============================================
@@ -104,12 +154,32 @@ void TutorialSystem::initStep(TutorialStep step) {
         }
     }
 
+    // Clear all shells (projectiles) from the previous step
+    for (auto& entity : registry.shells.entities) {
+        registry.remove_all_components_of(entity);
+    }
+
+    // Reset player position to the left side of the screen
+    if (registry.motions.has(player_entity)) {
+        Motion& player_motion = registry.motions.get(player_entity);
+        player_motion.position = Tutorial::PLAYER_START_POS;
+        player_motion.velocity = {0.f, 0.f};
+    }
+
     // Reset step state
     auto& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
     tutorial_state.step_timer = 0.f;
     tutorial_state.step_completed = false;
     tutorial_state.targets_destroyed = 0;
     tutorial_state.hits_taken = 0;
+    tutorial_state.he_penetrations = 0;
+    tutorial_state.he_splashes = 0;
+    tutorial_state.bullet_kills = 0;
+    tutorial_state.ricochets = 0;
+    tutorial_state.heavy_armor_kills = 0;
+    tutorial_state.switch_ap_shots = 0;
+    tutorial_state.switch_he_shots = 0;
+    tutorial_state.switch_bullet_shots = 0;
 
     // Create step-specific entities
     switch (step) {
@@ -120,28 +190,172 @@ void TutorialSystem::initStep(TutorialStep step) {
             tutorial_entities.push_back(marker);
             break;
         }
-        case TutorialStep::SHOOTING: {
-            for (int i = 0; i < Tutorial::SHOOTING_TARGETS_REQUIRED; i++) {
-                vec2 pos = {Tutorial::TARGET_SPAWN_X, Tutorial::TARGET_SPAWN_Y_START + i * Tutorial::TARGET_SPAWN_Y_SPACING};
-                Entity target = createTutorialTarget(pos, false);
-                tutorial_entities.push_back(target);
+        case TutorialStep::SWITCH_AMMO_TUTORIAL: {
+            // Ensure player has a weapon component so they can fire
+            if (!registry.weapons.has(player_entity)) {
+                registry.weapons.emplace(player_entity, WeaponPrototypes::create_weapon(GameConfig::PLAYER_DEFAULT_SHELL_TYPE));
+            }
+            // Counters for shots are reset in the common reset section above
+            break;
+        }
+        // (Shooting and Combat steps removed)
+        case TutorialStep::AP_TUTORIAL: {
+            // Force player to use AP shells
+            if (registry.weapons.has(player_entity)) {
+                Weapon& weapon = registry.weapons.get(player_entity);
+                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::AP).shell_proto;
+            }
+
+            hud_system->update_shell_type_display(ShellType::AP);
+            // Create 2 cruisers for AP tutorial
+            vec2 cruiser_pos_1 = {Tutorial::AP_CRUISER_SPAWN_X, Tutorial::AP_CRUISER_Y_1};
+            Entity cruiser1 = createCruiser_1(renderer, cruiser_pos_1);
+            tutorial_entities.push_back(cruiser1);
+            // Mark as tutorial entity so other systems can treat it specially
+            registry.tutorialEntities.emplace(cruiser1);
+            
+            vec2 cruiser_pos_2 = {Tutorial::AP_CRUISER_SPAWN_X, Tutorial::AP_CRUISER_Y_2};
+            Entity cruiser2 = createCruiser_1(renderer, cruiser_pos_2);
+            tutorial_entities.push_back(cruiser2);
+            registry.tutorialEntities.emplace(cruiser2);
+            
+            // Make cruisers stationary
+            for (Entity cruiser : {cruiser1, cruiser2}) {
+                if (registry.motions.has(cruiser)) {
+                    registry.motions.get(cruiser).velocity = {0.f, 0.f};
+                }
+                if (registry.aiComponents.has(cruiser)) {
+                    registry.aiComponents.remove(cruiser);
+                }
+                if (registry.curveMotions.has(cruiser)) {
+                    registry.curveMotions.remove(cruiser);
+                }
             }
             break;
         }
-        case TutorialStep::COMBAT: {
-            vec2 enemy_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
-            Entity enemy = createCruiser(renderer, enemy_pos);
-            tutorial_entities.push_back(enemy);
-
-            // Make enemy stationary by removing movement/AI components
-            if (registry.motions.has(enemy)) {
-                registry.motions.get(enemy).velocity = {0.f, 0.f};
+        case TutorialStep::HE_TUTORIAL: {
+            // Force player to use HE shells
+            if (registry.weapons.has(player_entity)) {
+                Weapon& weapon = registry.weapons.get(player_entity);
+                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::HE).shell_proto;
             }
-            if (registry.aiComponents.has(enemy)) {
-                registry.aiComponents.remove(enemy);
+             hud_system->update_shell_type_display(ShellType::HE);
+            // Create a single Cruiser with high health for practicing HE mechanics
+            vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
+            Entity cruiser = createCruiser_1(renderer, cruiser_pos);
+            tutorial_entities.push_back(cruiser);
+            registry.tutorialEntities.emplace(cruiser);
+            
+            // Give the Cruiser very high health so it survives until objectives are met
+            if (registry.survivables.has(cruiser)) {
+                Survivable& survivable = registry.survivables.get(cruiser);
+                survivable.max_health = 1000.f;
+                survivable.health = 1000.f;
             }
-            if (registry.curveMotions.has(enemy)) {
-                registry.curveMotions.remove(enemy);
+            
+            // Make cruiser stationary
+            if (registry.motions.has(cruiser)) {
+                registry.motions.get(cruiser).velocity = {0.f, 0.f};
+            }
+            if (registry.aiComponents.has(cruiser)) {
+                registry.aiComponents.remove(cruiser);
+            }
+            if (registry.curveMotions.has(cruiser)) {
+                registry.curveMotions.remove(cruiser);
+            }
+            break;
+        }
+        case TutorialStep::BULLET_TUTORIAL: {
+            // Force player to use Bullet shells
+            if (registry.weapons.has(player_entity)) {
+                Weapon& weapon = registry.weapons.get(player_entity);
+                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::Bullet).shell_proto;
+            }
+              hud_system->update_shell_type_display(ShellType::Bullet);
+            // Create 4 helldogs for bullet tutorial
+            for (int i = 0; i < Tutorial::BULLET_HELLDOGS_REQUIRED; i++) {
+                vec2 pos = {Tutorial::BULLET_HELLDOG_SPAWN_X, Tutorial::BULLET_HELLDOG_Y_START + i * Tutorial::BULLET_HELLDOG_Y_SPACING};
+                Entity helldog = createHellDog(renderer, pos);
+                tutorial_entities.push_back(helldog);
+                registry.tutorialEntities.emplace(helldog);
+                
+                // Make helldogs stationary
+                if (registry.motions.has(helldog)) {
+                    registry.motions.get(helldog).velocity = {0.f, 0.f};
+                }
+                if (registry.aiComponents.has(helldog)) {
+                    registry.aiComponents.remove(helldog);
+                }
+                if (registry.curveMotions.has(helldog)) {
+                    registry.curveMotions.remove(helldog);
+                }
+            }
+            break;
+        }
+        case TutorialStep::RICOCHET_TUTORIAL: {
+            // Force player to use AP shells (can ricochet)
+            if (registry.weapons.has(player_entity)) {
+                Weapon& weapon = registry.weapons.get(player_entity);
+                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::AP).shell_proto;
+            }
+                hud_system->update_shell_type_display(ShellType::AP);
+            // Create a single Cruiser for ricochet practice
+            vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
+            Entity cruiser = createCruiser_1(renderer, cruiser_pos);
+            tutorial_entities.push_back(cruiser);
+            registry.tutorialEntities.emplace(cruiser);
+            
+            // Give the Cruiser very high health so it survives ricochet practice
+            if (registry.survivables.has(cruiser)) {
+                Survivable& survivable = registry.survivables.get(cruiser);
+                survivable.max_health = 1000.f;
+                survivable.health = 1000.f;
+            }
+            
+            // Make cruiser stationary
+            if (registry.motions.has(cruiser)) {
+                registry.motions.get(cruiser).velocity = {0.f, 0.f};
+            }
+            if (registry.aiComponents.has(cruiser)) {
+                registry.aiComponents.remove(cruiser);
+            }
+            if (registry.curveMotions.has(cruiser)) {
+                registry.curveMotions.remove(cruiser);
+            }
+            break;
+        }
+        case TutorialStep::PENETRATION_TUTORIAL: {
+            // Allow player to switch between AP and Bullet only
+            // Start with Bullet to demonstrate it can't penetrate
+            if (registry.weapons.has(player_entity)) {
+                Weapon& weapon = registry.weapons.get(player_entity);
+                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::Bullet).shell_proto;
+            }
+            hud_system->update_shell_type_display(ShellType::Bullet);
+            // Create a heavy armored Cruiser
+            vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
+            Entity cruiser = createCruiser_1(renderer, cruiser_pos);
+            tutorial_entities.push_back(cruiser);
+            registry.tutorialEntities.emplace(cruiser);
+            
+            // Set heavy armor thickness
+            if (registry.armors.has(cruiser)) {
+                Armor& armor = registry.armors.get(cruiser);
+                armor.thickness = Tutorial::HEAVY_ARMOR_THICKNESS;
+            } else {
+                Armor& armor = registry.armors.emplace(cruiser);
+                armor.thickness = Tutorial::HEAVY_ARMOR_THICKNESS;
+            }
+            
+            // Make cruiser stationary
+            if (registry.motions.has(cruiser)) {
+                registry.motions.get(cruiser).velocity = {0.f, 0.f};
+            }
+            if (registry.aiComponents.has(cruiser)) {
+                registry.aiComponents.remove(cruiser);
+            }
+            if (registry.curveMotions.has(cruiser)) {
+                registry.curveMotions.remove(cruiser);
             }
             break;
         }
@@ -151,6 +365,7 @@ void TutorialSystem::initStep(TutorialStep step) {
 
     // Create UI instructions for this step
     createStepInstructions(step);
+    updateDescriptionDisplay(step);
 }
 
 // ============================================
@@ -171,12 +386,32 @@ bool TutorialSystem::checkStepCompletion(const TutorialState& state) {
             return dist_sq < Tutorial::MOVEMENT_COMPLETION_DISTANCE_SQ;
         }
 
-        case TutorialStep::SHOOTING: {
-            return state.targets_destroyed >= Tutorial::SHOOTING_TARGETS_REQUIRED;
+        // (Shooting and Combat steps removed)
+        
+        case TutorialStep::AP_TUTORIAL: {
+            return state.targets_destroyed >= Tutorial::AP_CRUISERS_REQUIRED;
         }
-
-        case TutorialStep::COMBAT: {
-            return state.targets_destroyed >= Tutorial::COMBAT_ENEMIES_REQUIRED;
+        case TutorialStep::SWITCH_AMMO_TUTORIAL: {
+            return state.switch_ap_shots >= Tutorial::SWITCH_AMMO_REQUIRED_SHOTS &&
+                   state.switch_he_shots >= Tutorial::SWITCH_AMMO_REQUIRED_SHOTS &&
+                   state.switch_bullet_shots >= Tutorial::SWITCH_AMMO_REQUIRED_SHOTS;
+        }
+        
+        case TutorialStep::HE_TUTORIAL: {
+            return state.he_penetrations >= Tutorial::HE_PENETRATIONS_REQUIRED && 
+                   state.he_splashes >= Tutorial::HE_SPLASHES_REQUIRED;
+        }
+        
+        case TutorialStep::BULLET_TUTORIAL: {
+            return state.bullet_kills >= Tutorial::BULLET_HELLDOGS_REQUIRED;
+        }
+        
+        case TutorialStep::RICOCHET_TUTORIAL: {
+            return state.ricochets >= Tutorial::RICOCHET_REQUIRED;
+        }
+        
+        case TutorialStep::PENETRATION_TUTORIAL: {
+            return state.heavy_armor_kills >= Tutorial::HEAVY_ARMOR_KILLS_REQUIRED;
         }
 
         case TutorialStep::COMPLETED:
@@ -192,20 +427,38 @@ void TutorialSystem::advanceToNextStep(TutorialState& state) {
 
     switch (state.current_step) {
         case TutorialStep::MOVEMENT:
-            next_step = TutorialStep::SHOOTING;
+            // Advance from movement to the switch-ammo tutorial
+            next_step = TutorialStep::SWITCH_AMMO_TUTORIAL;
             break;
-        case TutorialStep::SHOOTING:
-            next_step = TutorialStep::COMBAT;
+        case TutorialStep::SWITCH_AMMO_TUTORIAL:
+            next_step = TutorialStep::AP_TUTORIAL;
             break;
-        case TutorialStep::COMBAT:
+        case TutorialStep::AP_TUTORIAL:
+            next_step = TutorialStep::HE_TUTORIAL;
+            break;
+        case TutorialStep::HE_TUTORIAL:
+            next_step = TutorialStep::BULLET_TUTORIAL;
+            break;
+        case TutorialStep::BULLET_TUTORIAL:
+            next_step = TutorialStep::RICOCHET_TUTORIAL;
+            break;
+        case TutorialStep::RICOCHET_TUTORIAL:
+            next_step = TutorialStep::PENETRATION_TUTORIAL;
+            break;
+        case TutorialStep::PENETRATION_TUTORIAL:
             next_step = TutorialStep::COMPLETED;
             break;
         case TutorialStep::COMPLETED:
             return;
     }
 
+    // Start step transition animation
+    state.in_step_transition = true;
+    state.transition_timer_ms = 0.f;
+    if (registry.motions.has(player_entity)) {
+        state.transition_start_pos = registry.motions.get(player_entity).position;
+    }
     state.current_step = next_step;
-    initStep(next_step);
 }
 
 // ============================================
@@ -219,11 +472,24 @@ void TutorialSystem::createStepInstructions(TutorialStep step) {
         case TutorialStep::MOVEMENT:
             instruction = Tutorial::MOVEMENT_INSTRUCTION;
             break;
-        case TutorialStep::SHOOTING:
-            instruction = Tutorial::SHOOTING_INSTRUCTION;
+        case TutorialStep::SWITCH_AMMO_TUTORIAL:
+            instruction = Tutorial::SWITCH_AMMO_INSTRUCTION;
             break;
-        case TutorialStep::COMBAT:
-            instruction = Tutorial::COMBAT_INSTRUCTION;
+        // (Shooting and Combat instructions removed)
+        case TutorialStep::AP_TUTORIAL:
+            instruction = Tutorial::AP_TUTORIAL_INSTRUCTION;
+            break;
+        case TutorialStep::HE_TUTORIAL:
+            instruction = Tutorial::HE_TUTORIAL_INSTRUCTION;
+            break;
+        case TutorialStep::BULLET_TUTORIAL:
+            instruction = Tutorial::BULLET_TUTORIAL_INSTRUCTION;
+            break;
+        case TutorialStep::RICOCHET_TUTORIAL:
+            instruction = Tutorial::RICOCHET_TUTORIAL_INSTRUCTION;
+            break;
+        case TutorialStep::PENETRATION_TUTORIAL:
+            instruction = Tutorial::PENETRATION_TUTORIAL_INSTRUCTION;
             break;
         case TutorialStep::COMPLETED:
             instruction = Tutorial::COMPLETED_INSTRUCTION;
@@ -256,13 +522,36 @@ void TutorialSystem::updateProgressDisplay(const TutorialState& state) {
         case TutorialStep::MOVEMENT:
             progress_text = Tutorial::MOVEMENT_PROGRESS;
             break;
-        case TutorialStep::SHOOTING:
-            progress_text = std::string(Tutorial::SHOOTING_PROGRESS_PREFIX) +
-                          std::to_string(state.targets_destroyed) + "/" +
-                          std::to_string(Tutorial::SHOOTING_TARGETS_REQUIRED) + ")";
+        case TutorialStep::SWITCH_AMMO_TUTORIAL: {
+            // Show counts for each ammo type
+            progress_text = "Switch Ammo: AP (" + std::to_string(state.switch_ap_shots) + "/" + std::to_string(Tutorial::SWITCH_AMMO_REQUIRED_SHOTS) + ") ";
+            progress_text += "HE (" + std::to_string(state.switch_he_shots) + "/" + std::to_string(Tutorial::SWITCH_AMMO_REQUIRED_SHOTS) + ") ";
+            progress_text += "Bullet (" + std::to_string(state.switch_bullet_shots) + "/" + std::to_string(Tutorial::SWITCH_AMMO_REQUIRED_SHOTS) + ")";
             break;
-        case TutorialStep::COMBAT:
-            progress_text = Tutorial::COMBAT_PROGRESS;
+        }
+        case TutorialStep::AP_TUTORIAL:
+            progress_text = std::string("AP Tutorial Progress: ") +
+                          std::to_string(state.targets_destroyed) + "/" +
+                          std::to_string(Tutorial::AP_CRUISERS_REQUIRED);
+            break;
+        case TutorialStep::HE_TUTORIAL:
+            progress_text = "HE Tutorial: Penetrations (" + std::to_string(state.he_penetrations) + "/" + std::to_string(Tutorial::HE_PENETRATIONS_REQUIRED) + ") ";
+            progress_text += "Splash (" + std::to_string(state.he_splashes) + "/" + std::to_string(Tutorial::HE_SPLASHES_REQUIRED) + ")";
+            break;
+        case TutorialStep::BULLET_TUTORIAL:
+            progress_text = std::string("Bullet Tutorial: Kills ") +
+                          std::to_string(state.bullet_kills) + "/" +
+                          std::to_string(Tutorial::BULLET_HELLDOGS_REQUIRED);
+            break;
+        case TutorialStep::RICOCHET_TUTORIAL:
+            progress_text = std::string("Ricochet Tutorial: ") +
+                          std::to_string(state.ricochets) + "/" +
+                          std::to_string(Tutorial::RICOCHET_REQUIRED);
+            break;
+        case TutorialStep::PENETRATION_TUTORIAL:
+            progress_text = std::string("Penetration Tutorial: ") +
+                          std::to_string(state.heavy_armor_kills) + "/" +
+                          std::to_string(Tutorial::HEAVY_ARMOR_KILLS_REQUIRED);
             break;
         case TutorialStep::COMPLETED:
             progress_text = Tutorial::COMPLETED_PROGRESS;
@@ -289,6 +578,60 @@ void TutorialSystem::updateProgressDisplay(const TutorialState& state) {
     } else {
         Text& text = registry.texts.get(progress_text_entity);
         text.content = progress_text;
+    }
+}
+
+void TutorialSystem::updateDescriptionDisplay(TutorialStep step) {
+    const char* description_text = "";
+
+    switch (step) {
+        case TutorialStep::SWITCH_AMMO_TUTORIAL:
+            description_text = Tutorial::SWITCH_AMMO_DESCRIPTION;
+            break;
+        case TutorialStep::AP_TUTORIAL:
+            description_text = Tutorial::AP_TUTORIAL_DESCRIPTION;
+            break;
+        case TutorialStep::HE_TUTORIAL:
+            description_text = Tutorial::HE_TUTORIAL_DESCRIPTION;
+            break;
+        case TutorialStep::BULLET_TUTORIAL:
+            description_text = Tutorial::BULLET_TUTORIAL_DESCRIPTION;
+            break;
+        case TutorialStep::RICOCHET_TUTORIAL:
+            description_text = Tutorial::RICOCHET_TUTORIAL_DESCRIPTION;
+            break;
+        case TutorialStep::PENETRATION_TUTORIAL:
+            description_text = Tutorial::PENETRATION_TUTORIAL_DESCRIPTION;
+            break;
+        default:
+            // Remove description text entity if it exists
+            if (registry.texts.has(description_text_entity)) {
+                registry.remove_all_components_of(description_text_entity);
+                description_text_entity = Entity();
+            }
+            return;
+    }
+    
+    if (!registry.texts.has(description_text_entity)) {
+        description_text_entity = Entity();
+        Motion& motion = registry.motions.emplace(description_text_entity);
+        motion.position = Tutorial::DESCRIPTION_TEXT_POS;
+        motion.scale = {1.0f, 1.0f};
+
+        Text& text = registry.texts.emplace(description_text_entity);
+        text.content = description_text;
+        text.color = Tutorial::DESCRIPTION_TEXT_COLOR;
+        text.scale = Tutorial::DESCRIPTION_TEXT_SCALE;
+        text.centered = true;
+
+        RenderRequest& render_request = registry.renderRequests.emplace(description_text_entity);
+        render_request.used_texture = TEXTURE_ASSET_ID::FONT_ATLAS;
+        render_request.used_effect = EFFECT_ASSET_ID::TEXT;
+
+        tutorial_entities.push_back(description_text_entity);
+    } else {
+        Text& text = registry.texts.get(description_text_entity);
+        text.content = description_text;
     }
 }
 
@@ -345,6 +688,9 @@ Entity TutorialSystem::createTutorialTarget(vec2 position, bool require_multiple
           EFFECT_ASSET_ID::TEXTURED,
           GEOMETRY_BUFFER_ID::SPRITE });
 
+        // Mark generated tutorial target as tutorial entity to avoid it being pushed by physics
+        registry.tutorialEntities.emplace(entity);
+
     return entity;
 }
 
@@ -366,4 +712,207 @@ Entity TutorialSystem::createMovementMarker(vec2 position) {
           GEOMETRY_BUFFER_ID::SPRITE });
 
     return entity;
+}
+
+// ============================================
+// Tutorial event hooks (invoked by other systems)
+// ============================================
+
+void TutorialSystem::onPlayerShot(ShellType shell_type) {
+    if (!isActive() || !registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    if (state.current_step != TutorialStep::SWITCH_AMMO_TUTORIAL) {
+        return;
+    }
+
+    switch (shell_type) {
+        case ShellType::AP:
+            state.switch_ap_shots++;
+            break;
+        case ShellType::HE:
+            state.switch_he_shots++;
+            break;
+        case ShellType::Bullet:
+            state.switch_bullet_shots++;
+            break;
+    }
+}
+
+void TutorialSystem::onRicochet() {
+    if (!isActive() || !registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    if (state.current_step == TutorialStep::RICOCHET_TUTORIAL) {
+        state.ricochets++;
+    }
+}
+
+void TutorialSystem::onShellDamage(Entity target, const Shell& shell, bool penetrated, float damage) {
+    if (!isActive() || damage <= 0.f) {
+        return;
+    }
+    if (!registry.tutorialStates.has(tutorial_state_entity) || !registry.players.has(shell.owner)) {
+        return;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    if (state.current_step == TutorialStep::HE_TUTORIAL && shell.type == ShellType::HE) {
+        if (penetrated) {
+            state.he_penetrations++;
+        } else {
+            state.he_splashes++;
+        }
+    }
+}
+
+bool TutorialSystem::shouldPreventEnemyDeath(Entity enemy, Survivable& survivable) {
+    if (!isActive() || !registry.tutorialStates.has(tutorial_state_entity) || !registry.enemies.has(enemy)) {
+        return false;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    const Enemy& enemy_comp = registry.enemies.get(enemy);
+    if (enemy_comp.type != EnemyType::CRUISER) {
+        return false;
+    }
+
+    if (state.current_step == TutorialStep::HE_TUTORIAL) {
+        bool objectives_met = (state.he_penetrations >= Tutorial::HE_PENETRATIONS_REQUIRED &&
+                               state.he_splashes >= Tutorial::HE_SPLASHES_REQUIRED);
+        if (!objectives_met && survivable.health <= 0) {
+            survivable.health = 1;
+            return true;
+        }
+    } else if (state.current_step == TutorialStep::RICOCHET_TUTORIAL) {
+        bool objectives_met = (state.ricochets >= Tutorial::RICOCHET_REQUIRED);
+        if (!objectives_met && survivable.health <= 0) {
+            survivable.health = 1;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool TutorialSystem::onEnemyKilled(Entity enemy) {
+    if (!isActive() || !registry.tutorialStates.has(tutorial_state_entity) || !registry.enemies.has(enemy)) {
+        return false;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    const Enemy& enemy_comp = registry.enemies.get(enemy);
+
+    switch (state.current_step) {
+        case TutorialStep::AP_TUTORIAL:
+            if (enemy_comp.type == EnemyType::CRUISER) {
+                state.targets_destroyed++;
+                return true;
+            }
+            break;
+        case TutorialStep::BULLET_TUTORIAL:
+            if (enemy_comp.type == EnemyType::HELLDOG) {
+                state.bullet_kills++;
+                return true;
+            }
+            break;
+        case TutorialStep::PENETRATION_TUTORIAL:
+            if (enemy_comp.type == EnemyType::CRUISER) {
+                state.heavy_armor_kills++;
+                return true;
+            }
+            break;
+        default:
+            break;
+    }
+
+    return false;
+}
+
+void TutorialSystem::onTutorialTargetDestroyed(Entity target) {
+    if (!isActive() || !registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
+
+    TutorialState& state = registry.tutorialStates.get(tutorial_state_entity);
+    state.targets_destroyed++;
+}
+
+// ============================================
+// Input handling
+// ============================================
+
+void TutorialSystem::handle_key_input(int key, int action, HUDSystem* hud_system) {
+    if (!isActive() || action != GLFW_PRESS) {
+        return;
+    }
+
+    // Get current tutorial step
+    if (!registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
+
+    TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
+    
+    // Disable input during step transition
+    if (tutorial_state.in_step_transition) {
+        return;
+    }
+    
+    TutorialStep current_step = tutorial_state.current_step;
+
+    // Only allow shell switching in SWITCH_AMMO_TUTORIAL or PENETRATION_TUTORIAL
+    if (current_step != TutorialStep::SWITCH_AMMO_TUTORIAL && 
+        current_step != TutorialStep::PENETRATION_TUTORIAL) {
+        return;
+    }
+
+    Entity tutorial_player = player_entity;
+    if (!registry.weapons.has(tutorial_player)) {
+        return;
+    }
+
+    ShellType new_shell_type = ShellType::AP;
+    bool shell_changed = false;
+
+    if (key == GLFW_KEY_1) {
+        // Always allow AP shells
+        new_shell_type = ShellType::AP;
+        Weapon ap_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+        registry.weapons.get(tutorial_player) = ap_weapon;
+        printf("Switched to AP shells\n");
+        shell_changed = true;
+    }
+    else if (key == GLFW_KEY_2) {
+        // HE shells not allowed in PENETRATION_TUTORIAL
+        if (current_step == TutorialStep::PENETRATION_TUTORIAL) {
+            printf("HE shells not available in PENETRATION_TUTORIAL\n");
+            shell_changed = false;
+        } else {
+            new_shell_type = ShellType::HE;
+            Weapon he_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+            registry.weapons.get(tutorial_player) = he_weapon;
+            printf("Switched to HE shells\n");
+            shell_changed = true;
+        }
+    }
+    else if (key == GLFW_KEY_3) {
+        // Always allow Bullet shells
+        new_shell_type = ShellType::Bullet;
+        Weapon bullet_weapon = WeaponPrototypes::create_weapon(new_shell_type);
+        registry.weapons.get(tutorial_player) = bullet_weapon;
+        printf("Switched to Bullet shells\n");
+        shell_changed = true;
+    }
+
+    if (shell_changed && hud_system != nullptr) {
+        hud_system->update_shell_type_display(new_shell_type);
+    }
+}
+
+
 }
