@@ -198,8 +198,8 @@ namespace GameConfig {
 	const vec3 SMART_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
 	const float SMART_POINTS_LABEL_SIZE = 2.0f;
 
-	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -100.f, -100.f }); // Offset from enemy position
-	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
+	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -8.f, -90.f }); // Offset from enemy position
+	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 0.0f, 1.0f, 1.0f }); // Cyan color
 	const float ENEMY_HP_LABEL_SIZE = 0.9f;
     
 	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
