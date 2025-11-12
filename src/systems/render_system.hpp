@@ -31,7 +31,8 @@ class RenderSystem {
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::CRUISER_1, mesh_path("cruiser_1.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::PLAYER_1, mesh_path("player_1.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_1_MAIN_BODY, mesh_path("boss_1_main_body.obj")),
-		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1, mesh_path("boss_1_module_1.obj"))
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_1_MODULE_1, mesh_path("boss_1_module_1.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_1_WEAPON_1, mesh_path("boss_1_weapon_1.obj"))
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators.
@@ -59,6 +60,7 @@ class RenderSystem {
 			textures_path("damaged_boss_1_main_body_1.png"),
 			textures_path("damaged_boss_1_main_body_2.png"),
 			textures_path("boss_1_module_1.png"),
+			textures_path("boss_1_weapon_1.png"),
 			textures_path("explosure_1.png"),
 			textures_path("explosure_2.png"),
 			textures_path("explosure_3.png")
