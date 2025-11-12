@@ -186,6 +186,72 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		attachMeshBoundingBox(mod, modMesh, BOSS_MODULE_MASS);
 	}
 
+
+	//--------------BOSS WEAPON-1----------------
+	auto weapon = Entity();
+
+	Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_WEAPON_1);
+	registry.meshPtrs.emplace(weapon, &modMesh);
+	registry.renderRequests.insert(
+		weapon,
+		{
+			TEXTURE_ASSET_ID::BOSS_1_WEAPON_1,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::BOSS_1_WEAPON_1
+		}
+	);
+
+	registry.deadlys.emplace(weapon);
+	registry.enemies.emplace(weapon);
+
+	Survivable& mhp = registry.survivables.emplace(weapon);
+	mhp.max_health = BOSS_MODULE_MAX_HP * 3;
+	mhp.health = BOSS_MODULE_MAX_HP * 3;
+	registry.armors.emplace(weapon).thickness = BOSS_MODULE_ARMOR;
+
+	Motion& mm = registry.motions.emplace(weapon);
+	mm.position = pos;
+	mm.angle = 0.f;
+	mm.scale = vec2({ 100.f, 130.f });
+
+
+	// Set render layer for boss modules
+	RenderLayer& moduleLayer = registry.renderLayers.emplace(weapon);
+	moduleLayer.layer = GameConfig::LAYER_BOSS_MODULES;
+
+	BossModule bm;
+	bm.boss = entity;
+	registry.bossmodules.emplace(weapon, bm);
+
+	// Attach module on boss
+	Attach at;
+	at.parent = entity;
+	at.local_offset = { 0.f,  160.f };
+	at.local_angle = 0.f;
+	at.inherit_position = true;
+	at.inherit_angle = true;
+	at.inherit_scale = Attach::ScaleInherit::None;
+	at.base_scale = mm.scale;
+	at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+	registry.attaches.emplace(weapon, at);
+
+	// Module flicker (breathing glow) 
+	FlickerOpacity& flk = registry.flickerOpacities.emplace(weapon);
+	flk.period_ms = 900.f + 80.f;
+	flk.minimum_alpha = 0.5f;
+	flk.maximum_alpha = 1.0f;
+	flk.enabled = true;
+	flk.alpha = flk.maximum_alpha;
+
+	Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
+	w.firing_cooldown_ms = 20.f;
+	registry.weapons.emplace(weapon, w);
+
+	GunPoint& gp = registry.gunPoints.emplace(weapon);
+	gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
+
+	attachMeshBoundingBox(weapon, modMesh, BOSS_MODULE_MASS);
+
 	return entity;
 }
 
