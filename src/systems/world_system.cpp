@@ -29,6 +29,7 @@
 #include "tutorial_system.hpp"
 #include "hud_system.hpp"
 #include "damage_skin_system.hpp"
+#include "attribute_system.hpp"
 
 using namespace GameConfig;
 
@@ -57,6 +58,7 @@ WorldSystem::WorldSystem() {
 	tutorial_system = new TutorialSystem();
 	hud_system = new HUDSystem();
 	damage_skin_system = new DamageSkinSystem();
+	attribute_system = new AttributeSystem();
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
@@ -81,6 +83,7 @@ WorldSystem::~WorldSystem() {
 	delete tutorial_system;
 	delete hud_system;
 	delete damage_skin_system;
+	delete attribute_system;
 
 	Mix_CloseAudio();
 
@@ -307,6 +310,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Cleanup off-screen entities
 		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
+		current_speed = attribute_system->update_spawn_rate(score_system);
+
 		// Spawn entities
 		spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
 		                                  window_width_px, window_height_px);
@@ -362,7 +367,7 @@ void WorldSystem::restart_game() {
 	printf("Restarting\n");
 
 	// Reset the game speed
-	current_speed = 1.f;
+	current_speed = attribute_system->update_spawn_rate(score_system);
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all fish, cruisers, ... but that would be more cumbersome

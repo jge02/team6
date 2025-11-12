@@ -30,6 +30,7 @@ class AttachSystem;
 class TutorialSystem;
 class HUDSystem;
 class DamageSkinSystem;
+class AttributeSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -98,6 +99,7 @@ private:
 	TutorialSystem* tutorial_system;
 	HUDSystem* hud_system;
 	DamageSkinSystem* damage_skin_system;
+	AttributeSystem* attribute_system;
 
 	float current_speed;
 	Entity player;
