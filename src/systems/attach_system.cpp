@@ -62,9 +62,18 @@ void AttachSystem::update_attachment(float elapsed_ms) {
                 break;
         }
 
-        if (at.inherit_position)
-            cm.position = pm.position + rotate(local, pm.angle);
-            cm.angle = (at.inherit_angle ? pm.angle : 0.f) + at.local_angle;
-            cm.scale = childScale;
+        if (at.inherit_position) {
+            if (at.inherit_angle) {
+              
+                cm.position = pm.position + rotate(local, pm.angle);
+            }
+            else {
+               
+                cm.position = pm.position + local;
+            }
+        }
+
+        cm.angle = (at.inherit_angle ? pm.angle : 0.f) + at.local_angle;
+        cm.scale = childScale;
     }
 }
