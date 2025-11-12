@@ -914,5 +914,72 @@ void TutorialSystem::handle_key_input(int key, int action, HUDSystem* hud_system
     }
 }
 
+    void TutorialSystem::handle_scroll_input(double yoffset, HUDSystem* hud_system) {
+    if (!isActive()) {
+        return;
+    }
+
+    // Get current tutorial step
+    if (!registry.tutorialStates.has(tutorial_state_entity)) {
+        return;
+    }
+
+    TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
+    TutorialStep current_step = tutorial_state.current_step;
+
+    // Only allow shell switching in SWITCH_AMMO_TUTORIAL or PENETRATION_TUTORIAL
+    if (current_step != TutorialStep::SWITCH_AMMO_TUTORIAL && 
+        current_step != TutorialStep::PENETRATION_TUTORIAL) {
+        return;
+    }
+
+    Entity tutorial_player = player_entity;
+    if (!registry.weapons.has(tutorial_player)) {
+        return;
+    }
+
+    ShellType current_shell_type = registry.weapons.get(tutorial_player).shell_proto.type;
+    ShellType new_shell_type = current_shell_type;
+
+    if (current_step == TutorialStep::PENETRATION_TUTORIAL) {
+        // In penetration tutorial: only AP and Bullet (skip HE)
+        if (yoffset < 0) {
+            // Scroll down: AP -> Bullet, Bullet -> AP
+            new_shell_type = (current_shell_type == ShellType::AP) ? ShellType::Bullet : ShellType::AP;
+        } else if (yoffset > 0) {
+            // Scroll up: AP -> Bullet, Bullet -> AP
+            new_shell_type = (current_shell_type == ShellType::AP) ? ShellType::Bullet : ShellType::AP;
+        }
+    } else {
+        // SWITCH_AMMO_TUTORIAL: normal cycling through all three
+        if (yoffset < 0) {
+            // Scroll down: AP -> HE -> Bullet -> AP
+            switch (current_shell_type) {
+                case ShellType::AP:
+                    new_shell_type = ShellType::HE;
+                    break;
+                case ShellType::HE:
+                    new_shell_type = ShellType::Bullet;
+                    break;
+                case ShellType::Bullet:
+                    new_shell_type = ShellType::AP;
+                    break;
+            }
+        } else if (yoffset > 0) {
+            // Scroll up: AP -> Bullet -> HE -> AP
+            switch (current_shell_type) {
+                case ShellType::AP:
+                    new_shell_type = ShellType::Bullet;
+                    break;
+                case ShellType::HE:
+                    new_shell_type = ShellType::AP;
+                    break;
+                case ShellType::Bullet:
+                    new_shell_type = ShellType::HE;
+                    break;
+            }
+        }
+    }
+
 
 }
