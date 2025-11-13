@@ -200,7 +200,7 @@ namespace GameConfig {
 
 	const std::string DUMB_POINTS_LABEL_PREFIX = "Points: ";
 
-	const vec2 DUMB_POINTS_LABEL_POS = vec2({ 1180.0f, 50.0f }); // Top-right corner
+	const vec2 DUMB_POINTS_LABEL_POS = vec2({ WINDOW_WIDTH_PX - 320.f, 50.0f }); // Top-right corner
     const vec3 DUMB_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float DUMB_POINTS_LABEL_SIZE = 1.4f;
 
