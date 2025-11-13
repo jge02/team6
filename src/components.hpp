@@ -428,6 +428,17 @@ struct EnemyHPLabel {
 	Entity enemy; // owner
 };
 
+struct HealthBar {
+
+	vec2 size = { 60.f, 6.f };
+	vec2 offset = { 0.f, -80.f };
+	vec3 full_color = { 1.0f, 0.1f, 0.1f }; 
+	vec3 empty_color = { 1.0f, 0.1f, 0.1f };
+
+	Entity bar_entity = Entity();
+};
+
+
 struct DamageEvent {
 	vec2 position{0,0};
 	int amount = 0;
