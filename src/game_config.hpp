@@ -289,8 +289,11 @@ namespace GameConfig {
 
     // ========== Tutorial Config ==========
     namespace Tutorial {
+        constexpr float width_ratio(float ratio) { return WINDOW_WIDTH_PX * ratio; }
+        constexpr float height_ratio(float ratio) { return WINDOW_HEIGHT_PX * ratio; }
+
         // Player starting position in tutorial
-        const vec2 PLAYER_START_POS = { 200.f, 425.f };
+        const vec2 PLAYER_START_POS = { width_ratio(0.1f), height_ratio(0.4f) };
         const vec2 PLAYER_GUNPOINT_POS = { 75.f, 0.f };
 
         // Step completion conditions
@@ -318,26 +321,26 @@ namespace GameConfig {
         const float HEAVY_ARMOR_THICKNESS = 3.0f;
 
         // Entity position
-        const float TARGET_SPAWN_X = 1040.f;
-        const float TARGET_SPAWN_Y_START = 200.f;
-        const float TARGET_SPAWN_Y_SPACING = 200.f;
-        const float ENEMY_SPAWN_X = 1040.f;
-        const float MOVEMENT_TARGET_X = 1140.f;
+        const float TARGET_SPAWN_X = width_ratio(0.7f);
+        const float TARGET_SPAWN_Y_START = height_ratio(0.2f);
+        const float TARGET_SPAWN_Y_SPACING = height_ratio(0.25f);
+        const float ENEMY_SPAWN_X = width_ratio(0.7f);
+        const float MOVEMENT_TARGET_X = width_ratio(0.8f);
         
         // AP Tutorial enemy positions
-        const float AP_CRUISER_SPAWN_X = 1040.f;
-        const float AP_CRUISER_Y_1 = 300.f;
-        const float AP_CRUISER_Y_2 = 550.f;
+        const float AP_CRUISER_SPAWN_X = width_ratio(0.7f);
+        const float AP_CRUISER_Y_1 = height_ratio(0.3f);
+        const float AP_CRUISER_Y_2 = height_ratio(0.5f);
         
         // HE Tutorial target positions
-        const float HE_TARGET_SPAWN_X = 1040.f;
-        const float HE_TARGET_Y_START = 200.f;
-        const float HE_TARGET_Y_SPACING = 150.f;
+        const float HE_TARGET_SPAWN_X = width_ratio(0.7f);
+        const float HE_TARGET_Y_START = height_ratio(0.2f);
+        const float HE_TARGET_Y_SPACING = height_ratio(0.15f);
         
         // Bullet Tutorial helldog spawn positions
-        const float BULLET_HELLDOG_SPAWN_X = 1200.f;
-        const float BULLET_HELLDOG_Y_START = 200.f;
-        const float BULLET_HELLDOG_Y_SPACING = 150.f;
+        const float BULLET_HELLDOG_SPAWN_X = width_ratio(0.8f);
+        const float BULLET_HELLDOG_Y_START = height_ratio(0.2f);
+        const float BULLET_HELLDOG_Y_SPACING = height_ratio(0.15f);
 
         // Entity properties
         const float TARGET_HEALTH = 5.f;
@@ -345,17 +348,17 @@ namespace GameConfig {
         const vec2 MARKER_SCALE = { 80.f, 80.f };
 
         // UI Layout
-        const vec2 INSTRUCTION_TEXT_POS = { 720.f, 50.f };
+        const vec2 INSTRUCTION_TEXT_POS = { width_ratio(0.5f), height_ratio(0.1f) };
     // Instruction text scale (reduced to avoid overflow)
     const float INSTRUCTION_TEXT_SCALE = 0.9f;
         const vec3 INSTRUCTION_TEXT_COLOR = { 1.0f, 1.0f, 1.0f };
 
-    const vec2 PROGRESS_TEXT_POS = { 720.f, 100.f };
+    const vec2 PROGRESS_TEXT_POS = { width_ratio(0.5f), height_ratio(0.2f) };
     const float PROGRESS_TEXT_SCALE = 0.8f;
         const vec3 PROGRESS_TEXT_COLOR = { 1.0f, 1.0f, 0.0f };
         
     // Description text position
-    const vec2 DESCRIPTION_TEXT_POS = { 720.f, 25.f };
+        const vec2 DESCRIPTION_TEXT_POS = { width_ratio(0.5f), height_ratio(0.0f) };
     // Increase description text size slightly for readability
     const float DESCRIPTION_TEXT_SCALE = 0.9f;
         const vec3 DESCRIPTION_TEXT_COLOR = { 0.8f, 0.8f, 1.0f };

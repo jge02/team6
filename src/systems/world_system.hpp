@@ -78,6 +78,8 @@ private:
 	void initialize_tutorial();
 	void handle_tutorial_input(int key, int action, int mod);
 	void update_tutorial_systems(float elapsed_ms);
+	void exit_to_main_menu();
+	void clear_gameplay_entities();
 
 	// OpenGL window handle
 	GLFWwindow* window;
