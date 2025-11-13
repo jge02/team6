@@ -26,7 +26,7 @@ namespace GameConfig {
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
 	const int EFFECTS_VOLUME = 60; // 0 - 128
-    const int MAX_AUDIO_CHANNELS = 64;
+    const int MAX_AUDIO_CHANNELS = 128;
     // ========== Player Config ==========
     const int PLAYER_MAX_HEALTH = 5;
     const int PLAYER_DEATH_TIMER_MS = 3000;
@@ -50,8 +50,8 @@ namespace GameConfig {
 
     // ========== Boss Config ==========
     const int  BOSS_TRIGGER_SCORE = 20;  
-    const int BOSS_SCORE = 40;
-    const int BOSS_MODULE_SCORE = 5;
+    const int BOSS_SCORE = 20;
+    const int BOSS_MODULE_SCORE = 10;
 
     const float BOSS_1_WIDTH = 340.f;
     const float BOSS_1_HEIGHT = 220.f;
@@ -60,21 +60,22 @@ namespace GameConfig {
     const float BOSS_SPEED_X = 80.f;
     const float BOSS_SPEED_Y = 0.f;
     const float BOSS_BOUND_MARGIN = 20.f;
-    const int   BOSS_MAX_HP = 160;
-    const float BOSS_ARMOR = 2.f;
+    const int   BOSS_MAX_HP = 150;
+    const float BOSS_ARMOR = 2.33f;
 
+    // Dmg Factors
     const float DMG_TO_BOSS_WHEN_HIT_BOSS = 1.00f; 
     const float DMG_TO_MODULE_WHEN_HIT_BOSS = 0.00f; 
     const float DMG_TO_MODULE_WHEN_HIT_MODULE = 1.00f; 
     const float DMG_TO_BOSS_WHEN_HIT_MODULE = 0.5f; 
 
-    const float BOSS_TURRET_COOLDOWN_MS = 400.f;
+    const float BOSS_TURRET_COOLDOWN_MS = 500.f;
     const vec2  BOSS_TURRET_GUNPOINT = { 30.f, 0.f };
 
     // --- Boss Module Config ---
     const int   BOSS_MODULE_COUNT = 4;
-    const int   BOSS_MODULE_MAX_HP = 10;
-    const float BOSS_MODULE_ARMOR = 1.f;
+    const int   BOSS_MODULE_MAX_HP = 15;
+    const float BOSS_MODULE_ARMOR = 2.25f;
     const vec2  BOSS_MODULE_OFFSETS[BOSS_MODULE_COUNT] = {
         { -120.f,  75.f }, { 120.f,  75.f },
         { -160.f, -9.7 }, { 160.f, -9.7}
@@ -160,10 +161,10 @@ namespace GameConfig {
     const float LIGHTUP_DURATION_MS = 1000.f;
 
 	// Spawning System Config
-	// TODO: Adjust these values in M4 based on playtesting
-	const float BASE_GAME_SPEED = 0.5f;
-	const float SLOPE_OF_GAME_SPEED_INCREASE = 0.003f; // Speed increase per 1 score
-	const float MAX_GAME_SPEED = 2.0f;
+	/// TODO: Adjust these values in M4 based on playtesting
+	const float BASE_SPAWN_SPEED = 0.5f;
+	const float SLOPE_OF_SPAWN_SPEED_INCREASE = 0.01f; // Speed increase per 1 score
+	const float MAX_SPAWN_SPEED = 2.0f;
 
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
@@ -219,7 +220,7 @@ namespace GameConfig {
     const vec3 SMART_PLAYER_HP_LABEL_COLOR_LOW_HP = vec3({ 0.9f, 0.1f, 0.0f }); // Red color when player's HP is low 
 	const float SMART_PLAYER_HP_LABEL_SIZE = 2.0f;
 
-    // TODO: Change the threshold to 0.1 in M4, after the attribute inflation is implemented
+    /// TODO: Change the threshold to 0.1 in M4, after the attribute inflation is implemented
     const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.34f; // Threshold to consider low HP
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
@@ -235,7 +236,7 @@ namespace GameConfig {
     
     static const float SHELL_ICON_OPACITY = 0.5f;
  
-// ========== AI Config ==========
+    // ========== AI Config ==========
     namespace AI {
         const float AI_DECISION_PERIOD_MS = 500.f;
         const float HYSTERESIS_BOUNS = 0.15f;

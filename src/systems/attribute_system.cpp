@@ -13,5 +13,5 @@ AttributeSystem::~AttributeSystem() {
 
 float AttributeSystem::update_spawn_rate(ScoreSystem* score_system)
 {
-	return std::min(SLOPE_OF_GAME_SPEED_INCREASE * (score_system->get_score()) + BASE_GAME_SPEED, MAX_GAME_SPEED);
+	return std::min(SLOPE_OF_SPAWN_SPEED_INCREASE * (score_system->get_score()) + BASE_SPAWN_SPEED, MAX_SPAWN_SPEED);
 }
