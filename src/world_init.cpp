@@ -283,7 +283,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	// Shrink the bounding box
 	if (registry.meshBoundingBoxes.has(entity)) {
 		MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
-		float shrink_factor = 0.5f; // Shrink factor
+		float shrink_factor = 0.8f; // Shrink factor
 		for (Edge& edge : bbox.edges) {
 			edge.vertices.first *= shrink_factor;
 			edge.vertices.second *= shrink_factor;
@@ -716,7 +716,7 @@ Entity createExplosion_2(RenderSystem* renderer, vec2 pos)
 {
 	auto e = Entity();
 
-	// Mesh£¨SPRITE£©
+	// Mesh SPRITE
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(e, &mesh);
 
@@ -754,7 +754,7 @@ Entity createExplosion_3(RenderSystem* renderer, vec2 pos)
 {
 	auto e = Entity();
 
-	// Mesh£¨SPRITE£©
+	// Mesh SPRITE
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(e, &mesh);
 
