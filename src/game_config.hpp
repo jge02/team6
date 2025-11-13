@@ -159,6 +159,12 @@ namespace GameConfig {
     // ========== Visual Effects Config ==========
     const float LIGHTUP_DURATION_MS = 1000.f;
 
+	// Spawning System Config
+	// TODO: Adjust these values in M4 based on playtesting
+	const float BASE_GAME_SPEED = 0.5f;
+	const float SLOPE_OF_GAME_SPEED_INCREASE = 0.003f; // Speed increase per 1 score
+	const float MAX_GAME_SPEED = 2.0f;
+
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
 
