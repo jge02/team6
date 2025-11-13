@@ -212,7 +212,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	Motion& mm = registry.motions.emplace(weapon);
 	mm.position = pos;
 	mm.angle = 0.f;
-	mm.scale = vec2({ 100.f, 130.f });
+	mm.scale = vec2({ 90.f, 130.f });
 
 
 	// Set render layer for boss modules
@@ -226,7 +226,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	// Attach module on boss
 	Attach at;
 	at.parent = entity;
-	at.local_offset = { 0.f,  160.f };
+	at.local_offset = { 0.f,  120.f };
 	at.local_angle = 0.f;
 	at.inherit_position = true;
 	at.inherit_angle = true;
@@ -300,10 +300,10 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 
 	SpriteSheet ss;
-	ss.cols = 9;      
-	ss.rows = 1;
+	ss.cols = 2;      
+	ss.rows = 3;
 	ss.startFrame = 0;
-	ss.endFrame = 8; 
+	ss.endFrame = 5; 
 	ss.fps = 12.f;
 	ss.loop = true;
 	ss.pingpong = false;
