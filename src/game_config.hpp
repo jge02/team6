@@ -69,16 +69,19 @@ namespace GameConfig {
     const float DMG_TO_BOSS_WHEN_HIT_MODULE = 0.5f; 
 
     const float BOSS_TURRET_COOLDOWN_MS = 400.f;
-    const vec2  BOSS_TURRET_GUNPOINT = { 30.f, 0.f };
 
     // --- Boss Module Config ---
     const int   BOSS_MODULE_COUNT = 4;
     const int   BOSS_MODULE_MAX_HP = 10;
     const float BOSS_MODULE_ARMOR = 1.f;
+    const float BOSS_1_MODULE_WIDTH = 90.f;
+    const float BOSS_1_MODULE_HEIGHT = 130.f;
     const vec2  BOSS_MODULE_OFFSETS[BOSS_MODULE_COUNT] = {
         { -120.f,  75.f }, { 120.f,  75.f },
         { -160.f, -9.7 }, { 160.f, -9.7}
     };
+
+    const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_WIDTH/2 };
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 1;

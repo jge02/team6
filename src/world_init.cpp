@@ -232,7 +232,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	Motion& mm = registry.motions.emplace(weapon);
 	mm.position = pos;
 	mm.angle = 0.f;
-	mm.scale = vec2({ 90.f, 130.f });
+	mm.scale = vec2({ BOSS_1_MODULE_WIDTH, BOSS_1_MODULE_HEIGHT });
 
 
 	// Set render layer for boss modules
