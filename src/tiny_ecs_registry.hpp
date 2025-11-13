@@ -56,6 +56,8 @@ public:
 	ComponentContainer<HitFlash> hitFlashes;
 	ComponentContainer<DestroyOnAnimEnd> destroyOnAnimEnd;
 	ComponentContainer<SpawnedExplosion> spawnedExplosion;
+	ComponentContainer<HealthBar> healthBars;
+
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -106,6 +108,7 @@ public:
 		registry_list.push_back(&hitFlashes);
 		registry_list.push_back(&destroyOnAnimEnd);
 		registry_list.push_back(&spawnedExplosion);
+		registry_list.push_back(&healthBars);
 	}
 
 	void clear_all_components() {

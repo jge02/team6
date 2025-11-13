@@ -43,6 +43,14 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	survivable.max_health = PLAYER_MAX_HEALTH;
 	survivable.health = PLAYER_MAX_HEALTH;
 
+
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 100.f, 8.f });             
+	hb.offset = vec2({ 0.f, -PLAYER_1_HEIGHT });  
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+
 	// Add armor component
 	Armor& armor = registry.armors.emplace(entity);
 	armor.thickness = PLAYER_ARMOR_THICKNESS;
@@ -95,6 +103,12 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	Survivable& hp = registry.survivables.emplace(entity);
 	hp.max_health = GameConfig::BOSS_MAX_HP;
 	hp.health = GameConfig::BOSS_MAX_HP;
+
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 150.f, 12.f });   
+	hb.offset = vec2({ 0.f, -120 }); 
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
 
 	Armor& ar = registry.armors.emplace(entity);
 	ar.thickness = GameConfig::BOSS_ARMOR;
@@ -183,6 +197,12 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		GunPoint& gp = registry.gunPoints.emplace(mod);
 		gp.position = GameConfig::BOSS_TURRET_GUNPOINT; 
 
+		HealthBar& hb = registry.healthBars.emplace(mod);
+		hb.size = vec2({ 50.f, 6.f });
+		hb.offset = vec2({ 0.f, -70 });
+		hb.full_color = { 1.0f, 0.1f, 0.1f };
+		hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
 		attachMeshBoundingBox(mod, modMesh, BOSS_MODULE_MASS);
 	}
 
@@ -212,7 +232,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	Motion& mm = registry.motions.emplace(weapon);
 	mm.position = pos;
 	mm.angle = 0.f;
-	mm.scale = vec2({ 100.f, 130.f });
+	mm.scale = vec2({ 90.f, 130.f });
 
 
 	// Set render layer for boss modules
@@ -226,7 +246,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	// Attach module on boss
 	Attach at;
 	at.parent = entity;
-	at.local_offset = { 0.f,  160.f };
+	at.local_offset = { 0.f,  120.f };
 	at.local_angle = 0.f;
 	at.inherit_position = true;
 	at.inherit_angle = true;
@@ -250,8 +270,14 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	GunPoint& gp = registry.gunPoints.emplace(weapon);
 	gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
 
-	attachMeshBoundingBox(weapon, modMesh, BOSS_MODULE_MASS);
+	HealthBar& hb_1 = registry.healthBars.emplace(weapon);
+	hb_1.size = vec2({ 50.f, 6.f });
+	hb_1.offset = vec2({ 0.f, -70 });
+	hb_1.full_color = { 1.0f, 0.1f, 0.1f };
+	hb_1.empty_color = { 1.0f, 0.1f, 0.1f };
 
+	attachMeshBoundingBox(weapon, modMesh, BOSS_MODULE_MASS);
+	
 	return entity;
 }
 
@@ -283,7 +309,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	// Shrink the bounding box
 	if (registry.meshBoundingBoxes.has(entity)) {
 		MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
-		float shrink_factor = 0.5f; // Shrink factor
+		float shrink_factor = 0.8f; // Shrink factor
 		for (Edge& edge : bbox.edges) {
 			edge.vertices.first *= shrink_factor;
 			edge.vertices.second *= shrink_factor;
@@ -300,10 +326,10 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 
 	SpriteSheet ss;
-	ss.cols = 9;      
-	ss.rows = 1;
+	ss.cols = 2;      
+	ss.rows = 3;
 	ss.startFrame = 0;
-	ss.endFrame = 8; 
+	ss.endFrame = 5; 
 	ss.fps = 12.f;
 	ss.loop = true;
 	ss.pingpong = false;
@@ -386,6 +412,12 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 	skins.low_threshold = 0.5f;
 	skins.stage = -1;
 
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 80.f, 8.f });
+	hb.offset = vec2({ 0.f, -80 });
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
 	return entity;
 }
 
@@ -441,6 +473,12 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::HELLDOG
 		});
+
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 80.f, 8.f });
+	hb.offset = vec2({ 0.f, -80 });
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
 
 	return entity;
 }
@@ -508,6 +546,12 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 	skins.mid_threshold = 0.8f;
 	skins.low_threshold = 0.5f;
 	skins.stage = -1;
+
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 80.f, 8.f });
+	hb.offset = vec2({ 0.f, -80 });
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
 
 	return entity;
 }
@@ -716,7 +760,7 @@ Entity createExplosion_2(RenderSystem* renderer, vec2 pos)
 {
 	auto e = Entity();
 
-	// Mesh£¨SPRITE£©
+	// Mesh SPRITE
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(e, &mesh);
 
@@ -754,7 +798,7 @@ Entity createExplosion_3(RenderSystem* renderer, vec2 pos)
 {
 	auto e = Entity();
 
-	// Mesh£¨SPRITE£©
+	// Mesh SPRITE
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(e, &mesh);
 

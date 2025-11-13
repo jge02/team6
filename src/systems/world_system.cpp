@@ -30,6 +30,7 @@
 #include "hud_system.hpp"
 #include "damage_skin_system.hpp"
 #include "attribute_system.hpp"
+#include "health_bar_system.hpp"
 
 using namespace GameConfig;
 
@@ -59,6 +60,7 @@ WorldSystem::WorldSystem() {
 	hud_system = new HUDSystem();
 	damage_skin_system = new DamageSkinSystem();
 	attribute_system = new AttributeSystem();
+	health_bar_system = new HealthBarSystem(); 
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
@@ -84,6 +86,7 @@ WorldSystem::~WorldSystem() {
 	delete hud_system;
 	delete damage_skin_system;
 	delete attribute_system;
+	delete health_bar_system;
 
 	Mix_CloseAudio();
 
@@ -336,6 +339,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 		// Update animation
 		animation_system->update_animation(elapsed_ms_since_last_update);
+
+		// Update health bar
+		health_bar_system->update(elapsed_ms_since_last_update);
+
 	} else if (is_in_tutorial()) {
 		// Handle tutorial-specific updates
 		update_tutorial_systems(elapsed_ms_since_last_update);

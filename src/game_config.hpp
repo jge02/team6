@@ -28,7 +28,7 @@ namespace GameConfig {
 	const int EFFECTS_VOLUME = 60; // 0 - 128
     const int MAX_AUDIO_CHANNELS = 64;
     // ========== Player Config ==========
-    const int PLAYER_MAX_HEALTH = 3;
+    const int PLAYER_MAX_HEALTH = 5;
     const int PLAYER_DEATH_TIMER_MS = 3000;
     const float PLAYER_MOVE_SPEED = 400.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
@@ -210,7 +210,7 @@ namespace GameConfig {
     
 	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
 
-	const vec2 DUMB_PLAYER_HP_LABEL_POS = vec2({ 100.0f, 820.0f }); // Bottom-left corner
+	const vec2 DUMB_PLAYER_HP_LABEL_POS = vec2({ 100.0f, WINDOW_HEIGHT_PX - 60.0f }); // Bottom-left corner
 	const vec3 DUMB_PLAYER_HP_LABEL_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
 	const float DUMB_PLAYER_HP_LABEL_SIZE = 1.4f;
 
