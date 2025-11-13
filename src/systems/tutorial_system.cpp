@@ -139,6 +139,20 @@ Entity TutorialSystem::getTutorialPlayerEntity() const {
     return player_entity;
 }
 
+void TutorialSystem::equipPlayerWeapon(ShellType type) {
+    Weapon new_weapon = WeaponPrototypes::create_weapon(type);
+
+    if (registry.weapons.has(player_entity)) {
+        registry.weapons.get(player_entity) = new_weapon;
+    } else {
+        registry.weapons.emplace(player_entity, new_weapon);
+    }
+
+    if (hud_system != nullptr) {
+        hud_system->update_shell_type_display(type);
+    }
+}
+
 // ============================================
 // Step initialization
 // ============================================
@@ -201,12 +215,7 @@ void TutorialSystem::initStep(TutorialStep step) {
         // (Shooting and Combat steps removed)
         case TutorialStep::AP_TUTORIAL: {
             // Force player to use AP shells
-            if (registry.weapons.has(player_entity)) {
-                Weapon& weapon = registry.weapons.get(player_entity);
-                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::AP).shell_proto;
-            }
-
-            hud_system->update_shell_type_display(ShellType::AP);
+            equipPlayerWeapon(ShellType::AP);
             // Create 2 cruisers for AP tutorial
             vec2 cruiser_pos_1 = {Tutorial::AP_CRUISER_SPAWN_X, Tutorial::AP_CRUISER_Y_1};
             Entity cruiser1 = createCruiser_1(renderer, cruiser_pos_1);
@@ -235,11 +244,7 @@ void TutorialSystem::initStep(TutorialStep step) {
         }
         case TutorialStep::HE_TUTORIAL: {
             // Force player to use HE shells
-            if (registry.weapons.has(player_entity)) {
-                Weapon& weapon = registry.weapons.get(player_entity);
-                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::HE).shell_proto;
-            }
-             hud_system->update_shell_type_display(ShellType::HE);
+            equipPlayerWeapon(ShellType::HE);
             // Create a single Cruiser with high health for practicing HE mechanics
             vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
             Entity cruiser = createCruiser_1(renderer, cruiser_pos);
@@ -267,11 +272,7 @@ void TutorialSystem::initStep(TutorialStep step) {
         }
         case TutorialStep::BULLET_TUTORIAL: {
             // Force player to use Bullet shells
-            if (registry.weapons.has(player_entity)) {
-                Weapon& weapon = registry.weapons.get(player_entity);
-                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::Bullet).shell_proto;
-            }
-              hud_system->update_shell_type_display(ShellType::Bullet);
+            equipPlayerWeapon(ShellType::Bullet);
             // Create 4 helldogs for bullet tutorial
             for (int i = 0; i < Tutorial::BULLET_HELLDOGS_REQUIRED; i++) {
                 vec2 pos = {Tutorial::BULLET_HELLDOG_SPAWN_X, Tutorial::BULLET_HELLDOG_Y_START + i * Tutorial::BULLET_HELLDOG_Y_SPACING};
@@ -294,11 +295,7 @@ void TutorialSystem::initStep(TutorialStep step) {
         }
         case TutorialStep::RICOCHET_TUTORIAL: {
             // Force player to use AP shells (can ricochet)
-            if (registry.weapons.has(player_entity)) {
-                Weapon& weapon = registry.weapons.get(player_entity);
-                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::AP).shell_proto;
-            }
-                hud_system->update_shell_type_display(ShellType::AP);
+            equipPlayerWeapon(ShellType::AP);
             // Create a single Cruiser for ricochet practice
             vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
             Entity cruiser = createCruiser_1(renderer, cruiser_pos);
@@ -327,11 +324,7 @@ void TutorialSystem::initStep(TutorialStep step) {
         case TutorialStep::PENETRATION_TUTORIAL: {
             // Allow player to switch between AP and Bullet only
             // Start with Bullet to demonstrate it can't penetrate
-            if (registry.weapons.has(player_entity)) {
-                Weapon& weapon = registry.weapons.get(player_entity);
-                weapon.shell_proto = WeaponPrototypes::create_weapon(ShellType::Bullet).shell_proto;
-            }
-            hud_system->update_shell_type_display(ShellType::Bullet);
+            equipPlayerWeapon(ShellType::Bullet);
             // Create a heavy armored Cruiser
             vec2 cruiser_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
             Entity cruiser = createCruiser_1(renderer, cruiser_pos);
