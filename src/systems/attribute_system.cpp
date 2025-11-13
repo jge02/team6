@@ -8,6 +8,9 @@ using namespace GameConfig;
 AttributeSystem::AttributeSystem() {
 }
 
+AttributeSystem::~AttributeSystem() {
+}
+
 float AttributeSystem::update_spawn_rate(ScoreSystem* score_system)
 {
 	return std::max(SLOPE_OF_GAME_SPEED_INCREASE * (score_system->get_score()) + BASE_GAME_SPEED, MAX_GAME_SPEED);

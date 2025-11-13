@@ -5,5 +5,6 @@
 class AttributeSystem {
 public:
 	AttributeSystem();
+	~AttributeSystem();
 	float update_spawn_rate(ScoreSystem* score_system);
 };
