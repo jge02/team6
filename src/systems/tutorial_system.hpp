@@ -78,4 +78,5 @@ private:
     // Create tutorial-specific entities
     Entity createTutorialTarget(vec2 position, bool require_multiple_hits = false);
     Entity createMovementMarker(vec2 position);
+    void equipPlayerWeapon(ShellType type);
 };
