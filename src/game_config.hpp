@@ -11,8 +11,8 @@ enum class ShellType {
 
 namespace GameConfig {
     // ========== Window Config ==========
-    const int WINDOW_WIDTH_PX = 1440;
-    const int WINDOW_HEIGHT_PX = 850;
+    const int WINDOW_WIDTH_PX = 1920;
+    const int WINDOW_HEIGHT_PX = 1080;
     
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
