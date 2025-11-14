@@ -103,7 +103,15 @@ void CleanupSystem::update_lightup_effects(float elapsed_ms)
 void CleanupSystem::update_invincible(float elapsed_ms) {
     for (Entity entity : registry.invincibles.entities) {
         Invincible& inv = registry.invincibles.get(entity);
-        if (inv.enabled && !inv.permanent) {
+        if (!inv.enabled)
+            continue;
+
+        if (inv.permanent) {
+            // Keep timer running so shader animation never freezes
+            inv.timer_ms += elapsed_ms;
+            if (inv.timer_ms > inv.duration_ms)
+                inv.timer_ms = fmod(inv.timer_ms, inv.duration_ms);
+        } else {
             inv.timer_ms -= elapsed_ms;
             if (inv.timer_ms <= 0.f) {
                 inv.enabled = false;
