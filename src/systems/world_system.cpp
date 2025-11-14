@@ -385,11 +385,8 @@ void WorldSystem::restart_game() {
 
 	// Reset the game speed
 	current_speed = attribute_system->update_spawn_rate(score_system);
-
-	// Remove all entities that we created
-	// All that have a motion, we could also iterate over all fish, cruisers, ... but that would be more cumbersome
-	while (registry.motions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.motions.entities.back());
+	// Clear all existing gameplay entities
+	clear_gameplay_entities();
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
@@ -430,6 +427,36 @@ void WorldSystem::restart_game() {
 
 	// Initialize HUD
 	hud_system->initialize_hud(renderer, player, score_system);
+}
+
+void WorldSystem::clear_gameplay_entities() {
+	// remove all entities 
+	while (!registry.motions.entities.empty()) {
+	    registry.remove_all_components_of(registry.motions.entities.back());
+	}
+
+	// clear transient gameplay-only containers that might not own a Motion component
+	registry.collisions.clear();
+	registry.damageEvents.clear();
+	registry.damagePopups.clear();
+
+	player = Entity();
+}
+
+void WorldSystem::exit_to_main_menu() {
+	if (!is_in_game())
+		return;
+
+	// stop showing in-game HUD elements
+	if (hud_system)
+		hud_system->clear_all();
+	if (input_system)
+		input_system->clear_all_keys();
+
+	// Remove everything the renderer might still draw from gameplay
+	clear_gameplay_entities();
+
+	menu_system->switchToState(GameState::MAIN_MENU);
 }
 
 // Compute collisions between entities
@@ -588,9 +615,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	input_system->handle_keyboard(key, action, mod);
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-		/// TODO: Switch to pause menu
-		//menu_system->switchToState(GameState::MAIN_MENU);
-		glfwSetWindowShouldClose(window, GLFW_TRUE);
+		exit_to_main_menu();
 		return;
 	}
 
