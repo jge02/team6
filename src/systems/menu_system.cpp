@@ -107,6 +107,31 @@ void MenuSystem::createMainMenu() {
     createBackground();
 }
 
+void MenuSystem::createGameOverMenu(unsigned int score)
+{
+	clearMenuEntities();
+
+	// Create title
+	Entity title = createText("GAME OVER", { window_width_px / 2.0f, 350.0f }, 2.0f, { 1.0f, 1.0f, 1.0f }, true);
+	menu_entities.push_back(title);
+	Entity scoreText = createText("SCORE:" + std::to_string(score), { window_width_px / 2.0f, 400.0f },
+		1.0f, { 1.0f, 1.0f, 1.0f }, true);
+	menu_entities.push_back(scoreText);
+
+	// Create menu buttons
+	float button_y = 500.0f;
+
+	Entity restart_button = createButton("RESTART GAME", { window_width_px / 2, button_y }
+	, MenuButton::START_GAME);
+	menu_entities.push_back(restart_button);
+
+	Entity mainMenu_button = createButton("BACK TO MAIN MENU", { window_width_px / 2, button_y+80 }
+	, MenuButton::BACK_TO_MENU);
+	menu_entities.push_back(mainMenu_button);
+
+	createBackground();
+}
+
 void MenuSystem::createTutorial() {
     clearMenuEntities();
 
