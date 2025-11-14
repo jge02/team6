@@ -446,6 +446,10 @@ void WorldSystem::clear_gameplay_entities() {
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
 		return;
+	// Ensure the menu renders at full brightness (death fade can leave it dim)
+	if (!registry.screenStates.components.empty()) {
+		registry.screenStates.components[0].darken_screen_factor = 0.f;
+	}
 
 	// stop showing in-game HUD elements
 	if (hud_system)
