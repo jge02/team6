@@ -589,8 +589,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
 		/// TODO: Switch to pause menu
-		// menu_system->switchToState(GameState::MAIN_MENU);
-		glfwSetWindowShouldClose(window, GLFW_TRUE);
+		menu_system->switchToState(GameState::MAIN_MENU);
+		//glfwSetWindowShouldClose(window, GLFW_TRUE);
 		return;
 	}
 
