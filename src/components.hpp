@@ -37,7 +37,7 @@ struct BossModule {
 };
 
 
-enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP };
+enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD};
 
 struct PowerUp {
 	PowerUpType type = PowerUpType::HEALTH_UP;
@@ -82,6 +82,11 @@ struct GunPoint
 struct Armor
 {
 	float thickness = 1.0f;
+};
+
+
+struct Shield {
+	Entity owner = Entity(); 
 };
 
 struct Shell
@@ -497,7 +502,8 @@ enum class TEXTURE_ASSET_ID {
 	FLAME_1 = BULLET_2 + 1,
 	FONT_ATLAS = FLAME_1 + 1,
 	HELLDOG = FONT_ATLAS + 1,
-	BOSS_1_BODY = HELLDOG + 1,
+	HELLDOG_DAMAGED_1 = HELLDOG + 1,
+	BOSS_1_BODY = HELLDOG_DAMAGED_1 + 1,
 	BOSS_1_DAMAGED_1 = BOSS_1_BODY + 1,
 	BOSS_1_DAMAGED_2 = BOSS_1_DAMAGED_1 + 1,
 	BOSS_1_MODULE_1 = BOSS_1_DAMAGED_2 + 1,
@@ -505,7 +511,10 @@ enum class TEXTURE_ASSET_ID {
 	EXPLOUSURE_1 = BOSS_1_WEAPON_1 + 1,
 	EXPLOUSURE_2 = EXPLOUSURE_1 + 1,
 	EXPLOUSURE_3 = EXPLOUSURE_2 + 1,
-	TEXTURE_COUNT = EXPLOUSURE_3 + 1
+	SHIELD = EXPLOUSURE_3 + 1,
+	SHIELD_DAMAGED_1 = SHIELD + 1,
+	POWER_UP_SHIELD = SHIELD_DAMAGED_1 + 1,
+	TEXTURE_COUNT = POWER_UP_SHIELD + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -535,7 +544,8 @@ enum class GEOMETRY_BUFFER_ID {
 	BOSS_1_MAIN_BODY = PLAYER_1 + 1,
 	BOSS_1_MODULE_1 = BOSS_1_MAIN_BODY + 1,
 	BOSS_1_WEAPON_1 = BOSS_1_MODULE_1 + 1,
-	GEOMETRY_COUNT = BOSS_1_WEAPON_1 + 1
+	SHIELD = BOSS_1_WEAPON_1 + 1,
+	GEOMETRY_COUNT = SHIELD + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 

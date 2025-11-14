@@ -267,9 +267,17 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			continue;
 		}
 
+		// player deos not shot their shields
+		if (registry.shields.has(target_entity)) {
+			Shield& shield = registry.shields.get(target_entity);
+			if (shield.owner == shell.owner) {
+				continue;
+			}
+		}
+
 		// BOSS's module only hit player (no self hitting)
 		if (registry.bossmodules.has(shell.owner)) {
-			if (!registry.players.has(target_entity)) {
+			if (!registry.players.has(target_entity) && !registry.shields.has(target_entity)) {
 				if (registry.motions.has(shell_entity)) {
 					Motion& sm = registry.motions.get(shell_entity);
 				}

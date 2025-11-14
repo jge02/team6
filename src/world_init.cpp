@@ -282,7 +282,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 }
 
 
-Entity createFish(RenderSystem* renderer, vec2 position)
+Entity createPowerUp_Health(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -342,6 +342,56 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	powerup.type = PowerUpType::HEALTH_UP;   // or DAMAGE_UP / NUKE
 	powerup.collected = false;
 
+
+	return entity;
+}
+
+Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0, 50 };
+	motion.position = position;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+
+	// Create an (empty) Bug component to be able to refer to all bug
+	registry.eatables.emplace(entity);
+
+	// Attach mesh bounding box for collision detection
+	attachMeshBoundingBox(entity, mesh);
+
+	// Shrink the bounding box
+	if (registry.meshBoundingBoxes.has(entity)) {
+		MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
+		float shrink_factor = 0.8f; // Shrink factor
+		for (Edge& edge : bbox.edges) {
+			edge.vertices.first *= shrink_factor;
+			edge.vertices.second *= shrink_factor;
+		}
+	}
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::POWER_UP_SHIELD,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	// Add PowerUp component
+	PowerUp& powerup = registry.powerUps.emplace(entity);
+	powerup.type = PowerUpType::SHIELD;   // or DAMAGE_UP / NUKE
+	powerup.collected = false;
 
 	return entity;
 }
@@ -479,6 +529,14 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 	hb.offset = vec2({ 0.f, -80 });
 	hb.full_color = { 1.0f, 0.1f, 0.1f };
 	hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::HELLDOG;
+	skins.texture_1 = TEXTURE_ASSET_ID::HELLDOG_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::HELLDOG_DAMAGED_1;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
 
 	return entity;
 }
@@ -905,3 +963,73 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 	return entity;
 }
 
+Entity createShield(RenderSystem* renderer, Entity parent)
+{
+	Entity entity;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SHIELD);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = registry.motions.get(parent).position;
+	motion.angle = registry.motions.get(parent).angle;
+	motion.scale = vec2({
+		GameConfig::PLAYER_1_WIDTH * 2.2f,
+		GameConfig::PLAYER_1_WIDTH * 2.2f
+		});
+
+
+	Survivable& surv = registry.survivables.emplace(entity);
+	surv.max_health = GameConfig::PLAYER_SHIELD_CAPACITY;
+	surv.health = GameConfig::PLAYER_SHIELD_CAPACITY;
+
+	Shield& shield = registry.shields.emplace(entity);
+	shield.owner = parent;
+
+	Armor& armor = registry.armors.emplace(entity);
+	armor.thickness = PLAYER_ARMOR_THICKNESS;
+
+
+	Enemy& enemy = registry.enemies.emplace(entity);
+	enemy.type = EnemyType::CRUISER;
+	enemy.impact_damage = CRUISER_IMPACT_DAMAGE; 
+	enemy.has_weapon = true; 
+
+	Attach at;
+	at.parent = parent;
+	at.local_offset = { 0.f, 0.f };
+	at.local_angle = 0.f;
+	at.inherit_position = true;
+	at.inherit_angle = true;
+	at.inherit_scale = Attach::ScaleInherit::FlipXOnly;
+	at.base_scale = motion.scale;
+	registry.attaches.emplace(entity, at);
+
+	HealthBar& hb = registry.healthBars.emplace(entity);
+	hb.size = vec2({ 80.f, 8.f });
+	hb.offset = vec2({ 0.f, -PLAYER_1_WIDTH * 1.3f });
+	hb.full_color = { 1.0f, 0.1f, 0.1f };
+	hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+
+	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
+	bbox.mass = PLAYER_MASS;
+	registry.meshBoundingBoxes.emplace(entity, bbox);
+	registry.aabb.emplace(entity);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::SHIELD;
+	skins.texture_1 = TEXTURE_ASSET_ID::SHIELD;
+	skins.texture_2 = TEXTURE_ASSET_ID::SHIELD_DAMAGED_1;
+	skins.mid_threshold = 0.8f;
+	skins.low_threshold = 0.5f;
+	skins.stage = -1;
+
+	registry.renderRequests.insert(entity, {
+		TEXTURE_ASSET_ID::SHIELD,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SHIELD
+		});
+
+	return entity;
+}

@@ -46,12 +46,18 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
                                       float window_width, float window_height) {
 
     if (is_boss_fight) {
-        if (is_boss_alive()) return; // BOSS Fight only have BOSS, No cruisers
+        if (is_boss_alive()) {
+            spawn_fish(elapsed_ms, renderer, current_speed/3.0f, window_width, window_height);
+            spawn_powerup_shield(elapsed_ms, renderer, current_speed/4.0f, window_width, window_height);
+            return;
+        }
 
         is_boss_fight = false;          // close BOSS mode when boss is dead
         boss_spawned_this_cycle = false;
         next_boss_threshold += 100;
         current_boss = Entity();
+
+      
     }
 
     // Check wheher should move to BOSS fight
@@ -64,6 +70,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
     spawn_cruisers(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_fish(elapsed_ms, renderer, current_speed, window_width, window_height);
 	spawn_helldog(elapsed_ms, renderer, current_speed, window_width, window_height);
+    spawn_powerup_shield(elapsed_ms, renderer, current_speed, window_width, window_height);
 }
 
 void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -108,10 +115,31 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
         float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
-        Entity fish = createFish(renderer, vec2(spawn_x, spawn_y));
+        Entity fish = createPowerUp_Health(renderer, vec2(spawn_x, spawn_y));
         
         if (registry.motions.has(fish)) {
             Motion& motion = registry.motions.get(fish);
+            motion.velocity = { 0.f, FISH_MOVE_SPEED };
+            motion.angle = -M_PI / 2.0f;
+        }
+    }
+}
+
+void SpawningSystem::spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
+    float window_width, float /*window_height*/) {
+    next_fish_spawn -= elapsed_ms * current_speed;
+
+    if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
+        // Reset timer with some randomness
+        next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
+
+        // Create fish spawning from top, moving downward
+        float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
+        float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
+        Entity e = createPowerUp_Shield(renderer, vec2(spawn_x, spawn_y));
+
+        if (registry.motions.has(e)) {
+            Motion& motion = registry.motions.get(e);
             motion.velocity = { 0.f, FISH_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
