@@ -282,23 +282,23 @@ All shell types include synchronized **audio and visual effects**:
 
 
 
-### **Screenshot 1: Advanced Armor & Shell Interaction**
+### **Screenshot 1: Multimodule BOSS **
 
 
 
 
-![M3 Screenshot](doc/screenshots/m3_armor_penetration.png)
+![M3 Screenshot](doc/screenshots/boss_1.png)
 *Shows the updated damage system with penetration, ricochet, and HE splash damage. Enemy armor flashes and plays metallic feedback on impact.*
 
 
 
 
-### **Screenshot 2: Enhanced Enemy AI with Decision Tree**
+### **Screenshot 2: Multimodule BOSS **
 
 
 
 
-![M3 Screenshot](doc/screenshots/m3_ai_behaviour.png)
+![M3 Screenshot](doc/screenshots/boss_1_lose_module.png)
 *Enemy Cruiser transitions between ATTACK → DODGE → RETREAT based on distance, bullet threat, and HP ratio. Demonstrates real-time AI state switching.*
 
 
