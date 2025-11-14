@@ -665,7 +665,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		inv.permanent = !inv.permanent;
 		inv.enabled = inv.permanent;
-
+		inv.timer_ms = 0.f; // reset timer so shader color always starts from same phase
 		if (inv.permanent) {
 			printf("[DEBUG] Permanent Invincible Mode ON\n");
 		}
