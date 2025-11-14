@@ -288,7 +288,9 @@ All shell types include synchronized **audio and visual effects**:
 
 
 ![M3 Screenshot](doc/screenshots/boss_1.png)
-*Shows the updated damage system with penetration, ricochet, and HE splash damage. Enemy armor flashes and plays metallic feedback on impact.*
+*This is the freshly spawned, fully assembled boss.  
+It carries 5 separate weapon modules, each with its own health bar.  
+Damage dealt to a module is partially transferred to the boss’s main body.*
 
 
 
@@ -299,18 +301,21 @@ All shell types include synchronized **audio and visual effects**:
 
 
 ![M3 Screenshot](doc/screenshots/boss_1_lose_module.png)
-*Enemy Cruiser transitions between ATTACK → DODGE → RETREAT based on distance, bullet threat, and HP ratio. Demonstrates real-time AI state switching.*
+*The boss’s modules can be individually destroyed.  
+As more weapon modules are blown up, the boss gradually loses its firepower and becomes easier to handle.
+*
 
 
 
 
-### **Screenshot 3: Optimized Real-time Performance**
+### **Screenshot 3: Multimodule BOSS**
 
 
 
 
-![M3 Screenshot](doc/screenshots/m3_perf_overlay.png)
-*Recent profiling captures show ~60 FPS after the latest optimizations, and we have not noticed stutters under heavy scenes (multiple enemies, shells, explosions).*
+![M3 Screenshot](doc/screenshots/boss_no_module.png)
+*After all modules have been destroyed, the boss is reduced to a helpless target.  
+At this stage, it can barely threaten the player, so we encourage players to focus on dismantling the modules first instead of brute-forcing the boss’s main HP bar.*
 
 
 
