@@ -264,3 +264,115 @@ All shell types include synchronized **audio and visual effects**:
 ---
 
 
+
+
+
+
+
+
+
+
+# **Milestone 3 – Advanced Game Release**
+
+
+
+
+## **Screenshots**
+
+
+
+
+### **Screenshot 1: Advanced Armor & Shell Interaction**
+
+
+
+
+![M3 Screenshot](doc/screenshots/m3_armor_penetration.png)
+*Shows the updated damage system with penetration, ricochet, and HE splash damage. Enemy armor flashes and plays metallic feedback on impact.*
+
+
+
+
+### **Screenshot 2: Enhanced Enemy AI with Decision Tree**
+
+
+
+
+![M3 Screenshot](doc/screenshots/m3_ai_behaviour.png)
+*Enemy Cruiser transitions between ATTACK → DODGE → RETREAT based on distance, bullet threat, and HP ratio. Demonstrates real-time AI state switching.*
+
+
+
+
+### **Screenshot 3: Optimized Real-time Performance**
+
+
+
+
+![M3 Screenshot](doc/screenshots/m3_perf_overlay.png)
+*Recent profiling captures show ~60 FPS after the latest optimizations, and we have not noticed stutters under heavy scenes (multiple enemies, shells, explosions).*
+
+
+
+
+### **Screenshot 4: 5-Minute Non-Repetitive Gameplay Loop**
+
+
+
+
+![M3 Screenshot](doc/screenshots/m3_long_play.png)
+*Shows mid-game where mixed enemy waves, ricochet chains, and utility-scored AI actions kept gameplay varied for 5+ minutes in our playtests.*
+
+
+
+
+---
+
+
+
+
+## **Required Elements**
+
+
+
+
+|    #    | Category                 | Requirement                                    | Implementation in *Space Defender*                                                                                                                                                                                                                |
+| :-----: | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[1]** | **Playability**          | 5 minutes of non-repetitive gameplay           | - Multi-module boss (spawns around score 20): module damage transfers 50% to the boss body (floored value). Four turret modules + one main gun always track (rotate toward) the player. Boss body/modules have no physical pushback (textures can overlap). Touching any boss part instantly kills the player.<br>- HUD improvements: Popup damage/healing for player/enemies. Player low-HP, text turns red. HUD layout is more conspicuous. Health bar for enemies and player. Shell-type icon opacity. Enlarged shell icon indicates the selected ammo.<br>- Mesh & texture updates: redesigned red cruiser mesh/texture and more recognizable power-up textures.<br>- Animation updates: player/cruiser death explosion, boss death mega explosion. Cruiser (not Boss) flashes white once when hit.<br>- Cheats: Key `I` toggles invincible mode for testing purposes (still vulnerable to crush collide with Boss, as expected)<br>- Tutorial: levels for movement, Shell Types switching, AP/HE/bullet mechanics, ricochet mechanics, and armor penetration/block mechanics.<br>- Systems: Dynamic enemy spawning speed (increasing along scores) <br>- Controls: The mouse wheel also switches shell types.
+| **[2]** | **Robustness**           | Memory management                              | - All entities are properly handle by the cleanup system                         |
+| **[3]** | **Robustness**           | Handle all user input                          | - Handles tabbing out of the game, minimize window /reopen window, mouse lost-focus, invalid keys (used keys), and window events safely.<br>- Runtime window resizing unsupported.<br>- No crashes encountered during these tests.      |
+| **[4]** | **Robustness**           | Real-time gameplay                             | -  Broad + narrow phase mesh detection maintains a stable playable FPS with 12+ enemies and 50+ shells in profiling captures.<br>- No noticeable input lag even under stress.                      |
+| **[5]** | **Stability**            | Prior milestone bug fixes | - Fixed ricochet resolution: unexpected shell reflecting direction & shell may go into target mesh BBox.<br>- Improved behavior by disabling enemy shooting when they touch the screen bounds. |
+| **[6]** | **README**               | Completed Milestone 3 section                  | - Includes all Milestone 3 screenshots with descriptions.<br>- Document Required Elements and the Creative Components.                                                           |
+| **[7]** | **Software Engineering** | Updated Test Plan                              | - `/doc/test-plan.pdf`
+| **[8]** | **Reporting**            | Updated bug list                               | - Previously reported bugs are resolved.  <br>- Two new opening issues/bugs from M3.                                                                                             |
+
+
+
+
+---
+
+
+
+
+## **Creative Elements (M3)**
+
+
+
+
+|     #    | Feature                                                    | Level    | Description / Implementation                                                                                                                                                                                                                                                     |
+| :------: | ---------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[12]** | **Advanced AI (Utility-Weighted Decision Layer)**          | Advanced | - Enemy personalities are driven by aggression, fear, and survival parameters.<br>- Each frame, enemies evaluate HP ratio, player distance, and incoming bullet threat, then compute utilities for Attack/Chase/Dodge/Retreat scaled by those parameters.<br>- Different reward values per enemy type yield unique behaviors; utilities aren’t hard-coded so outcomes vary per situation.<br>- EMA smoothing, hysteresis, and injected noise prevent rapid state flipping or purely robotic behavior.<br>- Example: Helldog’s high aggression/low fear keeps it chasing unless surrounded (e.g., 50+ bullets). Cruiser’s higher fear/survival makes it retreat on low HP and dodge nearby bullets.<br>- Final intent comes from the highest utility (after smoothing/noise plus a small decision-tree bias), so behavior isn’t perfectly predictable. |
+| **[17]** | **Precise Collisions**                                     | Advanced | |
+
+
+
+
+
+---
+
+
+
+
+
+
