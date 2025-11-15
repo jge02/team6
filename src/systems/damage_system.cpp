@@ -253,6 +253,55 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		
 			continue;
 		}
+		else if ((registry.deadlys.has(entity) && registry.shields.has(entity_other)) ||
+			(registry.shields.has(entity) && registry.deadlys.has(entity_other))) {
+
+			Entity shield_entity = registry.shields.has(entity) ? entity : entity_other;
+			Entity deadly_entity = registry.deadlys.has(entity) ? entity : entity_other;
+
+			if (!registry.survivables.has(shield_entity) ||
+				!registry.survivables.has(deadly_entity) ||
+				!registry.enemies.has(deadly_entity)) {
+				continue;
+			}
+
+			Survivable& shield_surv = registry.survivables.get(shield_entity);
+			Survivable& enemy_surv = registry.survivables.get(deadly_entity);
+			Enemy& enemy = registry.enemies.get(deadly_entity);
+
+			if (enemy.type == EnemyType::CRUISER ||
+				enemy.type == EnemyType::HELLDOG) {
+
+				int dmg = (int)glm::max(0.f, shield_surv.health);
+
+				if (dmg > 0) {
+					enemy_surv.health -= dmg;
+
+					Shield& shield_comp = registry.shields.get(shield_entity);
+					if (registry.players.has(shield_comp.owner)) {
+						Entity dmg_event_entity;
+						DamageEvent& damage_event = registry.damageEvents.emplace(dmg_event_entity);
+						if (registry.motions.has(deadly_entity)) {
+							damage_event.position = registry.motions.get(deadly_entity).position;
+						}
+						damage_event.amount = dmg;
+					}
+					bool prevent_death_in_tutorial = tutorial_system != nullptr &&
+						tutorial_system->shouldPreventEnemyDeath(deadly_entity, enemy_surv);
+
+					if (enemy_surv.health <= 0 && !prevent_death_in_tutorial) {
+						handle_entity_death(deadly_entity, audio_system, score_system);
+					}
+
+					if (audio_system != nullptr) {
+						audio_system->play_sound("collision_damage");
+					}
+				}
+				registry.remove_all_components_of(shield_entity);
+			}
+
+			continue; 
+		}
 		else {
 			
 			continue; // No relevant collision
