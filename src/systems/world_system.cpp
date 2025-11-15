@@ -320,8 +320,18 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		                                  window_width_px, window_height_px);
 
 		// Process death timers and check for game restart
-		if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) {
-			restart_game();
+		if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) 
+		{
+			while (!registry.motions.entities.empty())
+				registry.remove_all_components_of(registry.motions.entities.back());
+
+			ScreenState& screen = registry.screenStates.components[0];
+			screen.darken_screen_factor = 0;
+
+			this->menu_system->switchToState(GameState::PAUSED);
+			this->menu_system->createGameOverMenu(this->score_system->get_score());
+
+			//restart_game();
 			return true;
 		}
 
@@ -436,6 +446,10 @@ void WorldSystem::clear_gameplay_entities() {
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
 		return;
+	// Ensure the menu renders at full brightness (death fade can leave it dim)
+	if (!registry.screenStates.components.empty()) {
+		registry.screenStates.components[0].darken_screen_factor = 0.f;
+	}
 
 	// stop showing in-game HUD elements
 	if (hud_system)

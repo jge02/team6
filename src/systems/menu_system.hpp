@@ -27,6 +27,10 @@ public:
     
     // Create the main menu UI
     void createMainMenu();
+
+    
+    // Create game over menu
+    void createGameOverMenu(unsigned int score);
     
     // Create tutorial screen
     void createTutorial();
