@@ -282,12 +282,13 @@ All shell types include synchronized **audio and visual effects**:
 
 
 
-### **Screenshot 1: Multimodule BOSS **
+### **Screenshot 1: Multimodule BOSS**
 
 
 
 
 ![M3 Screenshot](doc/screenshots/boss_1.png)
+
 *This is the freshly spawned, fully assembled boss.  
 It carries 5 separate weapon modules, each with its own health bar.  
 Damage dealt to a module is partially transferred to the boss’s main body.*
@@ -295,15 +296,15 @@ Damage dealt to a module is partially transferred to the boss’s main body.*
 
 
 
-### **Screenshot 2: Multimodule BOSS **
+### **Screenshot 2: Multimodule BOSS**
 
 
 
 
 ![M3 Screenshot](doc/screenshots/boss_1_lose_module.png)
+
 *The boss’s modules can be individually destroyed.  
-As more weapon modules are blown up, the boss gradually loses its firepower and becomes easier to handle.
-*
+As more weapon modules are blown up, the boss gradually loses its firepower and becomes easier to handle.*
 
 
 
@@ -314,22 +315,32 @@ As more weapon modules are blown up, the boss gradually loses its firepower and 
 
 
 ![M3 Screenshot](doc/screenshots/boss_no_module.png)
+
 *After all modules have been destroyed, the boss is reduced to a helpless target.  
 At this stage, it can barely threaten the player, so we encourage players to focus on dismantling the modules first instead of brute-forcing the boss’s main HP bar.*
 
 
 
 
-### **Screenshot 4: 5-Minute Non-Repetitive Gameplay Loop**
+### **Screenshot 4: Hitflash**
 
+![M3 Screenshot](doc/screenshots/hitflash.png)
 
+*Whenever an enemy not boss, a short hit-flash effect is applied*
 
+### **Screenshot 5: Health Bar**
 
-![M3 Screenshot](doc/screenshots/m3_long_play.png)
-*Shows mid-game where mixed enemy waves, ricochet chains, and utility-scored AI actions kept gameplay varied for 5+ minutes in our playtests.*
+![M3 Screenshot](doc/screenshots/popup.png)
 
+*Player and enemies has helth bar*
 
+### **Screenshot 6: PopUp**
 
+![M3 Screenshot](doc/screenshots/popup.png)
+
+![M3 Screenshot](doc/screenshots/healing.png)
+
+*pop-ups appear during gameplay*
 
 ---
 
