@@ -450,7 +450,7 @@ void WorldSystem::handle_collisions() {
 						if (registry.survivables.has(entity)) {
 							Survivable& surv = registry.survivables.get(entity);
 							float old_health = surv.health;
-							surv.max_health += 1;
+							surv.max_health += FISH_INCREMENT_MAX_HP;
 							surv.health = std::min(surv.max_health, surv.health + FISH_HEAL_AMOUNT);
 							int heal_amount = (int)std::max(0.f, surv.health - old_health);
 							if (heal_amount > 0) {

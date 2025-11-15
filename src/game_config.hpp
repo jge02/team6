@@ -112,6 +112,7 @@ namespace GameConfig {
     const float FISH_SPAWN_DELAY_MS = 7500.f;
     const float FISH_MOVE_SPEED = 200.f;
     const int FISH_HEAL_AMOUNT = 2;
+    const int FISH_INCREMENT_MAX_HP = 1;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;
