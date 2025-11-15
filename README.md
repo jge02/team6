@@ -379,7 +379,8 @@ At this stage, it can barely threaten the player, so we encourage players to foc
 |     #    | Feature                                                    | Level    | Description / Implementation                                                                                                                                                                                                                                                     |
 | :------: | ---------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **[12]** | **Advanced AI (Utility-Weighted Decision Layer)**          | Advanced | - Enemy personalities are driven by aggression, fear, and survival parameters.<br>- Each frame, enemies evaluate HP ratio, player distance, and incoming bullet threat, then compute utilities for Attack/Chase/Dodge/Retreat scaled by those parameters.<br>- Different reward values per enemy type yield unique behaviors; utilities aren’t hard-coded so outcomes vary per situation.<br>- EMA smoothing, hysteresis, and injected noise prevent rapid state flipping or purely robotic behavior.<br>- Example: Helldog’s high aggression/low fear keeps it chasing unless surrounded (e.g., 50+ bullets). Cruiser’s higher fear/survival makes it retreat on low HP and dodge nearby bullets.<br>- Final intent comes from the highest utility (after smoothing/noise plus a small decision-tree bias), so behavior isn’t perfectly predictable. |
-| **[17]** | **Precise Collisions**                                     | Advanced | |
+| **[17]** | **Precise Collisions**                                     | Advanced | see below description
+|
 
 ---
 
