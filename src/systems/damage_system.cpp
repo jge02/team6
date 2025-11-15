@@ -270,7 +270,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			Enemy& enemy = registry.enemies.get(deadly_entity);
 
 			if (enemy.type == EnemyType::CRUISER ||
-				enemy.type == EnemyType::HELLDOG) {
+				enemy.type == EnemyType::HELLDOG ||
+				enemy.type == EnemyType::BOSS ||
+				enemy.type == EnemyType::BOSS_MODULE) {
 
 				int dmg = (int)glm::max(0.f, shield_surv.health);
 
