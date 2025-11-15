@@ -370,14 +370,104 @@ At this stage, it can barely threaten the player, so we encourage players to foc
 | **[12]** | **Advanced AI (Utility-Weighted Decision Layer)**          | Advanced | - Enemy personalities are driven by aggression, fear, and survival parameters.<br>- Each frame, enemies evaluate HP ratio, player distance, and incoming bullet threat, then compute utilities for Attack/Chase/Dodge/Retreat scaled by those parameters.<br>- Different reward values per enemy type yield unique behaviors; utilities aren’t hard-coded so outcomes vary per situation.<br>- EMA smoothing, hysteresis, and injected noise prevent rapid state flipping or purely robotic behavior.<br>- Example: Helldog’s high aggression/low fear keeps it chasing unless surrounded (e.g., 50+ bullets). Cruiser’s higher fear/survival makes it retreat on low HP and dodge nearby bullets.<br>- Final intent comes from the highest utility (after smoothing/noise plus a small decision-tree bias), so behavior isn’t perfectly predictable. |
 | **[17]** | **Precise Collisions**                                     | Advanced | |
 
+---
 
+## Precise Collision & Collision Physics Resolution Detailed Notes
 
+### Collision Detection Upgrade Overview
 
+The collision detection and resolution has been upgraded to provide **precise, efficient, and physically accurate** collision handling for non-trivial meshes.
+
+- Previous collision detection: `AABB (broad phase) + edge segments intersection (narrow phase)`.
+
+- New precise collision detection: `Spatial Hashing Grid (broad phase) + Separating Axis Theorem for convex-shaped mesh collisions (narrow phase)`.
+
+Note that all *concave* parts of the mesh will be "filled" to approximate as a *convex* shape. <br>
+"You may support only convex meshes (e.g. by approximating all objects with convex proxy polygons)." -- Retrieved from *Detailed Explanation* of *Precise Collisions* in *Suggested Game Features list*.
 
 ---
 
+### Spatial Hashing Grid - (Acceleration Structure)
 
+**Procedure:**
 
+- Divides the game world into a grid of cells (100x100 units)
+- Each entity is placed into cells based on its mesh-generated AABB
+- Only entities with AABB overlapped cells are filtered for further narrow phase collision check
+- Uses hash map for O(1) cell lookups
 
+**Benefits:**
 
+n = number of entities (which are applied mesh-based collision)<br>
+Assuming each mesh project onto the grids takes about a constant C (assume about the same mesh size).
 
+- Original AABB broad phase time complexity: O(n²). (Check possible collision for each pair of entities)
+- Spatial Hashing Grid broad phase time complexity: O(n). (Project a mesh-generated AABB onto the grids: O(1), for n entities: O(n). Check an entity's AABB have some overlap with others': O(1), for n entities: O(n).)
+
+---
+
+### Separating Axis Theorem (SAT) - (Convex-Shaped Mesh Collision Handling)
+
+#### SAT Theorem
+
+> Two convex shapes collide if and only if no axis (edge normals) exists where the 2 polygon projections don't overlap.
+
+*Defination of Polygons' Axis-Separable*:<br>
+
+```[]
+Two convex shapes A and B are separated ⟺
+∃ axis L such that: proj_L(A) ∩ proj_L(B) = ∅
+
+Potential separating axes: all mesh edge normals from those 2 entity meshes.
+```
+
+**Procedure:**
+
+- Tests all edge normals as potential separating axes
+- Projects both polygons onto each axis
+- Detects overlaps and computes Minimum Translation Vector (MTV)
+- For MTV: Direction is along the minimum overlaping axis (collision edge's normal); Scalar is the overlapping depth on that axis.
+
+```[]
+For each edge normal from both polygons:
+  1. Project both polygons onto the axis
+  2. Check if projections overlap
+  3. Track minimum overlap (for MTV)
+If exists one axis can separate the 2 shapes -> no collision
+If all axes show overlap -> collision detected
+```
+
+---
+
+### Collision Physics Resolution (impulsion)
+
+Apply impulsion to separate objects and change velocities.
+
+**Equations:**
+
+`j = -(1 + e) * v_rel · n / (1/m1 + 1/m2)`<br>
+`Δv = j * n / m`
+
+Where:
+
+- `j` = impulse magnitude
+- `e` = restitution (bounciness) coef
+- `v_rel` = relative velocity
+- `n` = collision normal
+- `m1, m2` = masses
+
+---
+
+### Consequences
+
+- Fixed bug: Ricochet Resolution
+  1. Unexpected shell reflecting direction (bad normal). Solution: MTV as reflection normal.
+  2. Shell may go into target mesh BBox (tunneling). Solution: SAT uses polygon projection overlapping to detect collisions, thus also deals with the containment case. After collision detected, the impulse-based physics resolution is conducted to push the colliders to separate.
+- Realistic Collision Physics Resolution, no texture overlapping if collision physics applied (e.g., enabled: collisions among Cruisers & Helldogs & Player; disabled: among Boss Modules & Boss Body).
+
+### Why do not enable Continuous Collision Detection (CCD) ?
+
+CCD is for preventing the tunneling effect for fast-moving small object collisions.<br>
+Our new solution do not have this tunneling issue any more (due to SAT), and the CCD is computationally heavy (In a tunneling frame: find the impact time using binary search, multiple timestamp interpolates within a frame). So there is no reason to enable this computationally heavy CCD since there is no tunneling issue.
+
+References: [Separating Axis Theorem](https://dyn4j.org/2010/01/sat/)
