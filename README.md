@@ -350,7 +350,7 @@ At this stage, it can barely threaten the player, so we encourage players to foc
 | **[5]** | **Stability**            | Prior milestone bug fixes | - Fixed ricochet resolution: unexpected shell reflecting direction & shell may go into target mesh BBox.<br>- Improved behavior by disabling enemy shooting when they touch the screen bounds. |
 | **[6]** | **README**               | Completed Milestone 3 section                  | - Includes all Milestone 3 screenshots with descriptions.<br>- Document Required Elements and the Creative Components.                                                           |
 | **[7]** | **Software Engineering** | Updated Test Plan                              | - `/doc/test-plan.pdf`
-| **[8]** | **Reporting**            | Updated bug list                               | - Previously reported bugs are resolved.  <br>- Two new opening issues/bugs from M3.                                                                                             |
+| **[8]** | **Reporting**            | Updated bug list                               | - Previously reported bugs are resolved.  <br>- New opening issues/bugs from M3.                                                                                             |
 
 
 
