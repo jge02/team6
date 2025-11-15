@@ -264,3 +264,232 @@ All shell types include synchronized **audio and visual effects**:
 ---
 
 
+
+
+
+
+
+
+
+
+# **Milestone 3 – Advanced Game Release**
+
+
+
+
+## **Screenshots**
+
+
+
+
+### **Screenshot 1: Multimodule BOSS**
+
+
+
+
+![M3 Screenshot](doc/screenshots/boss_1.png)
+
+*This is the freshly spawned, fully assembled boss.  
+It carries 5 separate weapon modules, each with its own health bar.  
+Damage dealt to a module is partially transferred to the boss’s main body.*
+
+
+
+
+### **Screenshot 2: Multimodule BOSS**
+
+
+
+
+![M3 Screenshot](doc/screenshots/boss_1_lose_module.png)
+
+*The boss’s modules can be individually destroyed.  
+As more weapon modules are blown up, the boss gradually loses its firepower and becomes easier to handle.*
+
+
+
+
+### **Screenshot 3: Multimodule BOSS**
+
+
+
+
+![M3 Screenshot](doc/screenshots/boss_no_module.png)
+
+*After all modules have been destroyed, the boss is reduced to a helpless target.  
+At this stage, it can barely threaten the player, so we encourage players to focus on dismantling the modules first instead of brute-forcing the boss’s main HP bar.*
+
+
+
+
+### **Screenshot 4: Hitflash**
+
+![M3 Screenshot](doc/screenshots/hitflash.png)
+
+*Whenever an enemy not boss, a short hit-flash effect is applied*
+
+### **Screenshot 5: Health Bar**
+
+![M3 Screenshot](doc/screenshots/popup.png)
+
+*Player and enemies has helth bar*
+
+### **Screenshot 6: PopUp**
+
+![M3 Screenshot](doc/screenshots/popup.png)
+
+![M3 Screenshot](doc/screenshots/healing.png)
+
+*pop-ups appear during gameplay*
+
+### **Screenshot 7: Damaged Textures**
+
+![M3 Screenshot](doc/screenshots/cruiser.png)
+
+![M3 Screenshot](doc/screenshots/cruiser_1.png)
+
+![M3 Screenshot](doc/screenshots/helldog.png)
+
+*When enemies take enough damage, their textures switch to a damaged variant.*
+
+---
+
+
+
+
+## **Required Elements**
+
+
+
+
+|    #    | Category                 | Requirement                                    | Implementation in *Space Defender*                                                                                                                                                                                                                |
+| :-----: | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[1]** | **Playability**          | 5 minutes of non-repetitive gameplay           | - Multi-module boss (spawns around score 20): module damage transfers 50% to the boss body (floored value). Four turret modules + one main gun always track (rotate toward) the player. Boss body/modules have no physical pushback (textures can overlap). Touching any boss part instantly kills the player.<br>- HUD improvements: Popup damage/healing for player/enemies. Player low-HP, text turns red. HUD layout is more conspicuous. Health bar for enemies and player. Shell-type icon opacity. Enlarged shell icon indicates the selected ammo.<br>- Mesh & texture updates: redesigned red cruiser mesh/texture and more recognizable power-up textures.<br>- Animation updates: player/cruiser death explosion, boss death mega explosion. Cruiser (not Boss) flashes white once when hit.<br>- Cheats: Key `I` toggles invincible mode for testing purposes (still vulnerable to crush collide with Boss, as expected)<br>- Tutorial: levels for movement, Shell Types switching, AP/HE/bullet mechanics, ricochet mechanics, and armor penetration/block mechanics.<br>- Systems: Dynamic enemy spawning speed (increasing along scores) <br>- Controls: The mouse wheel also switches shell types.<br>- Shield: shields also apply armor mechanics. A shield can block shells, but its durability/health will decrease when got hit by shells (if ricochet, no damage). When a shield collides with an enemy (including Boss), the shield will immediately disappear and it will use the shield's remaining health as damage deal to the colliding enemy.<br>- Damaged Texture: When enemies take enough damage, their textures switch to a damaged variant.
+| **[2]** | **Robustness**           | Memory management                              | - All entities are properly handle by the cleanup system                         |
+| **[3]** | **Robustness**           | Handle all user input                          | - Handles tabbing out of the game, minimize window /reopen window, mouse lost-focus, invalid keys (used keys), and window events safely.<br>- Runtime window resizing unsupported.<br>- No crashes encountered during these tests.      |
+| **[4]** | **Robustness**           | Real-time gameplay                             | -  Broad + narrow phase mesh detection maintains a stable playable FPS with 12+ enemies and 50+ shells in profiling captures.<br>- No noticeable input lag even under stress.                      |
+| **[5]** | **Stability**            | Prior milestone bug fixes | - Fixed ricochet resolution: unexpected shell reflecting direction & shell may go into target mesh BBox.<br>- Improved behavior by disabling enemy shooting when they touch the screen bounds. |
+| **[6]** | **README**               | Completed Milestone 3 section                  | - Includes all Milestone 3 screenshots with descriptions.<br>- Document Required Elements and the Creative Components.                                                           |
+| **[7]** | **Software Engineering** | Updated Test Plan                              | - `/doc/test-plan.pdf`
+| **[8]** | **Reporting**            | Updated bug list                               | - Previously reported bugs are resolved.  <br>- New opening issues/bugs from M3.                                                                                             |
+
+
+
+
+---
+
+
+
+
+## **Creative Elements (M3)**
+
+
+
+
+|     #    | Feature                                                    | Level    | Description / Implementation                                                                                                                                                                                                                                                     |
+| :------: | ---------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[15]** | **Advanced AI (Utility-Weighted Decision Layer)**          | Advanced | - Enemy personalities are driven by aggression, fear, and survival parameters.<br>- Each frame, enemies evaluate HP ratio, player distance, and incoming bullet threat, then compute utilities for Attack/Chase/Dodge/Retreat scaled by those parameters.<br>- Different reward values per enemy type yield unique behaviors; utilities aren’t hard-coded so outcomes vary per situation.<br>- EMA smoothing, hysteresis, and injected noise prevent rapid state flipping or purely robotic behavior.<br>- Example: Helldog’s high aggression/low fear keeps it chasing unless surrounded (e.g., 50+ bullets). Cruiser’s higher fear/survival makes it retreat on low HP and dodge nearby bullets.<br>- Final intent comes from the highest utility (after smoothing/noise plus a small decision-tree bias), so behavior isn’t perfectly predictable.|
+| **[10]** | **Precise Collisions**                                     | Advanced | see below description
+|
+
+---
+
+## Precise Collision & Collision Physics Resolution Detailed Notes
+
+### Collision Detection Upgrade Overview
+
+The collision detection and resolution has been upgraded to provide **precise, efficient, and physically accurate** collision handling for non-trivial meshes.
+
+- Previous collision detection: `AABB (broad phase) + edge segments intersection (narrow phase)`.
+
+- New precise collision detection: `Spatial Hashing Grid (broad phase) + Separating Axis Theorem for convex-shaped mesh collisions (narrow phase)`.
+
+Note that all *concave* parts of the mesh will be "filled" to approximate as a *convex* shape. <br>
+"You may support only convex meshes (e.g. by approximating all objects with convex proxy polygons)." -- Retrieved from *Detailed Explanation* of *Precise Collisions* in *Suggested Game Features list*.
+
+---
+
+### Spatial Hashing Grid - (Acceleration Structure)
+
+**Procedure:**
+
+- Divides the game world into a grid of cells (100x100 units)
+- Each entity is placed into cells based on its mesh-generated AABB
+- Only entities with AABB overlapped cells are filtered for further narrow phase collision check
+- Uses hash map for O(1) cell lookups
+
+**Benefits:**
+
+n = number of entities (which are applied mesh-based collision)<br>
+Assuming each mesh project onto the grids takes about a constant C (assume about the same mesh size).
+
+- Original AABB broad phase time complexity: O(n²). (Check possible collision for each pair of entities)
+- Spatial Hashing Grid broad phase time complexity: O(n). (Project a mesh-generated AABB onto the grids: O(1), for n entities: O(n). Check an entity's AABB have some overlap with others': O(1), for n entities: O(n).)
+
+---
+
+### Separating Axis Theorem (SAT) - (Convex-Shaped Mesh Collision Handling)
+
+#### SAT Theorem
+
+> Two convex shapes collide if and only if no axis (edge normals) exists where the 2 polygon projections don't overlap.
+
+*Defination of Polygons' Axis-Separable*:<br>
+
+```[]
+Two convex shapes A and B are separated ⟺
+∃ axis L such that: proj_L(A) ∩ proj_L(B) = ∅
+
+Potential separating axes: all mesh edge normals from those 2 entity meshes.
+```
+
+**Procedure:**
+
+- Tests all edge normals as potential separating axes
+- Projects both polygons onto each axis
+- Detects overlaps and computes Minimum Translation Vector (MTV)
+- For MTV: Direction is along the minimum overlaping axis (collision edge's normal); Scalar is the overlapping depth on that axis.
+
+```[]
+For each edge normal from both polygons:
+  1. Project both polygons onto the axis
+  2. Check if projections overlap
+  3. Track minimum overlap (for MTV)
+If exists one axis can separate the 2 shapes -> no collision
+If all axes show overlap -> collision detected
+```
+
+---
+
+### Collision Physics Resolution (impulsion)
+
+Apply impulsion to separate objects and change velocities.
+
+**Equations:**
+
+`j = -(1 + e) * v_rel · n / (1/m1 + 1/m2)`<br>
+`Δv = j * n / m`
+
+Where:
+
+- `j` = impulse magnitude
+- `e` = restitution (bounciness) coef
+- `v_rel` = relative velocity
+- `n` = collision normal
+- `m1, m2` = masses
+
+---
+
+### Consequences
+
+- Fixed bug: Ricochet Resolution
+  1. Unexpected shell reflecting direction (bad normal). Solution: MTV as reflection normal.
+  2. Shell may go into target mesh BBox (tunneling). Solution: SAT uses polygon projection overlapping to detect collisions, thus also deals with the containment case. After collision detected, the impulse-based physics resolution is conducted to push the colliders to separate.
+- Realistic Collision Physics Resolution, no texture overlapping if collision physics applied (e.g., enabled: collisions among Cruisers & Helldogs & Player; disabled: among Boss Modules & Boss Body).
+
+### Why do not enable Continuous Collision Detection (CCD) ?
+
+CCD is for preventing the tunneling effect for fast-moving small object collisions.<br>
+Our new solution do not have this tunneling issue any more (due to SAT), and the CCD is computationally heavy (In a tunneling frame: find the impact time using binary search, multiple timestamp interpolates within a frame). So there is no reason to enable this computationally heavy CCD since there is no tunneling issue.
+
+References: [Separating Axis Theorem](https://dyn4j.org/2010/01/sat/)
