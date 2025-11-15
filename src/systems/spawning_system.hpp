@@ -29,6 +29,8 @@ private:
                     float window_width, float window_height);
     void spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
                          float window_width, float window_height);
+    void spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
+        float window_width, float window_height);
 
     // Boss
     void spawn_boss(RenderSystem* renderer, float window_width);

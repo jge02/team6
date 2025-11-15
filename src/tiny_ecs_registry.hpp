@@ -57,6 +57,7 @@ public:
 	ComponentContainer<DestroyOnAnimEnd> destroyOnAnimEnd;
 	ComponentContainer<SpawnedExplosion> spawnedExplosion;
 	ComponentContainer<HealthBar> healthBars;
+	ComponentContainer<Shield> shields;
 
 
 	// constructor that adds all containers for looping over them
@@ -109,6 +110,7 @@ public:
 		registry_list.push_back(&destroyOnAnimEnd);
 		registry_list.push_back(&spawnedExplosion);
 		registry_list.push_back(&healthBars);
+		registry_list.push_back(&shields);
 	}
 
 	void clear_all_components() {

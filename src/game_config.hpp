@@ -40,6 +40,7 @@ namespace GameConfig {
     const float PLAYER_DEATH_SINK_SPEED = 100.f;
     const float PLAYER_1_WIDTH = 150.f;  
     const float PLAYER_1_HEIGHT = 100.f;
+    const float PLAYER_SHIELD_CAPACITY = 6.f; 
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
@@ -85,7 +86,7 @@ namespace GameConfig {
     const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_HEIGHT/2 };
 
 	// --- Helldog Config ---
-    const int HELLDOG_MAX_HEALTH = 1;
+    const int HELLDOG_MAX_HEALTH = 2;
     const int HELLDOG_IMPACT_DAMAGE = 1;
     const float HELLDOG_SPAWN_DELAY_MS = 2000.f;
 	const float HELLDOG_MOVE_SPEED = 280.f;
@@ -110,7 +111,8 @@ namespace GameConfig {
     const size_t MAX_NUM_FISH = 5;
     const float FISH_SPAWN_DELAY_MS = 7500.f;
     const float FISH_MOVE_SPEED = 200.f;
-    const int FISH_HEAL_AMOUNT = 1;
+    const int FISH_HEAL_AMOUNT = 2;
+    const int FISH_INCREMENT_MAX_HP = 1;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;

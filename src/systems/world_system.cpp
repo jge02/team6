@@ -477,6 +477,7 @@ void WorldSystem::handle_collisions() {
 						if (registry.survivables.has(entity)) {
 							Survivable& surv = registry.survivables.get(entity);
 							float old_health = surv.health;
+							surv.max_health += FISH_INCREMENT_MAX_HP;
 							surv.health = std::min(surv.max_health, surv.health + FISH_HEAL_AMOUNT);
 							int heal_amount = (int)std::max(0.f, surv.health - old_health);
 							if (heal_amount > 0) {
@@ -497,6 +498,29 @@ void WorldSystem::handle_collisions() {
 							printf("[PowerUp] Player damage boosted * 1.2\n");
 						}
 					}
+					else if (pu.type == PowerUpType::SHIELD) {
+						Entity player_entity = entity; 
+
+						Entity existing_shield = Entity();
+						for (uint j = 0; j < registry.shields.size(); ++j) {
+							if (registry.shields.components[j].owner == player_entity) {
+								existing_shield = registry.shields.entities[j];
+								break;
+							}
+						}
+
+						if (existing_shield != Entity() && registry.survivables.has(existing_shield)) {
+							Survivable& surv = registry.survivables.get(existing_shield);
+							surv.max_health = GameConfig::PLAYER_SHIELD_CAPACITY;
+							surv.health = GameConfig::PLAYER_SHIELD_CAPACITY;
+						}
+						else {
+							createShield(renderer, player_entity);
+						}
+
+						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
+					}
+
 					else if (pu.type == PowerUpType::NUKE) {
 						std::vector<Entity> enemies_to_remove = registry.deadlys.entities;
 						for (Entity e : enemies_to_remove) {
@@ -550,6 +574,29 @@ void WorldSystem::handle_collisions() {
 							printf("[PowerUp] Player damage boosted * 1.2\n");
 						}
 					}
+					else if (pu.type == PowerUpType::SHIELD) {
+						Entity player_entity = entity_other;
+
+						Entity existing_shield = Entity();
+						for (uint j = 0; j < registry.shields.size(); ++j) {
+							if (registry.shields.components[j].owner == player_entity) {
+								existing_shield = registry.shields.entities[j];
+								break;
+							}
+						}
+
+						if (existing_shield != Entity() && registry.survivables.has(existing_shield)) {
+							Survivable& surv = registry.survivables.get(existing_shield);
+							surv.max_health = GameConfig::PLAYER_SHIELD_CAPACITY;
+							surv.health = GameConfig::PLAYER_SHIELD_CAPACITY;
+						}
+						else {
+							createShield(renderer, player_entity);
+						}
+
+						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
+					}
+
 					else if (pu.type == PowerUpType::NUKE) {
 						std::vector<Entity> enemies_to_remove = registry.deadlys.entities;
 						for (Entity e : enemies_to_remove) {

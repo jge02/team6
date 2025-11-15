@@ -15,7 +15,7 @@ const float CRUISER_BB_HEIGHT  = 0.6f * 202.f;	// 870
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // the prey
-Entity createFish(RenderSystem* renderer, vec2 position);
+Entity createPowerUp_Health(RenderSystem* renderer, vec2 position);
 
 // the enemy
 Entity createCruiser(RenderSystem* renderer, vec2 position);
@@ -56,3 +56,9 @@ Entity createExplosion_2(RenderSystem* renderer, vec2 pos);
 
 // a explosure effect (big)
 Entity createExplosion_3(RenderSystem* renderer, vec2 pos);
+
+// a powerUp (shield)
+Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position);
+
+// a shield
+Entity createShield(RenderSystem* renderer, Entity parent);
