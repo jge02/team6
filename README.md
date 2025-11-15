@@ -352,6 +352,16 @@ At this stage, it can barely threaten the player, so we encourage players to foc
 
 *When enemies take enough damage, their textures switch to a damaged variant.*
 
+### **Screenshot 8: Shield Power-Up**
+
+![M3 Screenshot](doc/screenshots/shield.png)
+
+![M3 Screenshot](doc/screenshots/shield_1.png)
+
+![M3 Screenshot](doc/screenshots/shield_2.png)
+
+*a new type of powerUp "shield"*
+
 ---
 
 
