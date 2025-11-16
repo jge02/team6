@@ -198,6 +198,14 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to load shoot sound\n");
 		return nullptr;
 	}
+	if (!audio_system->load_sound("shield_enable", audio_path("shield_enable.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
+	if (!audio_system->load_sound("shield_break", audio_path("shield_break.wav"))) {
+		fprintf(stderr, "Failed to load shoot sound\n");
+		return nullptr;
+	}
 
 	
 	score_system = new ScoreSystem(window);
@@ -291,7 +299,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				vec3 v1_local = vec3(edge.vertices.second, 1.f);
 				vec3 v0_world = transform.mat * v0_local;
 				vec3 v1_world = transform.mat * v1_local;
-									
+								
 				// Calculate line position, angle and scale
 					vec2 line_start = vec2(v0_world.x, v0_world.y);
 					vec2 line_end = vec2(v1_world.x, v1_world.y);
@@ -532,6 +540,7 @@ void WorldSystem::handle_collisions() {
 							createShield(renderer, player_entity);
 						}
 
+						audio_system->play_sound("shield_enable");
 						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
 					}
 
@@ -608,6 +617,7 @@ void WorldSystem::handle_collisions() {
 							createShield(renderer, player_entity);
 						}
 
+						audio_system->play_sound("shield_enable");
 						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
 					}
 
