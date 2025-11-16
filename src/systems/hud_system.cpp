@@ -203,7 +203,9 @@ void HUDSystem::update_player_health_display(Entity player) {
     // clamp health >= 0
     int display_health = static_cast<int>(std::max(0.f, survivable.health));
     int display_max_health = static_cast<int>(survivable.max_health);
-	vec3 HP_font_color = (survivable.health <= SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD * PLAYER_MAX_HEALTH) ? SMART_PLAYER_HP_LABEL_COLOR_LOW_HP : SMART_PLAYER_HP_LABEL_COLOR_NORMAL;
+	vec3 HP_font_color = (survivable.health <= SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD * PLAYER_MAX_HEALTH
+        || survivable.health <= SMART_PLAYER_HP_LOW_HP_ABSOLUTE_THRESHOLD) ? 
+        SMART_PLAYER_HP_LABEL_COLOR_LOW_HP : SMART_PLAYER_HP_LABEL_COLOR_NORMAL;
 
     smart_player_health_display = create_text(
         std::to_string(display_health) + "/" + std::to_string(display_max_health),
