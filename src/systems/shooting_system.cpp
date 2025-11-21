@@ -135,30 +135,28 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
 
 void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, RenderSystem* renderer) {
     cruiser_shoot_timer_ms -= elapsed_ms;
-    if (cruiser_shoot_timer_ms > 0.f) {
-        return;
-    }
+    bool cruisers_can_shoot = (cruiser_shoot_timer_ms <= 0.f);
 
     // Fire one shell from each cruiser towards the player
     for (uint i = 0; i < registry.deadlys.entities.size(); i++) {
-        Entity cruiser = registry.deadlys.entities[i];
+        Entity entity = registry.deadlys.entities[i];
 
         // Skip shells
-        if (registry.shells.has(cruiser)) {
+        if (registry.shells.has(entity)) {
             continue;
         }
-        if (!registry.motions.has(cruiser)) {
+        if (!registry.motions.has(entity)) {
             continue;
         }
 
-        // Check if this cruiser has a gun point component
-        if (!registry.gunPoints.has(cruiser)) {
+        // Check if this entity has a gun point component
+        if (!registry.gunPoints.has(entity)) {
             continue;
         }
 
         // Check if enemy's AABB is touching any screen bounds - disable shooting if so
-        if (registry.aabb.has(cruiser)) {
-            const AxisAlignedBoundingBox& enemy_aabb = registry.aabb.get(cruiser);
+        if (registry.aabb.has(entity)) {
+            const AxisAlignedBoundingBox& enemy_aabb = registry.aabb.get(entity);
             
             bool touching_left = enemy_aabb.min.x <= 0.f;
             bool touching_right = enemy_aabb.max.x >= window_width_px;
@@ -170,13 +168,39 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
             }
         }
 
-        Motion& cruiser_motion = registry.motions.get(cruiser);
-        GunPoint& gunPoint = registry.gunPoints.get(cruiser);
+        // Determine if this is a boss turret
+        bool is_boss_turret = false;
+        if (registry.bossmodules.has(entity)) {
+            if (registry.bossmodules.get(entity).type == BossModuleType::Turret) {
+                is_boss_turret = true;
+            }
+        }
+
+        bool should_shoot = false;
+
+        if (is_boss_turret) {
+            if (registry.weapons.has(entity)) {
+                Weapon& weapon = registry.weapons.get(entity);
+                weapon.firing_cooldown_ms -= elapsed_ms;
+                if (weapon.firing_cooldown_ms <= 0.f) {
+                    should_shoot = true;
+                }
+            }
+        } else {
+            if (cruisers_can_shoot) {
+                should_shoot = true;
+            }
+        }
+
+        if (!should_shoot) continue;
+
+        Motion& enemy_motion = registry.motions.get(entity);
+        GunPoint& gunPoint = registry.gunPoints.get(entity);
 
         // Calculate gun point world position
-        vec2 gun_world_pos = calculate_gun_world_position(cruiser_motion, gunPoint);
+        vec2 gun_world_pos = calculate_gun_world_position(enemy_motion, gunPoint);
 
-        // Direction from cruiser gun point to player
+        // Direction from enemy gun point to player
         if (!registry.motions.has(player)) {
             continue;
         }
@@ -190,20 +214,30 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
 
             // Get/Create weapon component for enemy
             Weapon weapon;
-            if (registry.weapons.has(cruiser)) {
-                weapon = registry.weapons.get(cruiser);
+            if (registry.weapons.has(entity)) {
+                weapon = registry.weapons.get(entity);
             } else {
                 weapon = WeaponPrototypes::create_weapon(ENEMY_DEFAULT_SHELL_TYPE);
-                registry.weapons.emplace(cruiser, weapon);
+                registry.weapons.emplace(entity, weapon);
             }
 
-            Entity shell = shoot_shell(cruiser, gun_world_pos, direction, weapon, ENEMY_SHOOT_SPREAD_DEG, renderer);
+            Entity shell = shoot_shell(entity, gun_world_pos, direction, weapon, ENEMY_SHOOT_SPREAD_DEG, renderer);
 
            //  Mark enemy shells as deadly to the player
             registry.deadlys.emplace(shell);
+
+            // Reset cooldown
+            if (is_boss_turret) {
+                // Boss turret cooldown: rand [250, 1000] ms
+                float random_cooldown = 250.f + (uniform_dist(*rng) * 750.f);
+                registry.weapons.get(entity).firing_cooldown_ms = random_cooldown;
+            }
         }
     }
-    cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
+
+    if (cruisers_can_shoot) {
+        cruiser_shoot_timer_ms = CRUISER_FIRING_COOLDOWN_MS;
+    }
 }
 
 Entity ShootingSystem::shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 direction,
