@@ -27,6 +27,7 @@ HUDSystem::HUDSystem()
     , shell_icon_bullet(Entity())
     , accumulated_enemy_hp_time(0.f)
 	, popup(Entity())
+    , drifting_text(Entity())
 {
 }
 
@@ -50,6 +51,46 @@ void HUDSystem::update(float elapsed_ms, Entity player, ScoreSystem* score_syste
     update_enemy_hp_labels(elapsed_ms);
     process_popup_events();
     update_popups(elapsed_ms);
+
+    // Update Drifting Text
+    if (registry.driftings.has(player))
+    {
+        if (!registry.motions.has(drifting_text))
+        {
+            // Create text if not exists
+            drifting_text = create_text("DRIFTING",
+                                        vec2(WINDOW_WIDTH_PX / 2.f, WINDOW_HEIGHT_PX - 100.f),
+                                        1.5f, vec3(1.f, 1.f, 1.f), true);
+        }
+
+        // Blink effect
+        drifting_text_timer += elapsed_ms;
+        if (drifting_text_timer > 200.f) // Color switch time, ms
+        { 
+            drifting_text_timer = 0.f;
+            if (registry.texts.has(drifting_text))
+            {
+                Text &text = registry.texts.get(drifting_text);
+                // Toggle between colors
+                if (text.color.y > 0.5f)    // Currently White? (partial check)
+                {
+                    text.color = vec3(1.f, 0.2f, 0.2f); // Reddish
+                }
+                else
+                {
+                    text.color = vec3(1.f, 1.f, 1.f); // White
+                }
+            }
+        }
+    }
+    else
+    {
+        if (registry.motions.has(drifting_text))
+        {
+            registry.remove_all_components_of(drifting_text);
+            drifting_text = Entity();
+        }
+    }
 }
 void HUDSystem::initialize_icon(RenderSystem* renderer, Entity player, ScoreSystem* score_system) {
     // ========= shell icon (picture) =========
@@ -153,6 +194,7 @@ void HUDSystem::clear_all() {
     registry.remove_all_components_of(shell_icon_bullet);
 
     registry.remove_all_components_of(popup);
+    registry.remove_all_components_of(drifting_text);
 
     dumb_fps_display = smart_fps_display = Entity();
     dumb_player_health_display = smart_player_health_display = Entity();
@@ -160,6 +202,7 @@ void HUDSystem::clear_all() {
 
     shell_icon_ap = shell_icon_he = shell_icon_bullet = Entity();
 	popup = Entity();
+    drifting_text = Entity();
 }
 
 // ========== Private Helpers ==========

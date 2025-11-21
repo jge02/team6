@@ -58,6 +58,7 @@ public:
 	ComponentContainer<SpawnedExplosion> spawnedExplosion;
 	ComponentContainer<HealthBar> healthBars;
 	ComponentContainer<Shield> shields;
+	ComponentContainer<Drifting> driftings;
 
 
 	// constructor that adds all containers for looping over them
@@ -111,6 +112,7 @@ public:
 		registry_list.push_back(&spawnedExplosion);
 		registry_list.push_back(&healthBars);
 		registry_list.push_back(&shields);
+		registry_list.push_back(&driftings);
 	}
 
 	void clear_all_components() {

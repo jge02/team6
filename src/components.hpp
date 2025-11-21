@@ -455,6 +455,10 @@ struct DamagePopup {
 
 struct DestroyOnAnimEnd {};
 
+struct Drifting {
+	float original_drag = 10000.f;
+};
+
 struct SpawnedExplosion {};
 
 
