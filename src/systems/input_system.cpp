@@ -51,6 +51,7 @@ InputSystem::KeyState InputSystem::get_movement_keys() const {
     state.down = is_key_down(GLFW_KEY_S) || is_key_down(GLFW_KEY_DOWN);
     state.left = is_key_down(GLFW_KEY_A) || is_key_down(GLFW_KEY_LEFT);
     state.right = is_key_down(GLFW_KEY_D) || is_key_down(GLFW_KEY_RIGHT);
+    state.space = is_key_down(GLFW_KEY_SPACE);
     state.toggle_fps_display = is_key_down(GLFW_KEY_F);
     return state;
 }

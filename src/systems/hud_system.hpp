@@ -101,4 +101,8 @@ private:
     // === Damage Popups ===
     float damage_popup_rise_speed = -50.f;
     Entity popup;
+
+    // === Drifting Text ===
+    Entity drifting_text;
+    float drifting_text_timer = 0.f;
 };

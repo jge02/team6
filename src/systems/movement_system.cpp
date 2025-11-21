@@ -49,14 +49,44 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
 
     float magnitude = length(input_vel_dir);
     if (magnitude > 0.f)
-    {
         input_vel_dir /= magnitude; // normalize
-        motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
-    }
-    else
-    {
-        // Apply drag when no input
+
+    // Handle Drift Mode
+    if (key_states.space) {
+        // Enter Drift Mode
+        if (!registry.driftings.has(player)) {
+            Drifting& drift = registry.driftings.emplace(player);
+            drift.original_drag = motion.drag_coef;
+            motion.drag_coef = PLAYER_DRAG_COEF_ADVANCED; // Low drifting drag
+        }
+
+        // Apply acceleration
+        float elapsed_sec = elapsed_ms / 1000.f;
+        if (magnitude > 0.f) {
+            motion.velocity += input_vel_dir * PLAYER_DRIFT_ACCELERATION * elapsed_sec;
+        }
+        
+        // Apply drag
         apply_drag(motion, elapsed_ms);
+    } 
+    else {
+        // Exit Drift Mode
+        if (registry.driftings.has(player)) {
+            Drifting& drift = registry.driftings.get(player);
+            motion.drag_coef = drift.original_drag;
+            registry.driftings.remove(player);
+        }
+
+        // Basic Movement Logic
+        if (magnitude > 0.f)
+        {
+            motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
+        }
+        else
+        {
+            // Apply drag when no input
+            apply_drag(motion, elapsed_ms);
+        }
     }
 
     // Enforce boundary constraints
