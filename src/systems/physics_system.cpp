@@ -29,29 +29,13 @@ struct SpatialHash {
 		grid.clear();
 	}
 	
-	// Insert entity into spatial hash based on its mesh vertices (more precise than AABB)
-	void insert(Entity entity, const Motion& motion, const MeshBoundingBox& meshBB) {
-		int min_x = std::numeric_limits<int>::max();
-		int min_y = std::numeric_limits<int>::max();
-		int max_x = std::numeric_limits<int>::lowest();
-		int max_y = std::numeric_limits<int>::lowest();
+	// Insert entity into spatial hash based on AABB
+	void insert(Entity entity, const AxisAlignedBoundingBox& aabb) {
+		int min_x, min_y, max_x, max_y;
+		get_cell(aabb.min, min_x, min_y);
+		get_cell(aabb.max, max_x, max_y);
 		
-		// Transform all mesh vertices to world space and find cell bounds
-		for (const Edge& edge : meshBB.edges) {
-			vec2 v0_world = transformPoint2D(edge.vertices.first, motion);
-			vec2 v1_world = transformPoint2D(edge.vertices.second, motion);
-			
-			int cell_x0, cell_y0, cell_x1, cell_y1;
-			get_cell(v0_world, cell_x0, cell_y0);
-			get_cell(v1_world, cell_x1, cell_y1);
-			
-			min_x = std::min(min_x, std::min(cell_x0, cell_x1));
-			min_y = std::min(min_y, std::min(cell_y0, cell_y1));
-			max_x = std::max(max_x, std::max(cell_x0, cell_x1));
-			max_y = std::max(max_y, std::max(cell_y0, cell_y1));
-		}
-		
-		// Insert into all cells that the mesh overlaps
+		// Insert into all cells that the AABB overlaps
 		for (int x = min_x; x <= max_x; ++x) {
 			for (int y = min_y; y <= max_y; ++y) {
 				int64_t key = hash_coords(x, y);
@@ -535,8 +519,10 @@ void PhysicsSystem::step(float elapsed_ms)
 			const MeshBoundingBox& meshBB = registry.meshBoundingBoxes.get(entity);
 			updateAABBFromMesh(entity, motion, meshBB);
 			
-			// Insert into spatial hash using mesh vertices directly
-			spatial_hash.insert(entity, motion, meshBB);
+			// Insert into spatial hash using AABB
+			if (registry.aabb.has(entity)) {
+				spatial_hash.insert(entity, registry.aabb.get(entity));
+			}
 		}
 	}
 
@@ -575,6 +561,22 @@ void PhysicsSystem::step(float elapsed_ms)
 			if (!registry.motions.has(entity_j)) {
 				continue;
 			}
+
+			// !!! Case pruning: Skip collision check for: (attached child-parent || Boss Modules of the same Boss)
+			bool ignore_collision = false;
+
+			// Check attached child-parent
+			if (registry.attaches.has(entity_i) && registry.attaches.get(entity_i).parent == entity_j) ignore_collision = true;
+			if (registry.attaches.has(entity_j) && registry.attaches.get(entity_j).parent == entity_i) ignore_collision = true;
+
+			// Check Boss Modules of the same Boss
+			if (!ignore_collision && registry.bossmodules.has(entity_i) && registry.bossmodules.has(entity_j)) {
+				if (registry.bossmodules.get(entity_i).boss == registry.bossmodules.get(entity_j).boss) {
+					ignore_collision = true;
+				}
+			}
+
+			if (ignore_collision) continue;
 			
 			Motion& motion_j = registry.motions.get(entity_j);
 			
@@ -599,36 +601,9 @@ void PhysicsSystem::step(float elapsed_ms)
 				                                       tunneling_depth);
 				
 				// If collision detected, apply physics resolution
-				// Skip physics resolution if entities have parent-child attachment
 				if (collision_detected) {
-					bool is_attached = false;
-					// Check if entity_i is attached to entity_j
-					if (registry.attaches.has(entity_i)) {
-						if (registry.attaches.get(entity_i).parent == entity_j) {
-							is_attached = true;
-						}
-					}
-					// Check if entity_j is attached to entity_i
-					if (registry.attaches.has(entity_j)) {
-						if (registry.attaches.get(entity_j).parent == entity_i) {
-							is_attached = true;
-						}
-					}
-					
-					// Skip physics resolution if both entities are BossModules && attached to same Boss body
-					bool same_boss_body = false;
-					if (registry.bossmodules.has(entity_i) && registry.bossmodules.has(entity_j)) {
-						const BossModule& bm_i = registry.bossmodules.get(entity_i);
-						const BossModule& bm_j = registry.bossmodules.get(entity_j);
-						if (bm_i.boss == bm_j.boss) {
-							same_boss_body = true;
-						}
-					}
-					
-					if (!is_attached && !same_boss_body) {
-						resolve_collision_physics(motion_i, motion_j, collision_normals.second, 
-						                  tunneling_depth, entity_i, entity_j);
-					}
+					resolve_collision_physics(motion_i, motion_j, collision_normals.second, 
+					                  tunneling_depth, entity_i, entity_j);
 				}
 			}
 			else
