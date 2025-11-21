@@ -18,7 +18,10 @@ namespace GameConfig {
     const int LAYER_BACKGROUND = -100;
     const int LAYER_GAME_ENTITIES = 0;
     const int LAYER_BOSS_MODULES = 1;
-    const int LAYER_BOSS_BODY = 2;
+    const int LAYER_BOSS_TURRET_FRONT = 1;
+    const int LAYER_BOSS_BODY = 5;
+    const int LAYER_BOSS_TURRET_REAR = 3;
+    const int LAYER_BOSS_MAIN_GUN = 4;
     const int LAYER_EFFECTS = 50;
     const int LAYER_HUD = 100;
     const int LAYER_ENEMY_HP_LABELS = 90;

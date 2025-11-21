@@ -176,7 +176,11 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 		// Set render layer for boss modules
 		RenderLayer& moduleLayer = registry.renderLayers.emplace(mod);
-		moduleLayer.layer = GameConfig::LAYER_BOSS_MODULES;
+		if (i < 2) {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_FRONT;
+		} else {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_REAR;
+		}
 
 		// Attach module on boss
 		Attach at;
@@ -237,7 +241,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	// Set render layer for boss modules
 	RenderLayer& moduleLayer = registry.renderLayers.emplace(weapon);
-	moduleLayer.layer = GameConfig::LAYER_BOSS_MODULES;
+	moduleLayer.layer = GameConfig::LAYER_BOSS_MAIN_GUN;
 
 	BossModule bm;
 	bm.boss = entity;
