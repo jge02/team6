@@ -299,6 +299,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 						audio_system->play_sound("collision_damage");
 					}
 				}
+				if (audio_system != nullptr) {
+					audio_system->play_sound("shield_break");
+				}
 				registry.remove_all_components_of(shield_entity);
 			}
 
@@ -403,7 +406,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 					Entity event;
 					DamageEvent& dmg_event = registry.damageEvents.emplace(event);
 					if (registry.motions.has(target_entity)) { 
-						dmg_event.position = registry.motions.get(target_entity).position;
+						dmg_event.position = registry.motions.get(target_entity).position; 
 						dmg_event.amount = dmg_module; 
 					}
 				}
@@ -473,7 +476,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			
 			// Check if entity died
 			if (survivable.health <= 0 && !prevent_death_in_tutorial) {
-				handle_entity_death(target_entity, audio_system, score_system);
+				if (registry.shields.has(target_entity)) {
+					if (audio_system != nullptr) {
+						audio_system->play_sound("shield_break");
+					}
+					registry.remove_all_components_of(target_entity);
+				} else {
+					handle_entity_death(target_entity, audio_system, score_system);
+				}
 			}
 			else {
 				// Optional: play hit by shell sound / feedback when not dead
