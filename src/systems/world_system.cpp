@@ -175,11 +175,12 @@ GLFWwindow* WorldSystem::create_window() {
 	audio_system->load_sound("player_death", audio_path("player_death.wav"));
 	audio_system->load_sound("hit_shell", audio_path("Damage.wav"));
 	audio_system->load_sound("block_shell", audio_path("block_shell.wav"));
+	audio_system->load_sound("shield_enable", audio_path("shield_enable.wav"));
+	audio_system->load_sound("shield_break", audio_path("shield_break.wav"));
 	// Load freeze power-up sounds
 	audio_system->load_sound("time_freeze", audio_path("time_freeze.wav"));
 	audio_system->load_sound("count_down", audio_path("count_down.wav"));
 	audio_system->load_sound("times_up", audio_path("times_up.wav"));
-
 	
 	score_system = new ScoreSystem(window);
 
@@ -336,7 +337,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				vec3 v1_local = vec3(edge.vertices.second, 1.f);
 				vec3 v0_world = transform.mat * v0_local;
 				vec3 v1_world = transform.mat * v1_local;
-									
+								
 				// Calculate line position, angle and scale
 					vec2 line_start = vec2(v0_world.x, v0_world.y);
 					vec2 line_end = vec2(v1_world.x, v1_world.y);
@@ -581,6 +582,7 @@ void WorldSystem::handle_collisions() {
 							createShield(renderer, player_entity);
 						}
 
+						audio_system->play_sound("shield_enable");
 						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
 					}
 
@@ -677,6 +679,7 @@ void WorldSystem::handle_collisions() {
 							createShield(renderer, player_entity);
 						}
 
+						audio_system->play_sound("shield_enable");
 						printf("[PowerUp] Shield up! (%.1f HP)\n", GameConfig::PLAYER_SHIELD_CAPACITY);
 					}
 
