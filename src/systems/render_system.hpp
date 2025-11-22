@@ -121,6 +121,8 @@ public:
 
 	mat3 createProjectionMatrix();
 
+	void update_time(float elapsed_ms) { game_time += elapsed_ms / 1000.f; }
+
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
@@ -128,6 +130,7 @@ private:
 
 	// Window handle
 	GLFWwindow* window;
+	float game_time = 0.f;
 
 	// Screen texture handles
 	GLuint frame_buffer;

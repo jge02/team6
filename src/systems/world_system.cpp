@@ -398,7 +398,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		flicker_system->update_flicker(elapsed_ms_since_last_update);
 
 		// Update animation
-		animation_system->update_animation(elapsed_ms_since_last_update);
+		if (!is_frozen) {
+			animation_system->update_animation(elapsed_ms_since_last_update);
+			renderer->update_time(elapsed_ms_since_last_update);
+		}
 
 		// Update health bar
 		health_bar_system->update(elapsed_ms_since_last_update);
@@ -406,6 +409,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	} else if (is_in_tutorial()) {
 		// Handle tutorial-specific updates
 		update_tutorial_systems(elapsed_ms_since_last_update);
+	}
+
+	if (!is_in_game()) {
+		renderer->update_time(elapsed_ms_since_last_update);
 	}
 
 	// Handle FPS display toggle
@@ -554,8 +561,13 @@ void WorldSystem::handle_collisions() {
 						if (registry.survivables.has(entity)) {
 							Survivable& surv = registry.survivables.get(entity);
 							float old_health = surv.health;
-							surv.max_health += FISH_INCREMENT_MAX_HP;
-							surv.health = std::min(surv.max_health, surv.health + FISH_HEAL_AMOUNT);
+							float new_health = surv.health + FISH_HEAL_AMOUNT;
+							if (new_health > surv.max_health) {
+								surv.max_health += FISH_INCREMENT_MAX_HP;
+								surv.health = surv.max_health;
+							} else {
+								surv.health = new_health;
+							}
 							int heal_amount = (int)std::max(0.f, surv.health - old_health);
 							if (heal_amount > 0) {
 								Entity ev; DamageEvent& de = registry.damageEvents.emplace(ev);
@@ -653,7 +665,13 @@ void WorldSystem::handle_collisions() {
 						if (registry.survivables.has(entity_other)) {
 							Survivable& surv = registry.survivables.get(entity_other);
 							float old_health = surv.health;
-							surv.health = std::min(surv.max_health, surv.health + 1.0f);
+							float new_health = surv.health + FISH_HEAL_AMOUNT;
+							if (new_health > surv.max_health) {
+								surv.max_health += FISH_INCREMENT_MAX_HP;
+								surv.health = surv.max_health;
+							} else {
+								surv.health = new_health;
+							}
 							int heal_amount = (int)std::max(0.f, surv.health - old_health);
 							if (heal_amount > 0) {
 								Entity ev; DamageEvent& de = registry.damageEvents.emplace(ev);
@@ -662,7 +680,7 @@ void WorldSystem::handle_collisions() {
 								}
 								de.amount = -heal_amount;
 							}
-							printf("[PowerUp] Player healed +1 HP (%.1f / %.1f)\n",surv.health, surv.max_health);
+							printf("[PowerUp] Player healed +%d HP (%.1f / %.1f)\n", heal_amount, surv.health, surv.max_health);
 						}
 					}
 					else if (pu.type == PowerUpType::DAMAGE_UP) {

@@ -346,6 +346,7 @@ Entity createPowerUp_Health(RenderSystem* renderer, vec2 position)
 	powerup.type = PowerUpType::HEALTH_UP;   // or DAMAGE_UP / NUKE
 	powerup.collected = false;
 
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_POWERUP;
 
 	return entity;
 }
@@ -397,6 +398,8 @@ Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position)
 	powerup.type = PowerUpType::SHIELD;   // or DAMAGE_UP / NUKE
 	powerup.collected = false;
 
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_POWERUP;
+
 	return entity;
 }
 
@@ -446,6 +449,8 @@ Entity createPowerUp_Freeze(RenderSystem* renderer, vec2 position)
 	PowerUp& powerup = registry.powerUps.emplace(entity);
 	powerup.type = PowerUpType::FREEZE;
 	powerup.collected = false;
+
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_POWERUP;
 
 	return entity;
 }
@@ -1028,8 +1033,8 @@ Entity createShield(RenderSystem* renderer, Entity parent)
 	motion.position = registry.motions.get(parent).position;
 	motion.angle = registry.motions.get(parent).angle;
 	motion.scale = vec2({
-		GameConfig::PLAYER_1_WIDTH * 2.2f,
-		GameConfig::PLAYER_1_WIDTH * 2.2f
+		GameConfig::PLAYER_1_WIDTH * GameConfig::PLAYER_SHIELD_SCALE_FACTOR,
+		GameConfig::PLAYER_1_WIDTH * GameConfig::PLAYER_SHIELD_SCALE_FACTOR
 		});
 
 
@@ -1061,9 +1066,9 @@ Entity createShield(RenderSystem* renderer, Entity parent)
 
 	HealthBar& hb = registry.healthBars.emplace(entity);
 	hb.size = vec2({ 80.f, 8.f });
-	hb.offset = vec2({ 0.f, -PLAYER_1_WIDTH * 1.3f });
-	hb.full_color = { 1.0f, 0.1f, 0.1f };
-	hb.empty_color = { 1.0f, 0.1f, 0.1f };
+	hb.offset = vec2({ 0.f, -PLAYER_1_HEIGHT * 1.1f });
+	hb.full_color = { 5.0f, 5.0f, 5.0f };
+	hb.empty_color = { 5.0f, 5.0f, 5.0f };
 
 
 	MeshBoundingBox bbox = generateMeshBoundingBox(mesh.vertices, mesh.vertex_indices);
