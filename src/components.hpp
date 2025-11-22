@@ -37,7 +37,7 @@ struct BossModule {
 };
 
 
-enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD};
+enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD, FREEZE};
 
 struct PowerUp {
 	PowerUpType type = PowerUpType::HEALTH_UP;
@@ -176,6 +176,7 @@ extern Debug debugging;
 struct ScreenState
 {
 	float darken_screen_factor = -1;
+	vec3 color_tint = { 1.f, 1.f, 1.f };
 };
 
 // A struct to refer to debugging graphics in the ECS
@@ -518,7 +519,8 @@ enum class TEXTURE_ASSET_ID {
 	SHIELD = EXPLOUSURE_3 + 1,
 	SHIELD_DAMAGED_1 = SHIELD + 1,
 	POWER_UP_SHIELD = SHIELD_DAMAGED_1 + 1,
-	TEXTURE_COUNT = POWER_UP_SHIELD + 1
+	POWER_UP_FREEZE = POWER_UP_SHIELD + 1,
+	TEXTURE_COUNT = POWER_UP_FREEZE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -64,6 +64,8 @@ WorldSystem::WorldSystem() {
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
+
+	freeze_timer = 0.f;
 }
 
 WorldSystem::~WorldSystem() {
@@ -151,53 +153,32 @@ GLFWwindow* WorldSystem::create_window() {
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
 	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
-		fprintf(stderr, "Failed to initialize SDL Audio");
+		fprintf(stderr, "Failed to initialize SDL Audio: %s\n", SDL_GetError());
 		return nullptr;
 	}
+	
 	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
-		fprintf(stderr, "Failed to open audio device");
+		fprintf(stderr, "Failed to open audio device: %s\n", Mix_GetError());
 		return nullptr;
 	}
 	
 	Mix_AllocateChannels(MAX_AUDIO_CHANNELS);
 
 	// Load audio using audio system
-	if (!audio_system->load_music("background", audio_path("space_bgm.wav"))) {
-		fprintf(stderr, "Failed to load background music\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("collision_damage", audio_path("collision_damage.wav"))) {
-		fprintf(stderr, "Failed to load death sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("eat", audio_path("eat_sound.wav"))) {
-		fprintf(stderr, "Failed to load eat sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("shoot", audio_path("shoot.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("enemyDeath", audio_path("enemy_death.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("ricochet", audio_path("Ricochet2.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("player_death", audio_path("player_death.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("hit_shell", audio_path("Damage.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
-	if (!audio_system->load_sound("block_shell", audio_path("block_shell.wav"))) {
-		fprintf(stderr, "Failed to load shoot sound\n");
-		return nullptr;
-	}
+	audio_system->load_music("background", audio_path("space_bgm.wav"));
+	
+	audio_system->load_sound("collision_damage", audio_path("collision_damage.wav"));
+	audio_system->load_sound("eat", audio_path("eat_sound.wav"));
+	audio_system->load_sound("shoot", audio_path("shoot.wav"));
+	audio_system->load_sound("enemyDeath", audio_path("enemy_death.wav"));
+	audio_system->load_sound("ricochet", audio_path("Ricochet2.wav"));
+	audio_system->load_sound("player_death", audio_path("player_death.wav"));
+	audio_system->load_sound("hit_shell", audio_path("Damage.wav"));
+	audio_system->load_sound("block_shell", audio_path("block_shell.wav"));
+	// Load freeze power-up sounds
+	audio_system->load_sound("time_freeze", audio_path("time_freeze.wav"));
+	audio_system->load_sound("count_down", audio_path("count_down.wav"));
+	audio_system->load_sound("times_up", audio_path("times_up.wav"));
 
 	
 	score_system = new ScoreSystem(window);
@@ -246,15 +227,79 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
 		                                        window_width_px, window_height_px);
 
+		bool is_frozen = freeze_timer > 0.f;
+		debugging.in_freeze_mode = is_frozen;
+
+		if (is_frozen) {
+			freeze_timer -= elapsed_ms_since_last_update;
+
+			// Flash effect
+			if (freeze_timer > FREEZE_DURATION_MS - FREEZE_FLASH_DURATION_MS) {
+				float t = (FREEZE_DURATION_MS - freeze_timer) / FREEZE_FLASH_DURATION_MS; // 0 -> 1
+				vec3 white = { 5.0f, 5.0f, 5.0f };
+				vec3 ice_blue = { 0.5f, 0.8f, 1.0f };
+				if (!registry.screenStates.components.empty()) {
+					registry.screenStates.components[0].color_tint = white * (1.f - t) + ice_blue * t;
+				}
+			}
+			else {
+				if (!registry.screenStates.components.empty()) {
+					registry.screenStates.components[0].color_tint = { 0.5f, 0.8f, 1.0f };
+				}
+			}
+
+			// Countdown audio
+			static bool played_2s = false;
+			static bool played_1s = false;
+
+			// Reset flags if timer just started
+			if (freeze_timer > FREEZE_DURATION_MS - 100.f) {
+				played_2s = false;
+				played_1s = false;
+			}
+
+			if (freeze_timer <= 2000.f && freeze_timer > 1000.f && !played_2s) {
+				audio_system->play_sound("count_down");
+				played_2s = true;
+			}
+			if (freeze_timer <= 1000.f && freeze_timer > 0.f && !played_1s) {
+				audio_system->play_sound("count_down");
+				played_1s = true;
+			}
+
+			// Update HUD timer
+			hud_system->update_freeze_timer(freeze_timer);
+
+			if (freeze_timer <= 0.f) {
+				// Time's up
+				freeze_timer = 0.f;
+				audio_system->play_sound("times_up");
+
+				// Restore screen color
+				if (!registry.screenStates.components.empty()) {
+					registry.screenStates.components[0].color_tint = { 1.f, 1.f, 1.f };
+				}
+
+				hud_system->remove_freeze_timer();
+				played_2s = false;
+				played_1s = false;
+			}
+		}
+
 		// Update enemy movement
-		movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+		if (!is_frozen) {
+			movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+		}
 
 		// Update shooting systems
 		vec2 mouse_pos = input_system->get_mouse_position();
 		bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
 		shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
 		                                        mouse_held, renderer, audio_system);
-		shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+		
+		if (!is_frozen) {
+			shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+		}
 		damage_skin_system->update(elapsed_ms_since_last_update);
 		
 		// Update attachment EARLY: before cleanup to ensure proper parent-child handling
@@ -316,8 +361,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		current_speed = attribute_system->update_spawn_rate(score_system);
 
 		// Spawn entities
-		spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
-		                                  window_width_px, window_height_px);
+		if (freeze_timer <= 0.f) {
+			spawning_system->update_spawning(elapsed_ms_since_last_update, renderer, current_speed,
+				window_width_px, window_height_px);
+		}
 
 		// Process death timers and check for game restart
 		if (cleanup_system->process_death_timers(elapsed_ms_since_last_update, audio_system)) 
@@ -325,8 +372,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			while (!registry.motions.entities.empty())
 				registry.remove_all_components_of(registry.motions.entities.back());
 
-			ScreenState& screen = registry.screenStates.components[0];
-			screen.darken_screen_factor = 0;
+			if (!registry.screenStates.components.empty()) {
+				ScreenState& screen = registry.screenStates.components[0];
+				screen.darken_screen_factor = 0;
+			}
 
 			this->menu_system->switchToState(GameState::PAUSED);
 			this->menu_system->createGameOverMenu(this->score_system->get_score());
@@ -542,6 +591,26 @@ void WorldSystem::handle_collisions() {
 						}
 						printf("[PowerUp] NUKE activated! All enemies destroyed.\n");
 					}
+					else if (pu.type == PowerUpType::FREEZE) {
+						freeze_timer = FREEZE_DURATION_MS;
+						audio_system->play_sound("time_freeze");
+						
+						// Remove all shells whose owner is not the Player
+						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
+							Entity shell_entity = registry.shells.entities[i];
+							Shell& shell = registry.shells.components[i];
+							if (shell.owner != player) {
+								registry.remove_all_components_of(shell_entity);
+							}
+						}
+
+						// Screen color change
+						if (!registry.screenStates.components.empty()) {
+							registry.screenStates.components[0].color_tint = { 0.5f, 0.8f, 1.0f }; // Ice blue
+						}
+						
+						printf("[PowerUp] FREEZE activated!\n");
+					}
 				}
 
 				registry.remove_all_components_of(entity_other);
@@ -617,6 +686,26 @@ void WorldSystem::handle_collisions() {
 							registry.remove_all_components_of(e);
 						}
 						printf("[PowerUp] NUKE activated! All enemies destroyed.\n");
+					}
+					else if (pu.type == PowerUpType::FREEZE) {
+						freeze_timer = FREEZE_DURATION_MS;
+						audio_system->play_sound("time_freeze");
+
+						// Remove all shells whose owner is not the Player
+						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
+							Entity shell_entity = registry.shells.entities[i];
+							Shell& shell = registry.shells.components[i];
+							if (shell.owner != player) {
+								registry.remove_all_components_of(shell_entity);
+							}
+						}
+
+						// Screen color change
+						if (!registry.screenStates.components.empty()) {
+							registry.screenStates.components[0].color_tint = { 5.0f, 5.0f, 5.0f }; // Flash white
+						}
+
+						printf("[PowerUp] FREEZE activated!\n");
 					}
 				}
 			}

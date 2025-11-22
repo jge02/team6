@@ -60,5 +60,8 @@ Entity createExplosion_3(RenderSystem* renderer, vec2 pos);
 // a powerUp (shield)
 Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position);
 
+// a powerUp (freeze)
+Entity createPowerUp_Freeze(RenderSystem* renderer, vec2 position);
+
 // a shield
 Entity createShield(RenderSystem* renderer, Entity parent);

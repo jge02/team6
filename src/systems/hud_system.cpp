@@ -28,6 +28,7 @@ HUDSystem::HUDSystem()
     , accumulated_enemy_hp_time(0.f)
 	, popup(Entity())
     , drifting_text(Entity())
+    , freeze_timer_text(Entity())
 {
 }
 
@@ -195,6 +196,7 @@ void HUDSystem::clear_all() {
 
     registry.remove_all_components_of(popup);
     registry.remove_all_components_of(drifting_text);
+    registry.remove_all_components_of(freeze_timer_text);
 
     dumb_fps_display = smart_fps_display = Entity();
     dumb_player_health_display = smart_player_health_display = Entity();
@@ -203,6 +205,7 @@ void HUDSystem::clear_all() {
     shell_icon_ap = shell_icon_he = shell_icon_bullet = Entity();
 	popup = Entity();
     drifting_text = Entity();
+    freeze_timer_text = Entity();
 }
 
 // ========== Private Helpers ==========
@@ -479,5 +482,26 @@ void HUDSystem::update_popups(float elapsed_ms) {
         if (damage_popup.remaining_ms <= 0.f) {
             registry.remove_all_components_of(popup);
         }
+    }
+}
+
+void HUDSystem::update_freeze_timer(float time_left_ms) {
+    int seconds_left = (int)ceil(time_left_ms / 1000.f);
+    std::string text_content = "FREEZING:" + std::to_string(seconds_left) + "s";
+    
+    if (registry.texts.has(freeze_timer_text)) {
+        registry.texts.get(freeze_timer_text).content = text_content;
+    } else {
+        // Create text if it doesn't exist
+        freeze_timer_text = create_text(text_content,
+            vec2(WINDOW_WIDTH_PX / 2.f, WINDOW_HEIGHT_PX - 25.f),
+            1.5f, vec3(1.0f, 1.0f, 1.0f), true); // White
+    }
+}
+
+void HUDSystem::remove_freeze_timer() {
+    if (registry.motions.has(freeze_timer_text)) {
+        registry.remove_all_components_of(freeze_timer_text);
+        freeze_timer_text = Entity();
     }
 }

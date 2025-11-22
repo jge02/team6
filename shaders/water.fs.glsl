@@ -3,6 +3,7 @@
 uniform sampler2D screen_texture;
 uniform float time;
 uniform float darken_screen_factor;
+uniform vec3 color_tint;
 
 in vec2 texcoord;
 
@@ -43,4 +44,5 @@ void main()
     vec4 in_color = texture(screen_texture, coord);
     color = color_shift(in_color);
     color = fade_color(color);
+	color.rgb *= color_tint;
 }

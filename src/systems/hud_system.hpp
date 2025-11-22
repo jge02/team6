@@ -34,6 +34,9 @@ public:
     // Toggle FPS display on/off
     void toggle_fps_display();
 
+    void update_freeze_timer(float time_left_ms);
+    void remove_freeze_timer();
+
     // Check if FPS display is currently shown
     bool is_fps_display_shown() const { return is_fps_shown; }
 
@@ -105,4 +108,6 @@ private:
     // === Drifting Text ===
     Entity drifting_text;
     float drifting_text_timer = 0.f;
+
+    Entity freeze_timer_text;
 };
