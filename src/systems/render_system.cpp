@@ -190,7 +190,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			h_speed = s.horizontal;
 		}
 
-		glUniform1f(time_loc, (float)glfwGetTime());
+		glUniform1f(time_loc, game_time);
 		glUniform1f(vscroll_loc, v_speed);
 		glUniform1f(hscroll_loc, h_speed);
 		gl_has_errors();
@@ -308,7 +308,7 @@ void RenderSystem::drawToScreen()
 	GLint time_uloc = glGetUniformLocation(water_program, "time");
 	GLint dead_timer_uloc = glGetUniformLocation(water_program, "darken_screen_factor");
 	GLint color_tint_uloc = glGetUniformLocation(water_program, "color_tint");
-	glUniform1f(time_uloc, (float)(glfwGetTime() * 10.0f));
+	glUniform1f(time_uloc, (float)(game_time * 10.0f));
 	
 	if (registry.screenStates.has(screen_state_entity)) {
 		ScreenState &screen = registry.screenStates.get(screen_state_entity);

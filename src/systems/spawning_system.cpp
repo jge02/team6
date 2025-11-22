@@ -13,6 +13,8 @@ extern ECSRegistry registry;
 SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     : next_cruiser_spawn(0.f)
     , next_fish_spawn(0.f)
+    , next_shield_spawn(0.f)
+    , next_freeze_spawn(0.f)
     , next_helgedog_spawn(0.f)
     , rng(rng)
     , uniform_dist(0.f, 1.f)
@@ -81,7 +83,7 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
     
     if (registry.deadlys.components.size() <= MAX_NUM_DEADLYS && next_cruiser_spawn < 0.f) {
         // Reset timer with some randomness
-        next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (CRUISER_SPAWN_DELAY_MS / 2);
+        next_cruiser_spawn = (CRUISER_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (CRUISER_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
         
         // Create cruiser with random initial position, moving top to bottom
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -112,7 +114,7 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
     
     if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
         // Reset timer with some randomness
-        next_fish_spawn = (FISH_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS / 2);
+        next_fish_spawn = (FISH_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
         
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -130,12 +132,11 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
 void SpawningSystem::spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    static float next_shield_spawn = 0.f;
     next_shield_spawn -= elapsed_ms * current_speed;
 
     if (registry.eatables.components.size() <= MAX_NUM_FISH && next_shield_spawn < 0.f) {
         // Reset timer with some randomness
-        next_shield_spawn = (SHIELD_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (SHIELD_SPAWN_DELAY_MS / 2);
+        next_shield_spawn = (SHIELD_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (SHIELD_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
 
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -157,7 +158,7 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
 
     if(registry.deadlys.components.size() <= MAX_NUM_DEADLYS && next_helgedog_spawn < 0.f){
         // Reset timer with some randomness
-        next_helgedog_spawn = (HELLDOG_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (HELLDOG_SPAWN_DELAY_MS / 2);
+        next_helgedog_spawn = (HELLDOG_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (HELLDOG_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
 
         // Create helgedog spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -186,12 +187,11 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
 void SpawningSystem::spawn_powerup_freeze(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    static float next_freeze_spawn = 0.f;
     next_freeze_spawn -= elapsed_ms * current_speed;
 
     if (registry.eatables.components.size() <= MAX_NUM_FISH && next_freeze_spawn < 0.f) {
         // Reset timer 
-        next_freeze_spawn = (FREEZE_SPAWN_DELAY_MS / 2) + uniform_dist(*rng) * (FREEZE_SPAWN_DELAY_MS / 2);
+        next_freeze_spawn = (FREEZE_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FREEZE_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
 
         // Create freeze powerup
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);

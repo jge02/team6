@@ -46,7 +46,9 @@ private:
     // Spawn timers
     float next_cruiser_spawn;
     float next_fish_spawn;
-	float next_helgedog_spawn;
+    float next_shield_spawn;
+    float next_freeze_spawn;
+    float next_helgedog_spawn;
     
     std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;

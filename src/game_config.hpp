@@ -16,9 +16,10 @@ namespace GameConfig {
     
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
-    const int LAYER_GAME_ENTITIES = 0;
-    const int LAYER_BOSS_MODULES = 1;
-    const int LAYER_BOSS_TURRET_FRONT = 1;
+    const int LAYER_POWERUP = 0;
+    const int LAYER_GAME_ENTITIES = 1;
+    const int LAYER_BOSS_MODULES = 2;
+    const int LAYER_BOSS_TURRET_FRONT = 2;
     const int LAYER_BOSS_BODY = 5;
     const int LAYER_BOSS_TURRET_REAR = 3;
     const int LAYER_BOSS_MAIN_GUN = 4;
@@ -45,6 +46,7 @@ namespace GameConfig {
     const float PLAYER_1_WIDTH = 150.f;  
     const float PLAYER_1_HEIGHT = 100.f;
     const float PLAYER_SHIELD_CAPACITY = 6.f; 
+    const float PLAYER_SHIELD_SCALE_FACTOR = 1.2f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
@@ -130,6 +132,8 @@ namespace GameConfig {
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;
+    const float SPAWN_DELAY_RANDOM_MIN = 0.75f;  // factor
+    const float SPAWN_DELAY_RANDOM_MAX = 1.5f;  // factor
 
     // ========== Movement Config ==========
     const float SCREEN_BOUNDARY_MARGIN = 10.f;
@@ -180,10 +184,9 @@ namespace GameConfig {
     const float LIGHTUP_DURATION_MS = 1000.f;
 
 	// Spawning System Config
-	/// TODO: Adjust these values in M4 based on playtesting
-	const float BASE_SPAWN_SPEED = 0.5f;
+	const float BASE_SPAWN_SPEED = 0.75f;
 	const float SLOPE_OF_SPAWN_SPEED_INCREASE = 0.01f; // Speed increase per 1 score
-	const float MAX_SPAWN_SPEED = 2.0f;
+	const float MAX_SPAWN_SPEED = 2.5f;
 
 	// ========== FPS Config ==========
 	const float FPS_UPDATE_INTERVAL_MS = 1000.f; // Update FPS display every second
