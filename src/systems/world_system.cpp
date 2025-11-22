@@ -426,6 +426,13 @@ void WorldSystem::restart_game() {
 	// Reset score
 	score_system->reset_score();
 
+	// Reset freeze timer and mode
+	freeze_timer = 0.f;
+	debugging.in_freeze_mode = false;
+	if (!registry.screenStates.components.empty()) {
+		registry.screenStates.components[0].color_tint = { 1.f, 1.f, 1.f };
+	}
+
 	// Reset BOSS cycle
 	spawning_system->reset_boss_cycle();
 
@@ -499,7 +506,13 @@ void WorldSystem::exit_to_main_menu() {
 	// Ensure the menu renders at full brightness (death fade can leave it dim)
 	if (!registry.screenStates.components.empty()) {
 		registry.screenStates.components[0].darken_screen_factor = 0.f;
+		// Reset screen tint from freeze effect
+		registry.screenStates.components[0].color_tint = { 1.f, 1.f, 1.f };
 	}
+
+	// Reset freeze timer and mode
+	freeze_timer = 0.f;
+	debugging.in_freeze_mode = false;
 
 	// stop showing in-game HUD elements
 	if (hud_system)
