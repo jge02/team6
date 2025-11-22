@@ -111,12 +111,22 @@ namespace GameConfig {
     const float ENEMY_SHOOT_SPREAD_DEG = 30.0f;
     const ShellType ENEMY_DEFAULT_SHELL_TYPE = ShellType::AP;
 
-    // ========== Fish Config ==========
+    // ========== Health Power-UP Config ==========
     const size_t MAX_NUM_FISH = 5;
     const float FISH_SPAWN_DELAY_MS = 7500.f;
     const float FISH_MOVE_SPEED = 200.f;
     const int FISH_HEAL_AMOUNT = 2;
     const int FISH_INCREMENT_MAX_HP = 1;
+
+    // ========== Shield Power-Up Config ==========
+    const float SHIELD_SPAWN_DELAY_MS = 8500.f;
+    const float SHIELD_MOVE_SPEED = 200.f;
+
+    // ========== Freeze Power-Up Config ==========
+    const float FREEZE_DURATION_MS = 4000.f;
+    const float FREEZE_FLASH_DURATION_MS = 200.f;
+    const float FREEZE_SPAWN_DELAY_MS = 10000.f;
+    const float FREEZE_MOVE_SPEED = 200.f;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;

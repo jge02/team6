@@ -305,11 +305,17 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 	const GLuint water_program = effects[(GLuint)EFFECT_ASSET_ID::WATER];
 	// Set clock
-	GLuint time_uloc = glGetUniformLocation(water_program, "time");
-	GLuint dead_timer_uloc = glGetUniformLocation(water_program, "darken_screen_factor");
+	GLint time_uloc = glGetUniformLocation(water_program, "time");
+	GLint dead_timer_uloc = glGetUniformLocation(water_program, "darken_screen_factor");
+	GLint color_tint_uloc = glGetUniformLocation(water_program, "color_tint");
 	glUniform1f(time_uloc, (float)(glfwGetTime() * 10.0f));
-	ScreenState &screen = registry.screenStates.get(screen_state_entity);
-	glUniform1f(dead_timer_uloc, screen.darken_screen_factor);
+	
+	if (registry.screenStates.has(screen_state_entity)) {
+		ScreenState &screen = registry.screenStates.get(screen_state_entity);
+		glUniform1f(dead_timer_uloc, screen.darken_screen_factor);
+		glUniform3fv(color_tint_uloc, 1, (float*)&screen.color_tint);
+	}
+	
 	gl_has_errors();
 	// Set the vertex position and vertex texture coordinates (both stored in the
 	// same VBO)

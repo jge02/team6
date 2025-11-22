@@ -112,6 +112,8 @@ private:
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
 
+	float freeze_timer = 0.f;
+
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
 };

@@ -511,7 +511,9 @@ void PhysicsSystem::step(float elapsed_ms)
 		motion.prev_velocity = motion.velocity;
 		
 		// Update position
-		motion.position += motion.velocity * step_seconds;
+		if (!debugging.in_freeze_mode || registry.players.has(entity)) {
+			motion.position += motion.velocity * step_seconds;
+		}
 		
 		// Update AABB rectangle for entities who have MeshBoundingBox
 		if (registry.meshBoundingBoxes.has(entity) && registry.aabb.has(entity))
