@@ -228,22 +228,48 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             continue;
 
         Motion& m = registry.motions.get(e);
+        Boss& boss = registry.bosses.get(e);
 
-        m.position.y = GameConfig::BOSS_Y_POSITION;
+        if (boss.state == BossState::ENTERING) {
+            // Move down
+            m.velocity.x = 0.f;
+            m.velocity.y = 100.f; // Entering speed
 
-        m.position.x += m.velocity.x * elapsed_sec;
-
-        const float left_bound = SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x);
-        const float right_bound = window_width_px
-            - (SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x));
-
-        if (m.position.x < left_bound) {
-            m.position.x = left_bound;
-            m.velocity.x = std::abs(m.velocity.x);    
+            // Check if reached target position
+            if (m.position.y >= GameConfig::BOSS_Y_POSITION) {
+                m.position.y = GameConfig::BOSS_Y_POSITION;
+                m.velocity.y = 0.f;
+                m.velocity.x = GameConfig::BOSS_SPEED_X; // Start moving sideways
+                boss.state = BossState::FIGHTING;
+            }
         }
-        else if (m.position.x > right_bound) {
-            m.position.x = right_bound;
-            m.velocity.x = -std::abs(m.velocity.x); 
+        else {
+            // FIGHTING state
+            
+            // Soft lock Y position
+            // Apply a restoring force/velocity towards BOSS_Y_POSITION
+            float target_y = GameConfig::BOSS_Y_POSITION;
+            float diff_y = target_y - m.position.y;
+            
+            // Spring-damper system parameters
+            float spring_k = 10.0f; 
+            float damping_c = 5.0f;
+            
+            float accel_y = (diff_y * spring_k) - (m.velocity.y * damping_c);
+            m.velocity.y += accel_y * elapsed_sec;
+
+            const float left_bound = SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x);
+            const float right_bound = window_width_px
+                - (SCREEN_BOUNDARY_MARGIN + GameConfig::BOSS_BOUND_MARGIN + abs(m.scale.x));
+
+            if (m.position.x < left_bound) {
+                m.position.x = left_bound;
+                m.velocity.x = std::abs(m.velocity.x);    
+            }
+            else if (m.position.x > right_bound) {
+                m.position.x = right_bound;
+                m.velocity.x = -std::abs(m.velocity.x); 
+            }
         }
 
         m.angle = 0.f;

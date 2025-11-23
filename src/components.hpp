@@ -22,8 +22,13 @@ struct Enemy {
 };
 
 // Boss component
+enum class BossState {
+	ENTERING,
+	FIGHTING
+};
+
 struct Boss {
-	
+	BossState state = BossState::ENTERING;
 };
 
 enum class BossModuleType { Turret, Spawner };
