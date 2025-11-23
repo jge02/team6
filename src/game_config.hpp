@@ -64,7 +64,7 @@ namespace GameConfig {
     const float BOSS_1_HEIGHT = 220.f;
 
     const float BOSS_Y_POSITION = 150.f;
-    const float BOSS_SPEED_X = 80.f;
+    const float BOSS_SPEED_X = 160.f;
     const float BOSS_SPEED_Y = 0.f;
     const float BOSS_BOUND_MARGIN = 20.f;
     const int   BOSS_MAX_HP = 150;

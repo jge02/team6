@@ -178,7 +178,8 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
 
 void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
-    current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION));
+    // Spawn boss above the screen for entering animation
+    current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
     boss_spawned_this_cycle = true;
     is_boss_fight = true; 
     printf("BOSS FIGHT!\n");
