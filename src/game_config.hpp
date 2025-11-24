@@ -98,8 +98,8 @@ namespace GameConfig {
     const int   BOSS_2_SPAWNER_COUNT = 1;  
 
     const vec2 BOSS_2_TURRET_OFFSETS[BOSS_2_TURRET_COUNT] = {
-        { -160.f,  70.f },
-        {  160.f,  70.f },
+        { -170.f,  30.f },
+        {  170.f,  30.f },
     };
 
     const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 120 };
