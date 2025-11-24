@@ -21,7 +21,8 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     , is_boss_fight(false)
     , boss_spawned_this_cycle(false)
     , next_boss_threshold(BOSS_TRIGGER_SCORE)
-    , current_boss()              
+    , current_boss()             
+    , boss_round(0)                  
 {
 }
 
@@ -49,17 +50,19 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
 
     if (is_boss_fight) {
         if (is_boss_alive()) {
+            spawn_from_boss_generators(elapsed_ms, renderer, current_speed);
             spawn_fish(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_shield(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_freeze(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             return;
         }
 
-        is_boss_fight = false;          // close BOSS mode when boss is dead
+        is_boss_fight = false;   
         boss_spawned_this_cycle = false;
         next_boss_threshold += 100;
         current_boss = Entity();
 
+        boss_round = (boss_round + 1) % 2;  // boss number change to 3 when added balck hole boss
       
     }
 
@@ -179,7 +182,14 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
 void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
     // Spawn boss above the screen for entering animation
-    current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+    if (boss_round == 0) {
+        current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+    }
+    
+    if (boss_round == 1){
+        current_boss = createBoss2(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+    }
+
     boss_spawned_this_cycle = true;
     is_boss_fight = true; 
     printf("BOSS FIGHT!\n");
@@ -203,6 +213,64 @@ void SpawningSystem::spawn_powerup_freeze(float elapsed_ms, RenderSystem* render
             Motion& motion = registry.motions.get(e);
             motion.velocity = { 0.f, FREEZE_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
+        }
+    }
+}
+
+void SpawningSystem::spawn_from_boss_generators(float elapsed_ms, RenderSystem* renderer, float current_speed)
+{
+    if (!registry.survivables.has(current_boss) ||
+        registry.survivables.get(current_boss).health <= 0)
+        return;
+
+    for (uint i = 0; i < registry.bossmodules.components.size(); ++i) {
+        Entity module_entity = registry.bossmodules.entities[i];
+        BossModule& bm = registry.bossmodules.components[i];
+
+        if (bm.type != BossModuleType::Spawner)
+            continue;
+        if (bm.boss != current_boss)
+            continue;
+
+        if (!registry.survivables.has(module_entity) ||
+            registry.survivables.get(module_entity).health <= 0)
+            continue;
+
+        if (!registry.motions.has(module_entity))
+            continue;
+
+        if (bm.spawn_cooldown_ms <= 0.f)
+            continue; 
+
+        bm.spawn_timer_ms -= elapsed_ms * current_speed;
+        if (bm.spawn_timer_ms > 0.f)
+            continue;
+
+        bm.spawn_timer_ms += bm.spawn_cooldown_ms;
+
+        Motion& module_motion = registry.motions.get(module_entity);
+
+        int burst = std::max(1, bm.spawn_burst_count);
+        for (int k = 0; k < burst; ++k) {
+      
+            float offset_x = (-20.f + 40.f * uniform_dist(*rng));
+            vec2 spawn_pos = module_motion.position + vec2(offset_x, 40.f);
+
+            Entity enemy;
+            if (bm.spawn_enemy_type == EnemyType::HELLDOG) {
+                enemy = createHellDog(renderer, spawn_pos);
+                Enemy& e = registry.enemies.get(enemy);
+                e.award_score_on_death = false;     
+            }
+            else {
+                enemy = createHellDog(renderer, spawn_pos);
+            }
+
+            if (registry.motions.has(enemy)) {
+                Motion& em = registry.motions.get(enemy);
+                em.velocity = { 0.f, HELLDOG_MOVE_SPEED };
+                em.angle = -M_PI / 2.0f;
+            }
         }
     }
 }

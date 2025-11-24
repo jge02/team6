@@ -19,6 +19,8 @@ struct Enemy {
 	EnemyType type = EnemyType::CRUISER; // enemy classification
 	float impact_damage = 1.f;            // damage dealt when colliding with player
 	bool has_weapon = true;               // if the enemy has a Weapon component
+
+	bool award_score_on_death = true;
 };
 
 // Boss component
@@ -39,6 +41,12 @@ struct BossModule {
 	int   slot = 0;              // attach position number
 	vec2  local_offset = { 0,0 };  
 	float dmg_forward_ratio = 0.5f; // amount of hurt transfered to father
+
+	// ==== for spawner module ====
+	EnemyType spawn_enemy_type = EnemyType::HELLDOG; 
+	float spawn_cooldown_ms = 0.f;                  
+	float spawn_timer_ms = 0.f;                  
+	int   spawn_burst_count = 1;                   
 };
 
 
@@ -518,7 +526,16 @@ enum class TEXTURE_ASSET_ID {
 	BOSS_1_DAMAGED_2 = BOSS_1_DAMAGED_1 + 1,
 	BOSS_1_MODULE_1 = BOSS_1_DAMAGED_2 + 1,
 	BOSS_1_WEAPON_1 = BOSS_1_MODULE_1 + 1,
-	EXPLOUSURE_1 = BOSS_1_WEAPON_1 + 1,
+	BOSS_2_BODY = BOSS_1_WEAPON_1 + 1,
+	BOSS_2_BODY_DAMAGED_1 = BOSS_2_BODY + 1,
+	BOSS_2_BODY_DAMAGED_2 = BOSS_2_BODY_DAMAGED_1 + 1,
+	BOSS_2_MODULE = BOSS_2_BODY_DAMAGED_2 + 1,
+	BOSS_2_MODULE_DAMAGED_1 = BOSS_2_MODULE + 1,
+	BOSS_2_MODULE_DAMAGED_2 = BOSS_2_MODULE_DAMAGED_1 + 1,
+	BOSS_2_SPAWNER = BOSS_2_MODULE_DAMAGED_2 + 1,
+	BOSS_2_SPAWNER_DAMAGED_1 = BOSS_2_SPAWNER + 1,
+	BOSS_2_SPAWNER_DAMAGED_2 = BOSS_2_SPAWNER_DAMAGED_1 + 1,
+	EXPLOUSURE_1 = BOSS_2_SPAWNER_DAMAGED_2 + 1,
 	EXPLOUSURE_2 = EXPLOUSURE_1 + 1,
 	EXPLOUSURE_3 = EXPLOUSURE_2 + 1,
 	SHIELD = EXPLOUSURE_3 + 1,
@@ -555,7 +572,10 @@ enum class GEOMETRY_BUFFER_ID {
 	BOSS_1_MAIN_BODY = PLAYER_1 + 1,
 	BOSS_1_MODULE_1 = BOSS_1_MAIN_BODY + 1,
 	BOSS_1_WEAPON_1 = BOSS_1_MODULE_1 + 1,
-	SHIELD = BOSS_1_WEAPON_1 + 1,
+	BOSS_2_MAIN_BODY = BOSS_1_WEAPON_1 + 1,
+	BOSS_2_SPAWNER = BOSS_2_MAIN_BODY + 1,
+	BOSS_2_MODULE = BOSS_2_SPAWNER + 1,
+	SHIELD = BOSS_2_MODULE + 1,
 	GEOMETRY_COUNT = SHIELD + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
