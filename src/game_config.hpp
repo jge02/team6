@@ -163,7 +163,7 @@ namespace GameConfig {
     const float HIGHEST_ENEMY_VELOCITY_UNCERTAINTY = 0.01f;
 
     // ========== Shell Config ==========
-    const vec2 SHELL_SIZE = vec2({ 10.f, 10.f });
+    const vec2 SHELL_SIZE = vec2({ 15.f, 15.f });
     const float RICOCHET_PENETRATION_FACTOR = 0.9f; // Penetration deduction ratio after a ricochet
     const float RICOCHET_ANGLE_THRESHOLD_DEG = 45.f; // minimum incident angle to ricochet
     
