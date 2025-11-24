@@ -55,7 +55,7 @@ namespace GameConfig {
     // ========== Enemy Config ==========
     const size_t MAX_NUM_DEADLYS = 100; // on screen
 
-    // ========== Boss Config ==========
+    // ========== Boss 1 Config ==========
     const int  BOSS_TRIGGER_SCORE = 20;  
     const int BOSS_SCORE = 20;
     const int BOSS_MODULE_SCORE = 10;
@@ -78,7 +78,7 @@ namespace GameConfig {
 
     const float BOSS_TURRET_COOLDOWN_MS = 500.f;
 
-    // --- Boss Module Config ---
+    // --- Boss 1 Module Config ---
     const int   BOSS_MODULE_COUNT = 4;
     const int   BOSS_MODULE_MAX_HP = 15;
     const float BOSS_MODULE_ARMOR = 2.25f;
@@ -88,6 +88,25 @@ namespace GameConfig {
         { -120.f,  75.f }, { 120.f,  75.f },
         { -160.f, -9.7 }, { 160.f, -9.7}
     };
+
+
+    // ========== Boss 2 Config ==========
+    const float BOSS_2_WIDTH = 380.f;  
+    const float BOSS_2_HEIGHT = 240.f;
+
+    const int   BOSS_2_TURRET_COUNT = 2;   
+    const int   BOSS_2_SPAWNER_COUNT = 1;  
+
+    const vec2 BOSS_2_TURRET_OFFSETS[BOSS_2_TURRET_COUNT] = {
+        { -160.f,  70.f },
+        {  160.f,  70.f },
+    };
+
+    const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 120 };
+
+    const float BOSS_2_SPAWNER_COOLDOWN_MS = 5000.f; 
+    const int   BOSS_2_SPAWNER_BURST_COUNT = 5;  
+
 
     const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_HEIGHT/2 };
 

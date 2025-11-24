@@ -595,6 +595,12 @@ void DamageSystem::kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSyst
 	unsigned int points = 1; 
 	if (registry.enemies.has(enemy)) {
 		const Enemy& e = registry.enemies.get(enemy);
+
+		if (!e.award_score_on_death) {
+			registry.remove_all_components_of(enemy);
+			return;
+		}
+
 		switch (e.type) {
 		case EnemyType::HELLDOG: points = HELLDOG_SCORE; break;
 		case EnemyType::CRUISER: points = CRUISER_SCORE; break;

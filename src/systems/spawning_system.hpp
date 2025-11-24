@@ -20,6 +20,7 @@ public:
         boss_spawned_this_cycle = false;
         next_boss_threshold = BOSS_TRIGGER_SCORE;
         current_boss = Entity(); 
+        boss_round = 0; 
     }
     
 private:
@@ -29,10 +30,13 @@ private:
                     float window_width, float window_height);
     void spawn_helldog(float elapsed_ms, RenderSystem* renderer, float current_speed,
                          float window_width, float window_height);
+
     void spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
         float window_width, float window_height);
     void spawn_powerup_freeze(float elapsed_ms, RenderSystem* renderer, float current_speed,
         float window_width, float window_height);
+
+    void spawn_from_boss_generators(float elapsed_ms, RenderSystem* renderer, float current_speed);
 
     // Boss
     void spawn_boss(RenderSystem* renderer, float window_width);
@@ -49,6 +53,10 @@ private:
     float next_shield_spawn;
     float next_freeze_spawn;
     float next_helgedog_spawn;
+
+    // which boss?
+    int boss_round; 
+
     
     std::default_random_engine* rng;
     std::uniform_real_distribution<float> uniform_dist;

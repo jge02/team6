@@ -286,6 +286,227 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 }
 
 
+Entity createBoss2(RenderSystem* renderer, vec2 pos)
+{
+	// ===== 1. BOSS 2 MAIN BODY =====
+	auto entity = Entity();
+
+	Mesh& bodyMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_2_MAIN_BODY);
+	registry.meshPtrs.emplace(entity, &bodyMesh);
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::BOSS_2_BODY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::BOSS_2_MAIN_BODY
+		}
+	);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = { GameConfig::BOSS_SPEED_X, BOSS_SPEED_Y };
+	motion.scale = vec2({ BOSS_2_WIDTH, BOSS_2_HEIGHT });
+
+	registry.deadlys.emplace(entity);
+	Enemy& e = registry.enemies.emplace(entity);
+	e.type = EnemyType::BOSS;
+	e.impact_damage = 0.f;
+
+	Survivable& hp = registry.survivables.emplace(entity);
+	hp.max_health = GameConfig::BOSS_MAX_HP; 
+	hp.health = GameConfig::BOSS_MAX_HP;
+
+	Armor& ar = registry.armors.emplace(entity);
+	ar.thickness = GameConfig::BOSS_ARMOR;
+
+	registry.bosses.emplace(entity);
+
+	attachMeshBoundingBox(entity, bodyMesh, BOSS_BODY_MASS);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::BOSS_2_BODY;
+	skins.texture_1 = TEXTURE_ASSET_ID::BOSS_2_BODY_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::BOSS_2_BODY_DAMAGED_2;
+	skins.mid_threshold = 0.7f;
+	skins.low_threshold = 0.4f;
+	skins.stage = -1;
+
+	RenderLayer& bossLayer = registry.renderLayers.emplace(entity);
+	bossLayer.layer = GameConfig::LAYER_BOSS_BODY;
+
+	// ===== 2. BOSS 2 MODULE  =====
+	for (int i = 0; i < GameConfig::BOSS_2_TURRET_COUNT; ++i) {
+		auto mod = Entity();
+
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_2_MODULE);
+		registry.meshPtrs.emplace(mod, &modMesh);
+		registry.renderRequests.insert(
+			mod,
+			{
+				TEXTURE_ASSET_ID::BOSS_2_MODULE,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::BOSS_2_MODULE
+			}
+		);
+
+		Motion& mm = registry.motions.emplace(mod);
+		mm.position = pos;
+		mm.angle = 0.f;
+		mm.scale = vec2({130.f, 130.f });
+
+		registry.deadlys.emplace(mod);
+		registry.enemies.emplace(mod);
+
+		Survivable& mhp = registry.survivables.emplace(mod);
+		mhp.max_health = 3 * BOSS_MODULE_MAX_HP;
+		mhp.health = 3 * BOSS_MODULE_MAX_HP;
+		registry.armors.emplace(mod).thickness = BOSS_MODULE_ARMOR;
+
+		BossModule bm;
+		bm.boss = entity;
+		bm.type = BossModuleType::Turret;
+		bm.slot = i;
+		bm.local_offset = GameConfig::BOSS_2_TURRET_OFFSETS[i];
+		bm.dmg_forward_ratio = GameConfig::DMG_TO_BOSS_WHEN_HIT_MODULE;
+
+		registry.bossmodules.emplace(mod, bm);
+
+		// Module flicker (breathing glow) 
+		FlickerOpacity& flk = registry.flickerOpacities.emplace(mod);
+		flk.period_ms = 900.f + 80.f * (i % 3);
+		flk.minimum_alpha = 0.5f;
+		flk.maximum_alpha = 1.0f;
+		flk.enabled = true;
+		flk.alpha = flk.maximum_alpha;
+
+		DamageSkins& skins = registry.damageSkins.emplace(mod);
+		skins.teture_normal = TEXTURE_ASSET_ID::BOSS_2_MODULE;
+		skins.texture_1 = TEXTURE_ASSET_ID::BOSS_2_MODULE_DAMAGED_1;
+		skins.texture_2 = TEXTURE_ASSET_ID::BOSS_2_MODULE_DAMAGED_2;
+		skins.mid_threshold = 0.7f;
+		skins.low_threshold = 0.4f;
+		skins.stage = -1;
+
+		// Set render layer for boss modules
+		RenderLayer& moduleLayer = registry.renderLayers.emplace(mod);
+		if (i < 2) {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_FRONT;
+		}
+		else {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_REAR;
+		}
+
+		// Attach module on boss
+		Attach at;
+		at.parent = entity;
+		at.local_offset = bm.local_offset;
+		at.local_angle = 0.f;
+		at.inherit_position = true;
+		at.inherit_angle = false;
+		at.inherit_scale = Attach::ScaleInherit::None;
+		at.base_scale = mm.scale;
+		at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+		registry.attaches.emplace(mod, at);
+
+		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
+		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		registry.weapons.emplace(mod, w);
+
+		GunPoint& gp = registry.gunPoints.emplace(mod);
+		gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
+
+		HealthBar& hb = registry.healthBars.emplace(mod);
+		hb.size = vec2({ 50.f, 6.f });
+		hb.offset = vec2({ 0.f, -70 });
+		hb.full_color = { 1.0f, 0.1f, 0.1f };
+		hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+		attachMeshBoundingBox(mod, modMesh, BOSS_MODULE_MASS);
+	}
+
+	// ===== 3. Helldog spawmer module =====
+	{
+		auto gen = Entity();
+
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_2_SPAWNER);
+		registry.meshPtrs.emplace(gen, &modMesh);
+		registry.renderRequests.insert(
+			gen,
+			{
+				TEXTURE_ASSET_ID::BOSS_2_SPAWNER,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::BOSS_2_SPAWNER
+			}
+		);
+
+		Motion& mm = registry.motions.emplace(gen);
+		mm.position = pos;
+		mm.angle = 0.f;
+		mm.scale = vec2({ 170.f, 170.f });
+
+		registry.deadlys.emplace(gen);
+		registry.enemies.emplace(gen);
+
+		Survivable& mhp = registry.survivables.emplace(gen);
+		mhp.max_health = 4 *  BOSS_MODULE_MAX_HP;
+		mhp.health = 4 * BOSS_MODULE_MAX_HP;
+		registry.armors.emplace(gen).thickness = BOSS_MODULE_ARMOR;
+
+		BossModule bm;
+		bm.boss = entity;
+		bm.type = BossModuleType::Spawner; 
+		bm.slot = 0;
+		bm.local_offset = GameConfig::BOSS_2_SPAWNER_OFFSET;
+		bm.dmg_forward_ratio = GameConfig::DMG_TO_BOSS_WHEN_HIT_MODULE;
+		bm.spawn_enemy_type = EnemyType::HELLDOG;
+		bm.spawn_cooldown_ms = GameConfig::BOSS_2_SPAWNER_COOLDOWN_MS;
+		bm.spawn_timer_ms = bm.spawn_cooldown_ms * 0.5f; 
+		bm.spawn_burst_count = GameConfig::BOSS_2_SPAWNER_BURST_COUNT;
+		registry.bossmodules.emplace(gen, bm);
+
+		
+		Attach at;
+		at.parent = entity;
+		at.local_offset = BOSS_2_SPAWNER_OFFSET;
+		at.local_angle = 0.f;
+		at.inherit_position = true;
+		at.inherit_angle = false;
+		at.inherit_scale = Attach::ScaleInherit::None;
+		at.base_scale = mm.scale;
+		at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+		registry.attaches.emplace(gen, at);
+
+		// Module flicker (breathing glow) 
+		FlickerOpacity& flk = registry.flickerOpacities.emplace(gen);
+		flk.period_ms = 900.f + 80.f;
+		flk.minimum_alpha = 0.5f;
+		flk.maximum_alpha = 1.0f;
+		flk.enabled = true;
+		flk.alpha = flk.maximum_alpha;
+
+		DamageSkins& skins = registry.damageSkins.emplace(gen);
+		skins.teture_normal = TEXTURE_ASSET_ID::BOSS_2_SPAWNER;
+		skins.texture_1 = TEXTURE_ASSET_ID::BOSS_2_SPAWNER_DAMAGED_1;
+		skins.texture_2 = TEXTURE_ASSET_ID::BOSS_2_SPAWNER_DAMAGED_2;
+		skins.mid_threshold = 0.7f;
+		skins.low_threshold = 0.4f;
+		skins.stage = -1;
+
+		HealthBar& hb = registry.healthBars.emplace(gen);
+		hb.size = vec2({ 50.f, 6.f });
+		hb.offset = vec2({ 0.f, -70 });
+		hb.full_color = { 1.0f, 0.1f, 0.1f };
+		hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+		attachMeshBoundingBox(gen, modMesh, BOSS_MODULE_MASS);
+	}
+
+	return entity;
+}
+
+
+
 Entity createPowerUp_Health(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
