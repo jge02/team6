@@ -33,6 +33,7 @@
 #include "attribute_system.hpp"
 #include "health_bar_system.hpp"
 #include "particle_system.hpp"
+#include "black_hole_system.hpp"
 
 using namespace GameConfig;
 
@@ -64,6 +65,8 @@ WorldSystem::WorldSystem() {
 	attribute_system = new AttributeSystem();
 	health_bar_system = new HealthBarSystem(); 
 	particle_system = new ParticleSystem();
+	black_hole_system = new BlackHoleSystem();
+	black_hole_system->set_dependencies(damage_system, audio_system, score_system);
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
@@ -93,6 +96,7 @@ WorldSystem::~WorldSystem() {
 	delete attribute_system;
 	delete health_bar_system;
 	delete particle_system;
+	delete black_hole_system;
 
 	Mix_CloseAudio();
 
@@ -410,6 +414,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Update health bar
 		health_bar_system->update(elapsed_ms_since_last_update);
 
+		if (!is_frozen) {
+			black_hole_system->update(elapsed_ms_since_last_update);
+		}
+
 	} else if (is_in_tutorial()) {
 		// Handle tutorial-specific updates
 		update_tutorial_systems(elapsed_ms_since_last_update);
@@ -487,6 +495,9 @@ void WorldSystem::restart_game() {
 	if (registry.players.has(player)) {
 		registry.players.get(player).drift_emitter = drift_emitter;
 	}
+	
+	// Temporary: spawn a test black hole near the top-center to validate gameplay feel
+	createBlackHole(renderer, { window_width_px * 0.5f, window_height_px * 0.35f }, GameConfig::BLACK_HOLE_DEFAULT_STRENGTH);
 
 	// restore player drag_coef
 	if (registry.motions.has(player)) {

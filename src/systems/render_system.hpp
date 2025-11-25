@@ -81,7 +81,8 @@ class RenderSystem {
 			textures_path("shield.png"),
 			textures_path("shield_damaged.png"),
 			textures_path("power_up_shield.png"),
-			textures_path("power_up_freeze.png")
+			textures_path("power_up_freeze.png"),
+			textures_path("black_hole.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -94,7 +95,7 @@ class RenderSystem {
 		shader_path("water"),
 		shader_path("scrolling_background"),
 		shader_path("text"),
-		shader_path("particle")};
+		shader_path("particles")};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;

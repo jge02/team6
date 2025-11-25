@@ -9,6 +9,7 @@
 
 #include "tiny_ecs_registry.hpp"
 
+
 extern ECSRegistry registry;
 
 namespace {

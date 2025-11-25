@@ -9,6 +9,7 @@
 using namespace GameConfig;
 
 extern ECSRegistry registry;
+extern Debug debugging;
 
 namespace {
 	constexpr float DEG2RAD = 3.14159265358979323846f / 180.f;
@@ -20,7 +21,7 @@ ParticleSystem::ParticleSystem()
 
 void ParticleSystem::update(float elapsed_ms)
 {
-	if (registry.particleEmitters.components.empty())
+	if (debugging.in_freeze_mode || registry.particleEmitters.components.empty())
 		return;
 
 	for (size_t i = 0; i < registry.particleEmitters.components.size(); ++i) {
@@ -58,6 +59,7 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.drag = 2.4f;
 		emitter.radial_pull = 0.f;
 		emitter.swirl_strength = 0.f;
+		emitter.orbit_mode = false;
 		break;
 	case ParticleEmitterPreset::BlackHoleSingularity:
 		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;
@@ -75,11 +77,12 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.align_to_owner_angle = false;
 		emitter.align_to_owner_velocity = false;
 		emitter.base_direction = vec2(0.f, -1.f);
-		emitter.direction_spread_deg = 180.f;
-		emitter.spawn_radius = 90.f;
-		emitter.drag = 0.1f;
-		emitter.radial_pull = BLACK_HOLE_PARTICLE_PULL;
-		emitter.swirl_strength = BLACK_HOLE_PARTICLE_SWIRL;
+		emitter.direction_spread_deg = 8.f;
+		emitter.spawn_radius = 260.f;
+		emitter.drag = 0.05f;
+		emitter.radial_pull = 0.f;
+		emitter.swirl_strength = 0.f;
+		emitter.orbit_mode = true;
 		break;
 	default:
 		break;
@@ -166,6 +169,14 @@ void ParticleSystem::updateEmitter(Entity entity, ParticleEmitter& emitter, floa
 		particle.position += particle.velocity * dt;
 		particle.rotation += particle.rotation_speed * dt;
 
+		if (emitter.orbit_mode && particle.radial_distance > 0.f) {
+			float angle = atan2(particle.position.y - origin.y, particle.position.x - origin.x);
+			angle += particle.angular_velocity * dt;
+			particle.radial_distance = std::max(0.f, particle.radial_distance - particle.radial_shrink_rate * elapsed_ms);
+			vec2 orbit = { cos(angle), sin(angle) };
+			particle.position = origin + orbit * particle.radial_distance;
+		}
+
 		float progress = 1.f - (particle.remaining_ms / particle.lifetime_ms);
 		progress = std::max(0.f, std::min(1.f, progress));
 		particle.current_size = particle.start_size + (particle.end_size - particle.start_size) * progress;
@@ -204,9 +215,21 @@ void ParticleSystem::spawnParticle(ParticleEmitter& emitter, const vec2& emitter
 		float angle = zero_to_one(rng) * 2.f * (float)M_PI;
 		vec2 offset = { cos(angle) * radius, sin(angle) * radius };
 		particle.position = emitter_position + offset;
+		if (emitter.orbit_mode) {
+			particle.radial_distance = radius;
+			particle.radial_shrink_rate = radius / std::max(1.f, particle.lifetime_ms);
+			particle.angular_velocity = (speed / std::max(20.f, radius)) * (((int)(zero_to_one(rng) * 10) % 2 == 0) ? 1.f : -1.f);
+		} else {
+			particle.radial_distance = 0.f;
+			particle.radial_shrink_rate = 0.f;
+			particle.angular_velocity = 0.f;
+		}
 	}
 	else {
 		particle.position = emitter_position;
+		particle.radial_distance = 0.f;
+		particle.radial_shrink_rate = 0.f;
+		particle.angular_velocity = 0.f;
 	}
 
 	particle.rotation = random_range(-M_PI, M_PI);

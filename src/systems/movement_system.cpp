@@ -49,6 +49,21 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         input_vel_dir += vec2(0.f, 1.f);
 
     float magnitude = length(input_vel_dir);
+    float elapsed_sec = elapsed_ms / 1000.f;
+    auto is_within_radius = [&](const vec2& position, float radius) -> bool {
+        for (size_t i = 0; i < registry.blackHoles.components.size(); ++i) {
+            Entity hole = registry.blackHoles.entities[i];
+            if (!registry.motions.has(hole))
+                continue;
+            const Motion& hole_motion = registry.motions.get(hole);
+            const BlackHole& hole_comp = registry.blackHoles.components[i];
+            if (glm::distance(position, hole_motion.position) <= radius)
+                return true;
+        }
+        return false;
+    };
+    bool player_near_black_hole = !debugging.in_freeze_mode &&
+        is_within_radius(motion.position, GameConfig::BLACK_HOLE_DRIFT_RADIUS);
     if (magnitude > 0.f)
         input_vel_dir /= magnitude; // normalize
 
@@ -65,7 +80,6 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         }
 
         // Apply acceleration
-        float elapsed_sec = elapsed_ms / 1000.f;
         if (magnitude > 0.f) {
             motion.velocity += input_vel_dir * PLAYER_DRIFT_ACCELERATION * elapsed_sec;
         }
@@ -87,12 +101,23 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         // Basic Movement Logic
         if (magnitude > 0.f)
         {
-            motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
+            if (player_near_black_hole) {
+                motion.velocity += input_vel_dir * PLAYER_DRIFT_ACCELERATION * elapsed_sec;
+            } else {
+                motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
+            }
         }
         else
         {
             // Apply drag when no input
-            apply_drag(motion, elapsed_ms);
+            if (player_near_black_hole) {
+                float original_drag = motion.drag_coef;
+                motion.drag_coef = PLAYER_DRAG_COEF_ADVANCED;
+                apply_drag(motion, elapsed_ms);
+                motion.drag_coef = original_drag;
+            } else {
+                apply_drag(motion, elapsed_ms);
+            }
         }
     }
 

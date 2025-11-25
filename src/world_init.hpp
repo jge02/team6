@@ -54,6 +54,9 @@ Entity createFlame(RenderSystem* renderer, Entity parent);
 // generic particle emitter
 Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmitterPreset preset, vec2 local_offset = { 0.f, 0.f });
 
+// black hole spawner
+Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength);
+
 // a explosure effect (small)
 Entity createExplosion_1(RenderSystem* renderer, vec2 pos);
 

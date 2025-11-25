@@ -68,12 +68,23 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_MAX_SPEED = 220.f;
     const float BLACK_HOLE_PARTICLE_START_SIZE = 18.f;
     const float BLACK_HOLE_PARTICLE_END_SIZE = 2.f;
-    const vec3 BLACK_HOLE_PARTICLE_COLOR_START = { 0.45f, 0.7f, 1.2f };
-    const vec3 BLACK_HOLE_PARTICLE_COLOR_END = { 0.05f, 0.05f, 0.1f };
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_START = { 1.1f, 0.4f, 0.25f };
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_END = { 0.5f, 0.05f, 0.05f };
     const float BLACK_HOLE_PARTICLE_START_ALPHA = 0.65f;
     const float BLACK_HOLE_PARTICLE_END_ALPHA = 0.0f;
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
+    const float BLACK_HOLE_DURATION_MS = 10000.f;
+    const float BLACK_HOLE_RADIUS = 600.f;
+    const float BLACK_HOLE_DRIFT_RADIUS = 400.f;
+    const float BLACK_HOLE_DRIFT_OVERRIDE_DURATION_MS = 800.f;
+    const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
+    const float BLACK_HOLE_MIN_DISTANCE = 80.f;
+    const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
+    const float BLACK_HOLE_DAMAGE_RADIUS = 120.f;
+    const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
+    const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
+    const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;

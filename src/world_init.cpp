@@ -96,6 +96,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	motion.velocity = { GameConfig::BOSS_SPEED_X, BOSS_SPEED_Y };
 	motion.scale = vec2({ BOSS_1_WIDTH, BOSS_1_HEIGHT });
 
+	
 	registry.deadlys.emplace(entity);
 	Enemy& e = registry.enemies.emplace(entity);
 	e.type = EnemyType::BOSS;
@@ -1283,6 +1284,47 @@ Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmit
 	attach.inherit_angle = true;
 	attach.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
 	registry.attaches.emplace(entity, attach);
+
+	return entity;
+}
+
+Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
+{
+	Entity entity;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS * 0.5f, GameConfig::BLACK_HOLE_RADIUS * 0.5f });
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 0.f };
+
+	registry.renderRequests.insert(entity, {
+		TEXTURE_ASSET_ID::BLACK_HOLE,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE
+	});
+
+	RenderLayer layer;
+	layer.layer = GameConfig::LAYER_EFFECTS;
+	registry.renderLayers.insert(entity, layer);
+
+	BlackHole& black_hole = registry.blackHoles.emplace(entity);
+	black_hole.strength = strength;
+	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
+	black_hole.duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
+	black_hole.damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+
+	Entity emitter = createParticleEmitter(renderer, entity, ParticleEmitterPreset::BlackHoleSingularity);
+	if (registry.particleEmitters.has(emitter)) {
+		ParticleEmitter& emitter_comp = registry.particleEmitters.get(emitter);
+		emitter_comp.enabled = true;
+		emitter_comp.owner = entity;
+	}
+	black_hole.particle_emitter = emitter;
 
 	return entity;
 }
