@@ -549,12 +549,9 @@ void RenderSystem::draw()
 	// Truely render to the screen
 	drawToScreen();
 
-	vec2 mouse_pos = {0.f, 0.f};
-	double mx,my;
-	glfwGetCursorPos(window,&mx,&my);
-	mouse_pos.x = (float)mx;
-	mouse_pos.y = (float)my;
-	drawReticle(mouse_pos, projection_2D);
+	double mx, my;
+	glfwGetCursorPos(window, &mx, &my);
+	drawReticle({mx, my}, projection_2D);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
