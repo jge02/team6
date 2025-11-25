@@ -428,6 +428,66 @@ void RenderSystem::drawText(Entity entity, const mat3& projection) {
 	gl_has_errors();
 }
 
+inline void RenderSystem::drawReticle(vec2 mouse_pos, const mat3& projection) {
+	GLint program = effects[(GLuint)EFFECT_ASSET_ID::SALMON];
+	glUseProgram(program);
+	gl_has_errors();
+	GLint fcolor_loc = glGetUniformLocation(program, "fcolor");
+	if (fcolor_loc >= 0) {
+		vec3 color = RETICLE_COLOR;
+		glUniform3fv(fcolor_loc, 1, (float*)&color);
+	}
+	vec3 color = RETICLE_COLOR;
+	std::vector<ColoredVertex> vertices;
+	std::vector<uint16_t> indices;
+	vertices.reserve(12);
+	indices.reserve(12);
+
+	// top
+	vertices.push_back({{mouse_pos.x, mouse_pos.y - DISTANCE_FROM_CENTER, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
+	// bottom
+	vertices.push_back({{mouse_pos.x, mouse_pos.y + DISTANCE_FROM_CENTER, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
+	// left
+	vertices.push_back({{mouse_pos.x - DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+	// right
+	vertices.push_back({{mouse_pos.x + DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+
+	for (uint16_t i = 0; i < 12; i++){
+		indices.push_back(i);
+	} 
+
+	GLuint temp_vbo, temp_ibo; glGenBuffers(1,&temp_vbo); glGenBuffers(1,&temp_ibo);
+	glBindBuffer(GL_ARRAY_BUFFER,temp_vbo); glBufferData(GL_ARRAY_BUFFER,sizeof(ColoredVertex)*vertices.size(),vertices.data(),GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,temp_ibo); glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(uint16_t)*indices.size(),indices.data(),GL_DYNAMIC_DRAW);
+	GLint in_position_loc = glGetAttribLocation(program,"in_position");
+	GLint in_color_loc = glGetAttribLocation(program,"in_color");
+	glEnableVertexAttribArray(in_position_loc);
+	glVertexAttribPointer(in_position_loc, 3, GL_FLOAT,GL_FALSE, sizeof(ColoredVertex), (void*)0);
+	glEnableVertexAttribArray(in_color_loc);
+	glVertexAttribPointer(in_color_loc, 3, GL_FLOAT,GL_FALSE, sizeof(ColoredVertex), (void*)sizeof(vec3));
+	Transform t; 
+	GLint transform_loc = glGetUniformLocation(program, "transform");
+	GLint projection_loc = glGetUniformLocation(program, "projection");
+	glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*) & t.mat);
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*) & projection);
+	GLint light_up_uloc = glGetUniformLocation(program, "light_up");
+	if (light_up_uloc >= 0) {
+		glUniform1i(light_up_uloc, 0); 
+	}
+	glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_SHORT, nullptr);
+	glDeleteBuffers(1, &temp_vbo);
+	glDeleteBuffers(1, &temp_ibo);
+}
+
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -488,6 +548,13 @@ void RenderSystem::draw()
 
 	// Truely render to the screen
 	drawToScreen();
+
+	vec2 mouse_pos = {0.f, 0.f};
+	double mx,my;
+	glfwGetCursorPos(window,&mx,&my);
+	mouse_pos.x = (float)mx;
+	mouse_pos.y = (float)my;
+	drawReticle(mouse_pos, projection_2D);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
