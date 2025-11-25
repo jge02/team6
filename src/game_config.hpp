@@ -47,6 +47,33 @@ namespace GameConfig {
     const float PLAYER_1_HEIGHT = 100.f;
     const float PLAYER_SHIELD_CAPACITY = 6.f; 
     const float PLAYER_SHIELD_SCALE_FACTOR = 1.2f;
+    // ========== Particle Config ==========
+    const size_t PARTICLE_SYSTEM_MAX_BATCH = 512;
+    const float DRIFT_PARTICLE_RATE = 220.f;
+    const float DRIFT_PARTICLE_MIN_LIFE_MS = 150.f;
+    const float DRIFT_PARTICLE_MAX_LIFE_MS = 420.f;
+    const float DRIFT_PARTICLE_MIN_SPEED = 180.f;
+    const float DRIFT_PARTICLE_MAX_SPEED = 520.f;
+    const float DRIFT_PARTICLE_START_SIZE = 26.f;
+    const float DRIFT_PARTICLE_END_SIZE = 4.f;
+    const vec3 DRIFT_PARTICLE_COLOR_START = { 1.0f, 0.85f, 0.45f };
+    const vec3 DRIFT_PARTICLE_COLOR_END = { 0.2f, 0.4f, 1.2f };
+    const float DRIFT_PARTICLE_START_ALPHA = 0.95f;
+    const float DRIFT_PARTICLE_END_ALPHA = 0.0f;
+
+    const float BLACK_HOLE_PARTICLE_RATE = 360.f;
+    const float BLACK_HOLE_PARTICLE_MIN_LIFE_MS = 600.f;
+    const float BLACK_HOLE_PARTICLE_MAX_LIFE_MS = 1400.f;
+    const float BLACK_HOLE_PARTICLE_MIN_SPEED = 80.f;
+    const float BLACK_HOLE_PARTICLE_MAX_SPEED = 220.f;
+    const float BLACK_HOLE_PARTICLE_START_SIZE = 18.f;
+    const float BLACK_HOLE_PARTICLE_END_SIZE = 2.f;
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_START = { 0.45f, 0.7f, 1.2f };
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_END = { 0.05f, 0.05f, 0.1f };
+    const float BLACK_HOLE_PARTICLE_START_ALPHA = 0.65f;
+    const float BLACK_HOLE_PARTICLE_END_ALPHA = 0.0f;
+    const float BLACK_HOLE_PARTICLE_PULL = 900.f;
+    const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;

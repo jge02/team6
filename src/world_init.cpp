@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
+#include "systems/particle_system.hpp"
 
 
 using namespace GameConfig;
@@ -1239,6 +1240,49 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 	at.inherit_scale = Attach::ScaleInherit::FlipXOnly; 
 	at.base_scale = motion.scale; 
 	registry.attaches.emplace(entity, at);
+
+	return entity;
+}
+Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmitterPreset preset, vec2 local_offset)
+{
+	Entity entity;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	if (registry.motions.has(parent))
+		motion.position = registry.motions.get(parent).position + local_offset;
+	else
+		motion.position = local_offset;
+	motion.scale = vec2({ 16.f, 16.f });
+	motion.angle = 0.f;
+	motion.velocity = { 0.f, 0.f };
+
+	RenderRequest request;
+	request.used_effect = EFFECT_ASSET_ID::PARTICLE;
+	request.used_geometry = GEOMETRY_BUFFER_ID::SPRITE;
+	registry.renderRequests.insert(entity, request);
+
+	ParticleEmitter emitter;
+	emitter.owner = parent;
+	emitter.local_offset = local_offset;
+	emitter.enabled = false;
+	ParticleSystem::applyPreset(emitter, preset);
+	registry.particleEmitters.insert(entity, emitter);
+
+	RenderLayer layer;
+	layer.layer = GameConfig::LAYER_EFFECTS;
+	registry.renderLayers.insert(entity, layer);
+
+	Attach attach;
+	attach.parent = parent;
+	attach.local_offset = local_offset;
+	attach.local_angle = 0.f;
+	attach.inherit_position = true;
+	attach.inherit_angle = true;
+	attach.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+	registry.attaches.emplace(entity, attach);
 
 	return entity;
 }

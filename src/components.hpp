@@ -10,6 +10,8 @@ struct Player
 {
 	float damage_factor = 1.0f;
 	unsigned int score = 0;
+	Entity drift_emitter = Entity();
+	Entity black_hole_emitter = Entity();
 };
 
 // Enemy Component - enemy metadata and combat behavior
@@ -475,6 +477,62 @@ struct Drifting {
 
 struct SpawnedExplosion {};
 
+enum class ParticleEmitterPreset {
+	Custom = 0,
+	DriftThruster,
+	BlackHoleSingularity
+};
+
+struct ParticleState {
+	vec2 position = { 0.f, 0.f };
+	vec2 velocity = { 0.f, 0.f };
+	float lifetime_ms = 1000.f;
+	float remaining_ms = 1000.f;
+	float start_size = 10.f;
+	float end_size = 1.f;
+	vec3 start_color = { 1.f, 1.f, 1.f };
+	vec3 end_color = { 1.f, 1.f, 1.f };
+	float start_alpha = 1.f;
+	float end_alpha = 0.f;
+	float rotation = 0.f;
+	float rotation_speed = 0.f;
+	float current_size = 1.f;
+	vec3 current_color = { 1.f, 1.f, 1.f };
+	float current_alpha = 1.f;
+};
+
+struct ParticleEmitter {
+	ParticleEmitterPreset preset = ParticleEmitterPreset::Custom;
+	Entity owner = Entity();
+	vec2 local_offset = { 0.f, 0.f };
+	bool enabled = false;
+	bool align_to_owner_angle = true;
+	bool align_to_owner_velocity = false;
+	vec2 base_direction = vec2(-1.f, 0.f);
+	float direction_spread_deg = 12.f;
+	float spawn_radius = 8.f;
+
+	size_t max_particles = 128;
+	float emission_rate = 60.f; // particles per second
+	float min_lifetime_ms = 200.f;
+	float max_lifetime_ms = 600.f;
+	float min_speed = 50.f;
+	float max_speed = 200.f;
+	float start_size = 12.f;
+	float end_size = 2.f;
+	vec3 start_color = { 1.f, 1.f, 1.f };
+	vec3 end_color = { 0.3f, 0.3f, 0.3f };
+	float start_alpha = 1.f;
+	float end_alpha = 0.f;
+	vec2 acceleration = { 0.f, 0.f };
+	float drag = 0.f;
+	float radial_pull = 0.f;
+	float swirl_strength = 0.f;
+
+	float emission_accumulator = 0.f;
+	std::vector<ParticleState> particles;
+};
+
 
 /**
  * The following enumerators represent global identifiers refering to graphic
@@ -554,7 +612,8 @@ enum class EFFECT_ASSET_ID {
 	WATER = TEXTURED + 1,
 	SCROLLING_BACKGROUND = WATER + 1,
 	TEXT = SCROLLING_BACKGROUND + 1,
-	EFFECT_COUNT = TEXT + 1
+	PARTICLE = TEXT + 1,
+	EFFECT_COUNT = PARTICLE + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 

@@ -93,7 +93,8 @@ class RenderSystem {
 		shader_path("textured"),
 		shader_path("water"),
 		shader_path("scrolling_background"),
-		shader_path("text") };
+		shader_path("text"),
+		shader_path("particle")};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
@@ -138,6 +139,7 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
+	void drawParticleEmitter(Entity entity, const mat3& projection);
 	void drawToScreen();
 
 	// Window handle
@@ -148,6 +150,8 @@ private:
 	GLuint frame_buffer;
 	GLuint off_screen_render_buffer_color;
 	GLuint off_screen_render_buffer_depth;
+	
+	GLuint particle_instance_vbo = 0;
 
 	Entity screen_state_entity;
 };

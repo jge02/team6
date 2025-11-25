@@ -1,0 +1,228 @@
+#include "particle_system.hpp"
+
+#include "tiny_ecs_registry.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <random>
+
+using namespace GameConfig;
+
+extern ECSRegistry registry;
+
+namespace {
+	constexpr float DEG2RAD = 3.14159265358979323846f / 180.f;
+}
+
+ParticleSystem::ParticleSystem()
+	: rng(std::random_device{}())
+	, zero_to_one(0.f, 1.f) {}
+
+void ParticleSystem::update(float elapsed_ms)
+{
+	if (registry.particleEmitters.components.empty())
+		return;
+
+	for (size_t i = 0; i < registry.particleEmitters.components.size(); ++i) {
+		Entity entity = registry.particleEmitters.entities[i];
+		if (!registry.motions.has(entity))
+			continue;
+
+		updateEmitter(entity, registry.particleEmitters.components[i], elapsed_ms);
+	}
+}
+
+void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset preset)
+{
+	emitter.preset = preset;
+	emitter.particles.clear();
+	switch (preset) {
+	case ParticleEmitterPreset::DriftThruster:
+		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;
+		emitter.emission_rate = DRIFT_PARTICLE_RATE;
+		emitter.min_lifetime_ms = DRIFT_PARTICLE_MIN_LIFE_MS;
+		emitter.max_lifetime_ms = DRIFT_PARTICLE_MAX_LIFE_MS;
+		emitter.min_speed = DRIFT_PARTICLE_MIN_SPEED;
+		emitter.max_speed = DRIFT_PARTICLE_MAX_SPEED;
+		emitter.start_size = DRIFT_PARTICLE_START_SIZE;
+		emitter.end_size = DRIFT_PARTICLE_END_SIZE;
+		emitter.start_color = DRIFT_PARTICLE_COLOR_START;
+		emitter.end_color = DRIFT_PARTICLE_COLOR_END;
+		emitter.start_alpha = DRIFT_PARTICLE_START_ALPHA;
+		emitter.end_alpha = DRIFT_PARTICLE_END_ALPHA;
+		emitter.align_to_owner_angle = true;
+		emitter.align_to_owner_velocity = false;
+		emitter.base_direction = vec2(-1.f, 0.f);
+		emitter.direction_spread_deg = 28.f;
+		emitter.spawn_radius = 16.f;
+		emitter.drag = 2.4f;
+		emitter.radial_pull = 0.f;
+		emitter.swirl_strength = 0.f;
+		break;
+	case ParticleEmitterPreset::BlackHoleSingularity:
+		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;
+		emitter.emission_rate = BLACK_HOLE_PARTICLE_RATE;
+		emitter.min_lifetime_ms = BLACK_HOLE_PARTICLE_MIN_LIFE_MS;
+		emitter.max_lifetime_ms = BLACK_HOLE_PARTICLE_MAX_LIFE_MS;
+		emitter.min_speed = BLACK_HOLE_PARTICLE_MIN_SPEED;
+		emitter.max_speed = BLACK_HOLE_PARTICLE_MAX_SPEED;
+		emitter.start_size = BLACK_HOLE_PARTICLE_START_SIZE;
+		emitter.end_size = BLACK_HOLE_PARTICLE_END_SIZE;
+		emitter.start_color = BLACK_HOLE_PARTICLE_COLOR_START;
+		emitter.end_color = BLACK_HOLE_PARTICLE_COLOR_END;
+		emitter.start_alpha = BLACK_HOLE_PARTICLE_START_ALPHA;
+		emitter.end_alpha = BLACK_HOLE_PARTICLE_END_ALPHA;
+		emitter.align_to_owner_angle = false;
+		emitter.align_to_owner_velocity = false;
+		emitter.base_direction = vec2(0.f, -1.f);
+		emitter.direction_spread_deg = 180.f;
+		emitter.spawn_radius = 90.f;
+		emitter.drag = 0.1f;
+		emitter.radial_pull = BLACK_HOLE_PARTICLE_PULL;
+		emitter.swirl_strength = BLACK_HOLE_PARTICLE_SWIRL;
+		break;
+	default:
+		break;
+	}
+
+	emitter.particles.reserve(emitter.max_particles);
+}
+
+void ParticleSystem::updateEmitter(Entity entity, ParticleEmitter& emitter, float elapsed_ms)
+{
+	const Motion& emitter_motion = registry.motions.get(entity);
+	vec2 origin = emitter_motion.position;
+	float dt = elapsed_ms / 1000.f;
+
+	vec2 facing = emitter.base_direction;
+	if (registry.motions.has(emitter.owner)) {
+		const Motion& owner_motion = registry.motions.get(emitter.owner);
+		if (emitter.align_to_owner_velocity) {
+			vec2 vel = owner_motion.velocity;
+			if (length(vel) > 1.f)
+				facing = normalize(vel);
+		}
+		if (emitter.align_to_owner_angle) {
+			float c = cos(owner_motion.angle);
+			float s = sin(owner_motion.angle);
+			vec2 dir = emitter.base_direction;
+			facing = { dir.x * c - dir.y * s, dir.x * s + dir.y * c };
+		}
+	}
+	else if (emitter.align_to_owner_angle) {
+		float c = cos(emitter_motion.angle);
+		float s = sin(emitter_motion.angle);
+		vec2 dir = emitter.base_direction;
+		facing = { dir.x * c - dir.y * s, dir.x * s + dir.y * c };
+	}
+
+	if (length(facing) < 0.001f)
+		facing = vec2(-1.f, 0.f);
+	else
+		facing = normalize(facing);
+
+	if (emitter.enabled) {
+		emitter.emission_accumulator += emitter.emission_rate * dt;
+	}
+
+	size_t available = emitter.max_particles > emitter.particles.size()
+		? emitter.max_particles - emitter.particles.size()
+		: 0;
+
+	int spawn_amount = static_cast<int>(std::min<float>((float)available, floor(emitter.emission_accumulator)));
+	if (spawn_amount > 0) {
+		emitter.emission_accumulator -= spawn_amount;
+		for (int i = 0; i < spawn_amount; ++i) {
+			spawnParticle(emitter, origin, facing);
+		}
+	}
+
+	for (size_t i = 0; i < emitter.particles.size();) {
+		ParticleState& particle = emitter.particles[i];
+		particle.remaining_ms -= elapsed_ms;
+		if (particle.remaining_ms <= 0.f) {
+			particle = std::move(emitter.particles.back());
+			emitter.particles.pop_back();
+			continue;
+		}
+
+		vec2 accel = emitter.acceleration;
+		if (emitter.radial_pull != 0.f) {
+			vec2 dir = origin - particle.position;
+			float dist = std::max(12.f, length(dir));
+			vec2 dir_norm = dir / dist;
+			accel += dir_norm * emitter.radial_pull;
+			if (emitter.swirl_strength != 0.f) {
+				vec2 tangent = { -dir_norm.y, dir_norm.x };
+				accel += tangent * emitter.swirl_strength;
+			}
+		}
+
+		particle.velocity += accel * dt;
+		if (emitter.drag > 0.f) {
+			float drag_factor = std::max(0.f, 1.f - emitter.drag * dt);
+			particle.velocity *= drag_factor;
+		}
+		particle.position += particle.velocity * dt;
+		particle.rotation += particle.rotation_speed * dt;
+
+		float progress = 1.f - (particle.remaining_ms / particle.lifetime_ms);
+		progress = std::max(0.f, std::min(1.f, progress));
+		particle.current_size = particle.start_size + (particle.end_size - particle.start_size) * progress;
+		particle.current_color = particle.start_color + (particle.end_color - particle.start_color) * progress;
+		particle.current_alpha = particle.start_alpha + (particle.end_alpha - particle.start_alpha) * progress;
+		++i;
+	}
+}
+
+void ParticleSystem::spawnParticle(ParticleEmitter& emitter, const vec2& emitter_position, const vec2& facing_dir)
+{
+	if (emitter.particles.size() >= emitter.max_particles)
+		return;
+
+	ParticleState particle;
+	float lifetime = random_range(emitter.min_lifetime_ms, emitter.max_lifetime_ms);
+	particle.lifetime_ms = lifetime;
+	particle.remaining_ms = lifetime;
+	particle.start_size = emitter.start_size;
+	particle.end_size = emitter.end_size;
+	particle.start_color = emitter.start_color;
+	particle.end_color = emitter.end_color;
+	particle.start_alpha = emitter.start_alpha;
+	particle.end_alpha = emitter.end_alpha;
+	particle.current_size = emitter.start_size;
+	particle.current_color = emitter.start_color;
+	particle.current_alpha = emitter.start_alpha;
+
+	float spread_angle = ((zero_to_one(rng) * 2.f) - 1.f) * emitter.direction_spread_deg * DEG2RAD;
+	vec2 direction = rotate2D(facing_dir, spread_angle);
+	float speed = random_range(emitter.min_speed, emitter.max_speed);
+	particle.velocity = direction * speed;
+
+	if (emitter.spawn_radius > 0.f) {
+		float radius = zero_to_one(rng) * emitter.spawn_radius;
+		float angle = zero_to_one(rng) * 2.f * (float)M_PI;
+		vec2 offset = { cos(angle) * radius, sin(angle) * radius };
+		particle.position = emitter_position + offset;
+	}
+	else {
+		particle.position = emitter_position;
+	}
+
+	particle.rotation = random_range(-M_PI, M_PI);
+	particle.rotation_speed = random_range(-6.f, 6.f);
+
+	emitter.particles.push_back(particle);
+}
+
+vec2 ParticleSystem::rotate2D(const vec2& v, float radians) const
+{
+	float c = cos(radians);
+	float s = sin(radians);
+	return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
+}
+
+float ParticleSystem::random_range(float min_value, float max_value)
+{
+	return min_value + (max_value - min_value) * zero_to_one(rng);
+}

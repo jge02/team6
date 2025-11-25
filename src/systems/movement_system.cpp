@@ -21,6 +21,7 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         return;
 
     Motion &motion = registry.motions.get(player);
+    Player* player_data = registry.players.has(player) ? &registry.players.get(player) : nullptr;
 
     if (registry.deathTimers.has(player))
         return;
@@ -59,6 +60,9 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
             drift.original_drag = motion.drag_coef;
             motion.drag_coef = PLAYER_DRAG_COEF_ADVANCED; // Low drifting drag
         }
+        if (player_data && registry.particleEmitters.has(player_data->drift_emitter)) {
+            registry.particleEmitters.get(player_data->drift_emitter).enabled = true;
+        }
 
         // Apply acceleration
         float elapsed_sec = elapsed_ms / 1000.f;
@@ -75,6 +79,9 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
             Drifting& drift = registry.driftings.get(player);
             motion.drag_coef = drift.original_drag;
             registry.driftings.remove(player);
+        }
+        if (player_data && registry.particleEmitters.has(player_data->drift_emitter)) {
+            registry.particleEmitters.get(player_data->drift_emitter).enabled = false;
         }
 
         // Basic Movement Logic

@@ -24,6 +24,7 @@
 #include "menu_system.hpp"
 #include "animation_system.hpp"
 #include "game_config.hpp"
+#include "components.hpp"
 #include "ai_system.hpp"
 #include "attach_system.hpp"
 #include "tutorial_system.hpp"
@@ -31,6 +32,7 @@
 #include "damage_skin_system.hpp"
 #include "attribute_system.hpp"
 #include "health_bar_system.hpp"
+#include "particle_system.hpp"
 
 using namespace GameConfig;
 
@@ -61,6 +63,7 @@ WorldSystem::WorldSystem() {
 	damage_skin_system = new DamageSkinSystem();
 	attribute_system = new AttributeSystem();
 	health_bar_system = new HealthBarSystem(); 
+	particle_system = new ParticleSystem();
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
@@ -89,6 +92,7 @@ WorldSystem::~WorldSystem() {
 	delete damage_skin_system;
 	delete attribute_system;
 	delete health_bar_system;
+	delete particle_system;
 
 	Mix_CloseAudio();
 
@@ -414,6 +418,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (!is_in_game()) {
 		renderer->update_time(elapsed_ms_since_last_update);
 	}
+	particle_system->update(elapsed_ms_since_last_update);
 
 	// Handle FPS display toggle
 	auto key_states = input_system->get_movement_keys();
@@ -477,6 +482,11 @@ void WorldSystem::restart_game() {
 	
 	// create a flame that will attach on player
 	Entity flame = createFlame(renderer, player);
+	Entity drift_emitter = createParticleEmitter(renderer, player, ParticleEmitterPreset::DriftThruster,
+		vec2({ -GameConfig::PLAYER_1_WIDTH * 0.7f, 0.f }));
+	if (registry.players.has(player)) {
+		registry.players.get(player).drift_emitter = drift_emitter;
+	}
 
 	// restore player drag_coef
 	if (registry.motions.has(player)) {

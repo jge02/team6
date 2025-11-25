@@ -59,6 +59,7 @@ public:
 	ComponentContainer<HealthBar> healthBars;
 	ComponentContainer<Shield> shields;
 	ComponentContainer<Drifting> driftings;
+		ComponentContainer<ParticleEmitter> particleEmitters;
 
 
 	// constructor that adds all containers for looping over them
@@ -113,6 +114,7 @@ public:
 		registry_list.push_back(&healthBars);
 		registry_list.push_back(&shields);
 		registry_list.push_back(&driftings);
+		registry_list.push_back(&particleEmitters);
 	}
 
 	void clear_all_components() {

@@ -51,6 +51,9 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 // a flame
 Entity createFlame(RenderSystem* renderer, Entity parent);
 
+// generic particle emitter
+Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmitterPreset preset, vec2 local_offset = { 0.f, 0.f });
+
 // a explosure effect (small)
 Entity createExplosion_1(RenderSystem* renderer, vec2 pos);
 

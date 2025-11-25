@@ -26,6 +26,12 @@ void CleanupSystem::remove_offscreen_entities(float window_width_px, float windo
             continue;
         }
 
+        // Don't remove particle emitters; they can sit slightly offscreen (e.g. thrusters)
+        if (registry.particleEmitters.has(entity))
+        {
+            continue;
+        }
+
         // Remove if off any edge
         bool should_remove = motion.position.x + 2 * abs(motion.scale.x) < 0.f ||
                              motion.position.x - 2 * abs(motion.scale.x) > window_width_px ||
