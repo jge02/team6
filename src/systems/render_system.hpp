@@ -81,7 +81,8 @@ class RenderSystem {
 			textures_path("shield.png"),
 			textures_path("shield_damaged.png"),
 			textures_path("power_up_shield.png"),
-			textures_path("power_up_freeze.png")
+			textures_path("power_up_freeze.png"),
+			textures_path("gunpoint.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

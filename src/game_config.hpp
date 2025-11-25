@@ -2,6 +2,7 @@
 
 #include "common.hpp"
 #include <string>
+#include <array>
 
 enum class ShellType {
     AP,	// Armor Piercing
@@ -40,6 +41,14 @@ namespace GameConfig {
     const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
+	const std::array<vec2, 2> PLAYER_EXTRA_GUNPOINT_OFFSETS = {
+	    vec2({ -10.f, -30.f }),
+	    vec2({ -10.f, 30.f })
+	};
+	const int PLAYER_GUNPOINTS_PER_POWERUP = 2;
+	const float GUNPOINT_POWERUP_DURATION_MS = 5000.f;
+	const float POWERUP_STAGGER_EXTRA_MS = 2000.f;
+	const float POWERUP_GLOBAL_COOLDOWN_MS = 1500.f;
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
     const float PLAYER_DEATH_SINK_SPEED = 100.f;
@@ -148,6 +157,10 @@ namespace GameConfig {
     const float FREEZE_FLASH_DURATION_MS = 200.f;
     const float FREEZE_SPAWN_DELAY_MS = 10000.f;
     const float FREEZE_MOVE_SPEED = 200.f;
+
+	// ========== Gunpoint Power-Up Config ==========
+	const float GUNPOINT_SPAWN_DELAY_MS = 12000.f;
+	const float GUNPOINT_MOVE_SPEED = 200.f;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;

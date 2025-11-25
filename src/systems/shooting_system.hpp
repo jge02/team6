@@ -22,7 +22,7 @@ public:
     
 private:
     // Helper
-    vec2 calculate_gun_world_position(const Motion& motion, const GunPoint& gunPoint);
+    vec2 calculate_gun_world_position(const Motion& motion, const vec2& local_offset);
     
     // Helper
     Entity shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 direction, 

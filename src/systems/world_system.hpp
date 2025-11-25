@@ -80,6 +80,7 @@ private:
 	void update_tutorial_systems(float elapsed_ms);
 	void exit_to_main_menu();
 	void clear_gameplay_entities();
+	void update_gunpoint_powerups(float elapsed_ms);
 
 	// OpenGL window handle
 	GLFWwindow* window;

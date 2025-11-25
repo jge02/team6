@@ -286,6 +286,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				played_1s = false;
 			}
 		}
+		update_gunpoint_powerups(elapsed_ms_since_last_update);
 
 		// Update enemy movement
 		if (!is_frozen) {
@@ -506,6 +507,20 @@ void WorldSystem::clear_gameplay_entities() {
 
 	player = Entity();
 }
+void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
+	for (uint i = 0; i < registry.gunPoints.components.size(); ++i) {
+		GunPoint& gunPoint = registry.gunPoints.components[i];
+		auto& extras = gunPoint.additional_offsets;
+		if (extras.empty())
+			continue;
+		for (auto& slot : extras) {
+			slot.remaining_ms -= elapsed_ms;
+		}
+		extras.erase(std::remove_if(extras.begin(), extras.end(), [](const GunPointSlot& slot) {
+			return slot.remaining_ms <= 0.f;
+		}), extras.end());
+	}
+}
 
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
@@ -545,6 +560,41 @@ void WorldSystem::handle_collisions() {
 
 	// Other collisions
 	auto& collisionsRegistry = registry.collisions;
+
+	auto grant_gunpoints = [&](Entity target) {
+		if (!registry.gunPoints.has(target))
+			return;
+		GunPoint& gunPoint = registry.gunPoints.get(target);
+		auto& extras = gunPoint.additional_offsets;
+		extras.erase(std::remove_if(extras.begin(), extras.end(), [](const GunPointSlot& slot) {
+			return slot.remaining_ms <= 0.f;
+		}), extras.end());
+
+		const float duration = GameConfig::GUNPOINT_POWERUP_DURATION_MS;
+		int activated = 0;
+		for (size_t idx = 0; idx < GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS.size(); ++idx) {
+			auto it = std::find_if(extras.begin(), extras.end(), [idx](const GunPointSlot& slot) {
+				return slot.config_index == idx;
+			});
+			if (it == extras.end()) {
+				if (extras.size() >= GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS.size())
+					break;
+				GunPointSlot slot;
+				slot.offset = GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS[idx];
+				slot.remaining_ms = duration;
+				slot.config_index = idx;
+				extras.push_back(slot);
+			}
+			else {
+				it->remaining_ms = duration;
+			}
+			activated++;
+			if (activated >= GameConfig::PLAYER_GUNPOINTS_PER_POWERUP)
+				break;
+		}
+		size_t active = 1 + extras.size();
+		printf("[PowerUp] Gunpoints active %zu (%.1fs)\n", active, duration / 1000.f);
+	};
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
@@ -621,7 +671,7 @@ void WorldSystem::handle_collisions() {
 					else if (pu.type == PowerUpType::FREEZE) {
 						freeze_timer = FREEZE_DURATION_MS;
 						audio_system->play_sound("time_freeze");
-						
+					
 						// Remove all shells whose owner is not the Player
 						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
 							Entity shell_entity = registry.shells.entities[i];
@@ -636,9 +686,12 @@ void WorldSystem::handle_collisions() {
 							registry.screenStates.components[0].color_tint = { 0.5f, 0.8f, 1.0f }; // Ice blue
 						}
 						
-						printf("[PowerUp] FREEZE activated!\n");
-					}
+					printf("[PowerUp] FREEZE activated!\n");
 				}
+				else if (pu.type == PowerUpType::GUNPOINT) {
+					grant_gunpoints(entity);
+				}
+			}
 
 				registry.remove_all_components_of(entity_other);
 				audio_system->play_sound("eat");
@@ -739,9 +792,12 @@ void WorldSystem::handle_collisions() {
 							registry.screenStates.components[0].color_tint = { 5.0f, 5.0f, 5.0f }; // Flash white
 						}
 
-						printf("[PowerUp] FREEZE activated!\n");
-					}
+					printf("[PowerUp] FREEZE activated!\n");
 				}
+				else if (pu.type == PowerUpType::GUNPOINT) {
+					grant_gunpoints(entity_other);
+				}
+			}
 			}
 
 				registry.remove_all_components_of(entity);

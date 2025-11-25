@@ -676,6 +676,54 @@ Entity createPowerUp_Freeze(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createPowerUp_GunPoint(RenderSystem* renderer, vec2 position)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	// motion.angle = M_PI/2;
+	motion.velocity = { 0, 50 };
+	motion.position = position;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	motion.scale = vec2({ FISH_BB_WIDTH, FISH_BB_HEIGHT });
+
+	registry.eatables.emplace(entity);
+
+	attachMeshBoundingBox(entity, mesh);
+
+	if (registry.meshBoundingBoxes.has(entity)) {
+		MeshBoundingBox& bbox = registry.meshBoundingBoxes.get(entity);
+		float shrink_factor = 0.8f;
+		for (Edge& edge : bbox.edges) {
+			edge.vertices.first *= shrink_factor;
+			edge.vertices.second *= shrink_factor;
+		}
+	}
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::POWER_UP_GUNPOINT,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	PowerUp& powerup = registry.powerUps.emplace(entity);
+	powerup.type = PowerUpType::GUNPOINT;
+	powerup.collected = false;
+
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_POWERUP;
+
+	return entity;
+}
+
 Entity createCruiser(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
