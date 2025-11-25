@@ -261,14 +261,19 @@ namespace GameConfig {
     const vec3 SMART_PLAYER_HP_LABEL_COLOR_LOW_HP = vec3({ 0.9f, 0.1f, 0.0f }); // Red color when player's HP is low 
 	const float SMART_PLAYER_HP_LABEL_SIZE = 2.0f;
 
+
     // ========== Reticle Config ==========
 	const vec3 RETICLE_COLOR = vec3({ 1.0f, 1.0f, 1.0f }); // White color
-    const float RETICLE_HEIGHT = 36.0f;
+  const float RETICLE_HEIGHT = 36.0f;
 	const float RETICLE_WIDTH = 18.0f;
 	const float DISTANCE_FROM_CENTER = 6.0f; // Distance from the mouse position to the nearest vertex
 
     /// TODO: Change the threshold to 0.1 in M4, after the attribute inflation is implemented
-    const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.34f; // Threshold to consider low HP
+   
+
+  const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.4f; // Threshold to consider low HP
+	const float SMART_PLAYER_HP_LOW_HP_ABSOLUTE_THRESHOLD = 1.0f; // Absolute threshold to consider low HP
+
 
 	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
 
