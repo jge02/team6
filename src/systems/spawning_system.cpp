@@ -136,9 +136,10 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
     if (powerup_global_cooldown > 0.f)
         return;
 
-    if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
-        // Reset timer with some randomness
-        next_fish_spawn = (FISH_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
+		// Reset timer with some randomness
+		next_fish_spawn = (FISH_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+		next_fish_spawn += POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
         
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);

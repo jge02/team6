@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <random>
 #include <unordered_map>
+#include <limits>
 
 #include "physics_system.hpp"
 #include "damage_system.hpp"
@@ -508,7 +509,11 @@ void WorldSystem::clear_gameplay_entities() {
 	player = Entity();
 }
 void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
+	float player_min_remaining = std::numeric_limits<float>::max();
+	bool player_slot_active = false;
+
 	for (uint i = 0; i < registry.gunPoints.components.size(); ++i) {
+		Entity entity = registry.gunPoints.entities[i];
 		GunPoint& gunPoint = registry.gunPoints.components[i];
 		auto& extras = gunPoint.additional_offsets;
 		if (extras.empty())
@@ -519,7 +524,59 @@ void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
 		extras.erase(std::remove_if(extras.begin(), extras.end(), [](const GunPointSlot& slot) {
 			return slot.remaining_ms <= 0.f;
 		}), extras.end());
+
+		if (entity == player && !extras.empty()) {
+			for (const auto& slot : extras) {
+				if (slot.remaining_ms > 0.f) {
+					player_slot_active = true;
+					player_min_remaining = std::min(player_min_remaining, slot.remaining_ms);
+				}
+			}
+		}
 	}
+
+    auto clear_shell_flicker = [&]() {
+        for (uint si = 0; si < registry.shells.entities.size(); ++si) {
+            Entity shell_entity = registry.shells.entities[si];
+            Shell& shell = registry.shells.components[si];
+            if (shell.owner == player && registry.flickerOpacities.has(shell_entity)) {
+                registry.flickerOpacities.remove(shell_entity);
+            }
+        }
+    };
+
+    if (!registry.players.has(player) || !player_slot_active) {
+        clear_shell_flicker();
+        return;
+    }
+
+    if (player_min_remaining <= GameConfig::GUNPOINT_FLICKER_WARNING_MS) {
+        float clamped = std::max(0.f, player_min_remaining);
+        float ratio = GameConfig::GUNPOINT_FLICKER_WARNING_MS > 0.f
+            ? (clamped / GameConfig::GUNPOINT_FLICKER_WARNING_MS)
+            : 0.f;
+        ratio = std::max(0.f, std::min(1.f, ratio));
+		float period = GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS +
+			(GameConfig::GUNPOINT_FLICKER_MAX_PERIOD_MS - GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS) * ratio;
+
+        for (uint si = 0; si < registry.shells.entities.size(); ++si) {
+            Entity shell_entity = registry.shells.entities[si];
+            Shell& shell = registry.shells.components[si];
+            if (shell.owner != player)
+                continue;
+
+            FlickerOpacity& flicker = registry.flickerOpacities.has(shell_entity)
+                ? registry.flickerOpacities.get(shell_entity)
+                : registry.flickerOpacities.emplace(shell_entity);
+            flicker.enabled = true;
+            flicker.minimum_alpha = GameConfig::GUNPOINT_FLICKER_MIN_ALPHA;
+            flicker.maximum_alpha = 1.0f;
+            flicker.period_ms = std::max(GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS, period);
+        }
+    }
+    else {
+        clear_shell_flicker();
+    }
 }
 
 void WorldSystem::exit_to_main_menu() {
@@ -672,10 +729,10 @@ void WorldSystem::handle_collisions() {
 						freeze_timer = FREEZE_DURATION_MS;
 						audio_system->play_sound("time_freeze");
 					
-						// Remove all shells whose owner is not the Player
-						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
-							Entity shell_entity = registry.shells.entities[i];
-							Shell& shell = registry.shells.components[i];
+					// Remove all shells whose owner is not the Player
+					for (int shell_index = registry.shells.entities.size() - 1; shell_index >= 0; shell_index--) {
+						Entity shell_entity = registry.shells.entities[shell_index];
+						Shell& shell = registry.shells.components[shell_index];
 							if (shell.owner != player) {
 								registry.remove_all_components_of(shell_entity);
 							}
@@ -778,10 +835,10 @@ void WorldSystem::handle_collisions() {
 						freeze_timer = FREEZE_DURATION_MS;
 						audio_system->play_sound("time_freeze");
 
-						// Remove all shells whose owner is not the Player
-						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
-							Entity shell_entity = registry.shells.entities[i];
-							Shell& shell = registry.shells.components[i];
+					// Remove all shells whose owner is not the Player
+					for (int shell_index = registry.shells.entities.size() - 1; shell_index >= 0; shell_index--) {
+						Entity shell_entity = registry.shells.entities[shell_index];
+						Shell& shell = registry.shells.components[shell_index];
 							if (shell.owner != player) {
 								registry.remove_all_components_of(shell_entity);
 							}

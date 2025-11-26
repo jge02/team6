@@ -49,6 +49,10 @@ namespace GameConfig {
 	const float GUNPOINT_POWERUP_DURATION_MS = 5000.f;
 	const float POWERUP_STAGGER_EXTRA_MS = 2000.f;
 	const float POWERUP_GLOBAL_COOLDOWN_MS = 1500.f;
+	const float GUNPOINT_FLICKER_WARNING_MS = 2500.f;
+	const float GUNPOINT_FLICKER_MAX_PERIOD_MS = 600.f;
+	const float GUNPOINT_FLICKER_MIN_PERIOD_MS = 80.f;
+	const float GUNPOINT_FLICKER_MIN_ALPHA = 0.05f;
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
     const float PLAYER_DEATH_SINK_SPEED = 100.f;
@@ -143,24 +147,24 @@ namespace GameConfig {
 
     // ========== Health Power-UP Config ==========
     const size_t MAX_NUM_FISH = 5;
-    const float FISH_SPAWN_DELAY_MS = 7500.f;
-    const float FISH_MOVE_SPEED = 200.f;
+	const float FISH_SPAWN_DELAY_MS = 6000.f;
+    const float FISH_MOVE_SPEED = 320.f;
     const int FISH_HEAL_AMOUNT = 2;
     const int FISH_INCREMENT_MAX_HP = 1;
 
     // ========== Shield Power-Up Config ==========
-    const float SHIELD_SPAWN_DELAY_MS = 8500.f;
-    const float SHIELD_MOVE_SPEED = 200.f;
+	const float SHIELD_SPAWN_DELAY_MS = 10000.f;
+    const float SHIELD_MOVE_SPEED = 250.f;
 
     // ========== Freeze Power-Up Config ==========
     const float FREEZE_DURATION_MS = 4000.f;
     const float FREEZE_FLASH_DURATION_MS = 200.f;
-    const float FREEZE_SPAWN_DELAY_MS = 10000.f;
+	const float FREEZE_SPAWN_DELAY_MS = 15000.f;
     const float FREEZE_MOVE_SPEED = 200.f;
 
 	// ========== Gunpoint Power-Up Config ==========
-	const float GUNPOINT_SPAWN_DELAY_MS = 12000.f;
-	const float GUNPOINT_MOVE_SPEED = 200.f;
+	const float GUNPOINT_SPAWN_DELAY_MS = 20000.f;
+	const float GUNPOINT_MOVE_SPEED = 300.f;
 
     // ========== Spawning Config ==========
     const float OFFSCREEN_SPAWN_OFFSET = 150.f;
