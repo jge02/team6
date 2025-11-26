@@ -49,6 +49,7 @@ namespace GameConfig {
 	const float GUNPOINT_POWERUP_DURATION_MS = 5000.f;
 	const float POWERUP_STAGGER_EXTRA_MS = 2000.f;
 	const float POWERUP_GLOBAL_COOLDOWN_MS = 1500.f;
+	const float POWERUP_SPEED_SCALING = 0.2f; // portion of global speed increase applied to power-up timers
 	const float GUNPOINT_FLICKER_WARNING_MS = 2500.f;
 	const float GUNPOINT_FLICKER_MAX_PERIOD_MS = 600.f;
 	const float GUNPOINT_FLICKER_MIN_PERIOD_MS = 80.f;

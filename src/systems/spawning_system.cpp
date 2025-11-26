@@ -132,7 +132,8 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
 
 void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
                                  float window_width, float /*window_height*/) {
-    next_fish_spawn -= elapsed_ms * current_speed;
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_fish_spawn -= elapsed_ms * effective_speed;
     if (powerup_global_cooldown > 0.f)
         return;
 
@@ -159,7 +160,8 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
 void SpawningSystem::spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    next_shield_spawn -= elapsed_ms * current_speed;
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_shield_spawn -= elapsed_ms * effective_speed;
     if (powerup_global_cooldown > 0.f)
         return;
 
@@ -227,7 +229,8 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
 void SpawningSystem::spawn_powerup_freeze(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    next_freeze_spawn -= elapsed_ms * current_speed;
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_freeze_spawn -= elapsed_ms * effective_speed;
     if (powerup_global_cooldown > 0.f)
         return;
 
@@ -255,7 +258,8 @@ void SpawningSystem::spawn_powerup_gunpoint(float elapsed_ms, RenderSystem* rend
     float window_width, float /*window_height*/)
 {
 
-	next_gunpoint_spawn -= elapsed_ms * current_speed;
+	float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+	next_gunpoint_spawn -= elapsed_ms * effective_speed;
     if (powerup_global_cooldown > 0.f)
         return;
 
