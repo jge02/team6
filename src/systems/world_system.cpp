@@ -137,6 +137,9 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
+	// Hide the mouse cursor
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+
 	// Setting callbacks to member functions (that's why the redirect is needed)
 	// Input is handled using GLFW, for more info see
 	// http://www.glfw.org/docs/latest/input_guide.html

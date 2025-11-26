@@ -246,6 +246,7 @@ namespace GameConfig {
 	const vec3 SMART_POINTS_LABEL_COLOR = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
 	const float SMART_POINTS_LABEL_SIZE = 2.0f;
 
+    const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f;
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -8.f, -90.f }); // Offset from enemy position
 	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 0.0f, 1.0f, 1.0f }); // Cyan color
 	const float ENEMY_HP_LABEL_SIZE = 0.9f;
@@ -260,11 +261,15 @@ namespace GameConfig {
 	const vec3 SMART_PLAYER_HP_LABEL_COLOR_NORMAL = vec3({ 1.0f, 1.0f, 0.0f }); // Yellow color
     const vec3 SMART_PLAYER_HP_LABEL_COLOR_LOW_HP = vec3({ 0.9f, 0.1f, 0.0f }); // Red color when player's HP is low 
 	const float SMART_PLAYER_HP_LABEL_SIZE = 2.0f;
-
+    // Low HP
     const float SMART_PLAYER_HP_LOW_HP_PROP_THRESHOLD = 0.4f; // Threshold to consider low HP
 	const float SMART_PLAYER_HP_LOW_HP_ABSOLUTE_THRESHOLD = 1.0f; // Absolute threshold to consider low HP
 
-	const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f; // Update Enemies' labels every 33.3ms
+    // ========== Reticle Config ==========
+	const vec3 RETICLE_COLOR = vec3({ 0.0f, 1.0f, 0.0f }); // White color
+    const float RETICLE_HEIGHT = 15.0f;
+	const float RETICLE_WIDTH = 7.5f;
+	const float DISTANCE_FROM_CENTER = 5.0f; // Distance from the mouse position to the nearest vertex
 
     // === Shell HUD Icons config ===
     static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 350.f, WINDOW_HEIGHT_PX - 80.f }; 
