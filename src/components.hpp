@@ -52,7 +52,7 @@ struct BossModule {
 };
 
 
-enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD, FREEZE};
+enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD, FREEZE, GUNPOINT };
 
 struct PowerUp {
 	PowerUpType type = PowerUpType::HEALTH_UP;
@@ -86,11 +86,19 @@ struct Invincible {
 	float duration_ms = GameConfig::PLAYER_HIT_INVINCIBLE_TIME_MS;     // total invincibility duration
 };
 
+struct GunPointSlot
+{
+	vec2 offset = { 0,0 };
+	float remaining_ms = 0.f;
+	size_t config_index = 0;
+};
+
 // Gun Point
 struct GunPoint
 {
 	vec2 position = { 0,0 };
 	float angle = 0;
+	std::vector<GunPointSlot> additional_offsets;
 };
 
 // Armor component - entities with this are involved in armor mechanics
@@ -615,7 +623,8 @@ enum class TEXTURE_ASSET_ID {
 	SHIELD_DAMAGED_1 = SHIELD + 1,
 	POWER_UP_SHIELD = SHIELD_DAMAGED_1 + 1,
 	POWER_UP_FREEZE = POWER_UP_SHIELD + 1,
-	BLACK_HOLE = POWER_UP_FREEZE + 1,
+	POWER_UP_GUNPOINT = POWER_UP_FREEZE + 1,
+	BLACK_HOLE = POWER_UP_GUNPOINT + 1,
 	TEXTURE_COUNT = BLACK_HOLE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

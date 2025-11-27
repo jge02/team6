@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <random>
 #include <unordered_map>
+#include <limits>
 
 #include "physics_system.hpp"
 #include "damage_system.hpp"
@@ -297,6 +298,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				played_1s = false;
 			}
 		}
+		update_gunpoint_powerups(elapsed_ms_since_last_update);
 
 		// Update enemy movement
 		if (!is_frozen) {
@@ -530,6 +532,76 @@ void WorldSystem::clear_gameplay_entities() {
 
 	player = Entity();
 }
+void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
+	float player_min_remaining = std::numeric_limits<float>::max();
+	bool player_slot_active = false;
+
+	for (uint i = 0; i < registry.gunPoints.components.size(); ++i) {
+		Entity entity = registry.gunPoints.entities[i];
+		GunPoint& gunPoint = registry.gunPoints.components[i];
+		auto& extras = gunPoint.additional_offsets;
+		if (extras.empty())
+			continue;
+		for (auto& slot : extras) {
+			slot.remaining_ms -= elapsed_ms;
+		}
+		extras.erase(std::remove_if(extras.begin(), extras.end(), [](const GunPointSlot& slot) {
+			return slot.remaining_ms <= 0.f;
+		}), extras.end());
+
+		if (entity == player && !extras.empty()) {
+			for (const auto& slot : extras) {
+				if (slot.remaining_ms > 0.f) {
+					player_slot_active = true;
+					player_min_remaining = std::min(player_min_remaining, slot.remaining_ms);
+				}
+			}
+		}
+	}
+
+    auto clear_shell_flicker = [&]() {
+        for (uint si = 0; si < registry.shells.entities.size(); ++si) {
+            Entity shell_entity = registry.shells.entities[si];
+            Shell& shell = registry.shells.components[si];
+            if (shell.owner == player && registry.flickerOpacities.has(shell_entity)) {
+                registry.flickerOpacities.remove(shell_entity);
+            }
+        }
+    };
+
+    if (!registry.players.has(player) || !player_slot_active) {
+        clear_shell_flicker();
+        return;
+    }
+
+    if (player_min_remaining <= GameConfig::GUNPOINT_FLICKER_WARNING_MS) {
+        float clamped = std::max(0.f, player_min_remaining);
+        float ratio = GameConfig::GUNPOINT_FLICKER_WARNING_MS > 0.f
+            ? (clamped / GameConfig::GUNPOINT_FLICKER_WARNING_MS)
+            : 0.f;
+        ratio = std::max(0.f, std::min(1.f, ratio));
+		float period = GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS +
+			(GameConfig::GUNPOINT_FLICKER_MAX_PERIOD_MS - GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS) * ratio;
+
+        for (uint si = 0; si < registry.shells.entities.size(); ++si) {
+            Entity shell_entity = registry.shells.entities[si];
+            Shell& shell = registry.shells.components[si];
+            if (shell.owner != player)
+                continue;
+
+            FlickerOpacity& flicker = registry.flickerOpacities.has(shell_entity)
+                ? registry.flickerOpacities.get(shell_entity)
+                : registry.flickerOpacities.emplace(shell_entity);
+            flicker.enabled = true;
+            flicker.minimum_alpha = GameConfig::GUNPOINT_FLICKER_MIN_ALPHA;
+            flicker.maximum_alpha = 1.0f;
+            flicker.period_ms = std::max(GameConfig::GUNPOINT_FLICKER_MIN_PERIOD_MS, period);
+        }
+    }
+    else {
+        clear_shell_flicker();
+    }
+}
 
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
@@ -569,6 +641,41 @@ void WorldSystem::handle_collisions() {
 
 	// Other collisions
 	auto& collisionsRegistry = registry.collisions;
+
+	auto grant_gunpoints = [&](Entity target) {
+		if (!registry.gunPoints.has(target))
+			return;
+		GunPoint& gunPoint = registry.gunPoints.get(target);
+		auto& extras = gunPoint.additional_offsets;
+		extras.erase(std::remove_if(extras.begin(), extras.end(), [](const GunPointSlot& slot) {
+			return slot.remaining_ms <= 0.f;
+		}), extras.end());
+
+		const float duration = GameConfig::GUNPOINT_POWERUP_DURATION_MS;
+		int activated = 0;
+		for (size_t idx = 0; idx < GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS.size(); ++idx) {
+			auto it = std::find_if(extras.begin(), extras.end(), [idx](const GunPointSlot& slot) {
+				return slot.config_index == idx;
+			});
+			if (it == extras.end()) {
+				if (extras.size() >= GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS.size())
+					break;
+				GunPointSlot slot;
+				slot.offset = GameConfig::PLAYER_EXTRA_GUNPOINT_OFFSETS[idx];
+				slot.remaining_ms = duration;
+				slot.config_index = idx;
+				extras.push_back(slot);
+			}
+			else {
+				it->remaining_ms = duration;
+			}
+			activated++;
+			if (activated >= GameConfig::PLAYER_GUNPOINTS_PER_POWERUP)
+				break;
+		}
+		size_t active = 1 + extras.size();
+		printf("[PowerUp] Gunpoints active %zu (%.1fs)\n", active, duration / 1000.f);
+	};
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
@@ -645,11 +752,11 @@ void WorldSystem::handle_collisions() {
 					else if (pu.type == PowerUpType::FREEZE) {
 						freeze_timer = FREEZE_DURATION_MS;
 						audio_system->play_sound("time_freeze");
-						
-						// Remove all shells whose owner is not the Player
-						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
-							Entity shell_entity = registry.shells.entities[i];
-							Shell& shell = registry.shells.components[i];
+					
+					// Remove all shells whose owner is not the Player
+					for (int shell_index = registry.shells.entities.size() - 1; shell_index >= 0; shell_index--) {
+						Entity shell_entity = registry.shells.entities[shell_index];
+						Shell& shell = registry.shells.components[shell_index];
 							if (shell.owner != player) {
 								registry.remove_all_components_of(shell_entity);
 							}
@@ -660,9 +767,12 @@ void WorldSystem::handle_collisions() {
 							registry.screenStates.components[0].color_tint = { 0.5f, 0.8f, 1.0f }; // Ice blue
 						}
 						
-						printf("[PowerUp] FREEZE activated!\n");
-					}
+					printf("[PowerUp] FREEZE activated!\n");
 				}
+				else if (pu.type == PowerUpType::GUNPOINT) {
+					grant_gunpoints(entity);
+				}
+			}
 
 				registry.remove_all_components_of(entity_other);
 				audio_system->play_sound("eat");
@@ -749,10 +859,10 @@ void WorldSystem::handle_collisions() {
 						freeze_timer = FREEZE_DURATION_MS;
 						audio_system->play_sound("time_freeze");
 
-						// Remove all shells whose owner is not the Player
-						for (int i = registry.shells.entities.size() - 1; i >= 0; i--) {
-							Entity shell_entity = registry.shells.entities[i];
-							Shell& shell = registry.shells.components[i];
+					// Remove all shells whose owner is not the Player
+					for (int shell_index = registry.shells.entities.size() - 1; shell_index >= 0; shell_index--) {
+						Entity shell_entity = registry.shells.entities[shell_index];
+						Shell& shell = registry.shells.components[shell_index];
 							if (shell.owner != player) {
 								registry.remove_all_components_of(shell_entity);
 							}
@@ -763,9 +873,12 @@ void WorldSystem::handle_collisions() {
 							registry.screenStates.components[0].color_tint = { 5.0f, 5.0f, 5.0f }; // Flash white
 						}
 
-						printf("[PowerUp] FREEZE activated!\n");
-					}
+					printf("[PowerUp] FREEZE activated!\n");
 				}
+				else if (pu.type == PowerUpType::GUNPOINT) {
+					grant_gunpoints(entity_other);
+				}
+			}
 			}
 
 				registry.remove_all_components_of(entity);

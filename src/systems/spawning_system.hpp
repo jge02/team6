@@ -35,6 +35,8 @@ private:
         float window_width, float window_height);
     void spawn_powerup_freeze(float elapsed_ms, RenderSystem* renderer, float current_speed,
         float window_width, float window_height);
+    void spawn_powerup_gunpoint(float elapsed_ms, RenderSystem* renderer, float current_speed,
+        float window_width, float window_height);
 
     void spawn_from_boss_generators(float elapsed_ms, RenderSystem* renderer, float current_speed);
 
@@ -52,7 +54,9 @@ private:
     float next_fish_spawn;
     float next_shield_spawn;
     float next_freeze_spawn;
+    float next_gunpoint_spawn;
     float next_helgedog_spawn;
+    float powerup_global_cooldown;
 
     // which boss?
     int boss_round; 

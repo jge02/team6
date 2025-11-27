@@ -15,6 +15,7 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     , next_fish_spawn(0.f)
     , next_shield_spawn(0.f)
     , next_freeze_spawn(0.f)
+    , next_gunpoint_spawn(0.f)
     , next_helgedog_spawn(0.f)
     , rng(rng)
     , uniform_dist(0.f, 1.f)
@@ -22,8 +23,19 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     , boss_spawned_this_cycle(false)
     , next_boss_threshold(BOSS_TRIGGER_SCORE)
     , current_boss()             
-    , boss_round(0)                  
+    , boss_round(0)
+    , powerup_global_cooldown(0.f)
 {
+    auto init_delay = [&](float base_delay_ms) {
+        float factor = SPAWN_DELAY_RANDOM_MIN + uniform_dist(*rng) * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN);
+        float stagger = POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
+        return base_delay_ms * factor + stagger;
+    };
+
+    next_fish_spawn = init_delay(FISH_SPAWN_DELAY_MS);
+    next_shield_spawn = init_delay(SHIELD_SPAWN_DELAY_MS);
+    next_freeze_spawn = init_delay(FREEZE_SPAWN_DELAY_MS);
+    next_gunpoint_spawn = init_delay(GUNPOINT_SPAWN_DELAY_MS);
 }
 
 // get player's score
@@ -47,6 +59,11 @@ bool SpawningSystem::is_boss_alive() const {
 
 void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, float current_speed,
                                       float window_width, float window_height) {
+	if (powerup_global_cooldown > 0.f) {
+		powerup_global_cooldown -= elapsed_ms;
+		if (powerup_global_cooldown < 0.f)
+			powerup_global_cooldown = 0.f;
+	}
 
     if (is_boss_fight) {
         if (is_boss_alive()) {
@@ -54,6 +71,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
             spawn_fish(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_shield(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_freeze(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
+            spawn_powerup_gunpoint(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             return;
         }
 
@@ -78,6 +96,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
 	spawn_helldog(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_powerup_shield(elapsed_ms, renderer, current_speed, window_width, window_height);
     spawn_powerup_freeze(elapsed_ms, renderer, current_speed, window_width, window_height);
+    spawn_powerup_gunpoint(elapsed_ms, renderer, current_speed, window_width, window_height);
 }
 
 void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, float current_speed,
@@ -113,11 +132,15 @@ void SpawningSystem::spawn_cruisers(float elapsed_ms, RenderSystem* renderer, fl
 
 void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float current_speed,
                                  float window_width, float /*window_height*/) {
-    next_fish_spawn -= elapsed_ms * current_speed;
-    
-    if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
-        // Reset timer with some randomness
-        next_fish_spawn = (FISH_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_fish_spawn -= elapsed_ms * effective_speed;
+    if (powerup_global_cooldown > 0.f)
+        return;
+
+	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_fish_spawn < 0.f) {
+		// Reset timer with some randomness
+		next_fish_spawn = (FISH_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FISH_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+		next_fish_spawn += POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
         
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -129,17 +152,23 @@ void SpawningSystem::spawn_fish(float elapsed_ms, RenderSystem* renderer, float 
             motion.velocity = { 0.f, FISH_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
+
+		powerup_global_cooldown = POWERUP_GLOBAL_COOLDOWN_MS;
     }
 }
 
 void SpawningSystem::spawn_powerup_shield(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    next_shield_spawn -= elapsed_ms * current_speed;
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_shield_spawn -= elapsed_ms * effective_speed;
+    if (powerup_global_cooldown > 0.f)
+        return;
 
-    if (registry.eatables.components.size() <= MAX_NUM_FISH && next_shield_spawn < 0.f) {
-        // Reset timer with some randomness
-        next_shield_spawn = (SHIELD_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (SHIELD_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_shield_spawn < 0.f) {
+		// Reset timer with some randomness
+		next_shield_spawn = (SHIELD_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (SHIELD_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+		next_shield_spawn += POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
 
         // Create fish spawning from top, moving downward
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -151,6 +180,8 @@ void SpawningSystem::spawn_powerup_shield(float elapsed_ms, RenderSystem* render
             motion.velocity = { 0.f, SHIELD_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
+
+		powerup_global_cooldown = POWERUP_GLOBAL_COOLDOWN_MS;
     }
 }
 
@@ -198,11 +229,15 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
 void SpawningSystem::spawn_powerup_freeze(float elapsed_ms, RenderSystem* renderer, float current_speed,
     float window_width, float /*window_height*/) {
     
-    next_freeze_spawn -= elapsed_ms * current_speed;
+    float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+    next_freeze_spawn -= elapsed_ms * effective_speed;
+    if (powerup_global_cooldown > 0.f)
+        return;
 
-    if (registry.eatables.components.size() <= MAX_NUM_FISH && next_freeze_spawn < 0.f) {
-        // Reset timer 
-        next_freeze_spawn = (FREEZE_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FREEZE_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_freeze_spawn < 0.f) {
+		// Reset timer 
+		next_freeze_spawn = (FREEZE_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (FREEZE_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+		next_freeze_spawn += POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
 
         // Create freeze powerup
         float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
@@ -214,7 +249,37 @@ void SpawningSystem::spawn_powerup_freeze(float elapsed_ms, RenderSystem* render
             motion.velocity = { 0.f, FREEZE_MOVE_SPEED };
             motion.angle = -M_PI / 2.0f;
         }
+
+		powerup_global_cooldown = POWERUP_GLOBAL_COOLDOWN_MS;
     }
+}
+
+void SpawningSystem::spawn_powerup_gunpoint(float elapsed_ms, RenderSystem* renderer, float current_speed,
+    float window_width, float /*window_height*/)
+{
+
+	float effective_speed = 1.f + (current_speed - 1.f) * POWERUP_SPEED_SCALING;
+	next_gunpoint_spawn -= elapsed_ms * effective_speed;
+    if (powerup_global_cooldown > 0.f)
+        return;
+
+	if (registry.eatables.components.size() <= MAX_NUM_FISH && next_gunpoint_spawn < 0.f) {
+		// Reset timer
+		next_gunpoint_spawn = (GUNPOINT_SPAWN_DELAY_MS * SPAWN_DELAY_RANDOM_MIN) + uniform_dist(*rng) * (GUNPOINT_SPAWN_DELAY_MS * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN));
+		next_gunpoint_spawn += POWERUP_STAGGER_EXTRA_MS * uniform_dist(*rng);
+
+		float spawn_x = 50.f + uniform_dist(*rng) * (window_width - 100.f);
+		float spawn_y = -OFFSCREEN_SPAWN_OFFSET;
+		Entity e = createPowerUp_GunPoint(renderer, vec2(spawn_x, spawn_y));
+
+		if (registry.motions.has(e)) {
+			Motion& motion = registry.motions.get(e);
+			motion.velocity = { 0.f, GUNPOINT_MOVE_SPEED };
+			motion.angle = -M_PI / 2.0f;
+		}
+
+		powerup_global_cooldown = POWERUP_GLOBAL_COOLDOWN_MS;
+	}
 }
 
 void SpawningSystem::spawn_from_boss_generators(float elapsed_ms, RenderSystem* renderer, float current_speed)

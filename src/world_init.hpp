@@ -72,5 +72,8 @@ Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position);
 // a powerUp (freeze)
 Entity createPowerUp_Freeze(RenderSystem* renderer, vec2 position);
 
+// a powerUp (gunpoint)
+Entity createPowerUp_GunPoint(RenderSystem* renderer, vec2 position);
+
 // a shield
 Entity createShield(RenderSystem* renderer, Entity parent);

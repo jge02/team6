@@ -82,6 +82,7 @@ class RenderSystem {
 			textures_path("shield_damaged.png"),
 			textures_path("power_up_shield.png"),
 			textures_path("power_up_freeze.png"),
+			textures_path("gunpoint.png"),
 			textures_path("black_hole.png")
 	};
 

@@ -7,6 +7,7 @@
 #include "game_config.hpp"
 #include "tutorial_system.hpp"
 #include <cmath>
+#include <vector>
 
 using namespace GameConfig;
 
@@ -67,12 +68,12 @@ ShootingSystem::ShootingSystem(std::default_random_engine* rng)
     , uniform_dist(0.f, 1.f) {
 }
 
-vec2 ShootingSystem::calculate_gun_world_position(const Motion& motion, const GunPoint& gunPoint) {
+vec2 ShootingSystem::calculate_gun_world_position(const Motion& motion, const vec2& local_offset) {
     float cos_angle = cosf(motion.angle);
     float sin_angle = sinf(motion.angle);
     return {
-        motion.position.x + gunPoint.position.x * cos_angle - gunPoint.position.y * sin_angle,
-        motion.position.y + gunPoint.position.x * sin_angle + gunPoint.position.y * cos_angle
+        motion.position.x + local_offset.x * cos_angle - local_offset.y * sin_angle,
+        motion.position.y + local_offset.x * sin_angle + local_offset.y * cos_angle
     };
 }
 
@@ -100,29 +101,34 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
     Motion& player_motion = registry.motions.get(player);
     GunPoint& gunPoint = registry.gunPoints.get(player);
 
-    // Calculate gun point world position
-    vec2 gun_world_pos = calculate_gun_world_position(player_motion, gunPoint);
+    std::vector<vec2> gun_offsets;
+	gun_offsets.push_back(gunPoint.position);
+	for (const GunPointSlot& extra : gunPoint.additional_offsets) {
+		gun_offsets.push_back(extra.offset);
+	}
 
-    // Direction from gun point to mouse
-    vec2 direction = mouse_pos - gun_world_pos;
-    float distance_squared = direction.x * direction.x + direction.y * direction.y;
-    
-    // Normalize direction
-    if (distance_squared > 0.000001f) {
+    bool fired = false;
+    Weapon weapon;
+    if (registry.weapons.has(player)) {
+        weapon = registry.weapons.get(player);
+    } else {
+        weapon = WeaponPrototypes::create_weapon(PLAYER_DEFAULT_SHELL_TYPE);
+        registry.weapons.emplace(player, weapon);
+    }
+
+    for (const vec2& local_offset : gun_offsets) {
+        vec2 gun_world_pos = calculate_gun_world_position(player_motion, local_offset);
+        vec2 direction = mouse_pos - gun_world_pos;
+        float distance_squared = direction.x * direction.x + direction.y * direction.y;
+        if (distance_squared <= 0.000001f)
+            continue;
+
         direction = glm::normalize(direction);
-        
-        // Get/Create weapon component for player
-        Weapon weapon;
-        if (registry.weapons.has(player)) {
-            weapon = registry.weapons.get(player);
-        } else {
-            weapon = WeaponPrototypes::create_weapon(PLAYER_DEFAULT_SHELL_TYPE);
-            registry.weapons.emplace(player, weapon);
-        }
-        
         shoot_shell(player, gun_world_pos, direction, weapon, PLAYER_SHOOT_SPREAD_DEG, renderer);
-
-        // Set firing cooldown and play sound
+        fired = true;
+    }
+    
+    if (fired) {
         player_shoot_timer_ms = weapon.firing_cooldown_ms;
         if (audio_system != nullptr) {
             audio_system->play_sound("shoot",0.2f);
@@ -198,7 +204,7 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
         GunPoint& gunPoint = registry.gunPoints.get(entity);
 
         // Calculate gun point world position
-        vec2 gun_world_pos = calculate_gun_world_position(enemy_motion, gunPoint);
+        vec2 gun_world_pos = calculate_gun_world_position(enemy_motion, gunPoint.position);
 
         // Direction from enemy gun point to player
         if (!registry.motions.has(player)) {
