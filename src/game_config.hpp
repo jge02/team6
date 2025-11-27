@@ -18,16 +18,21 @@ namespace GameConfig {
     
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
-    const int LAYER_POWERUP = 0;
-    const int LAYER_GAME_ENTITIES = 1;
-    const int LAYER_BOSS_MODULES = 2;
-    const int LAYER_BOSS_TURRET_FRONT = 2;
-    const int LAYER_BOSS_BODY = 5;
-    const int LAYER_BOSS_TURRET_REAR = 3;
-    const int LAYER_BOSS_MAIN_GUN = 4;
-    const int LAYER_EFFECTS = 50;
+    const int LAYER_POWERUP = 5;
+    const int LAYER_SHELLS = 10;
+    const int LAYER_ENEMIES = 15;
+    const int LAYER_GAME_ENTITIES = 15;
+    const int LAYER_BOSS_TURRET_REAR = 18;
+    const int LAYER_BOSS_MAIN_GUN = 19;
+    const int LAYER_BOSS_SPAWNER = 19;
+    const int LAYER_BOSS_BODY = 20;
+    const int LAYER_BOSS_TURRET_FRONT = 22;
+    const int LAYER_BOSS_MODULES = 22;        
+    const int LAYER_PLAYER = 30;              
+    const int LAYER_SHIELD = 32;              
+    const int LAYER_EFFECTS = 50;             
+    const int LAYER_ENEMY_HP_LABELS = 90;     
     const int LAYER_HUD = 100;
-    const int LAYER_ENEMY_HP_LABELS = 90;
     
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
@@ -155,7 +160,7 @@ namespace GameConfig {
         {  170.f,  30.f },
     };
 
-    const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 120 };
+    const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 130 };
 
     const float BOSS_2_SPAWNER_COOLDOWN_MS = 5000.f; 
     const int   BOSS_2_SPAWNER_BURST_COUNT = 5;  
