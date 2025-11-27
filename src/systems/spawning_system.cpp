@@ -80,7 +80,7 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
         next_boss_threshold += 100;
         current_boss = Entity();
 
-        boss_round = (boss_round + 1) % 2;  // boss number change to 3 when added balck hole boss
+        boss_round = (boss_round + 1) % 3;  // boss number change to 3 when added balck hole boss
       
     }
 
@@ -219,6 +219,10 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     
     if (boss_round == 1){
         current_boss = createBoss2(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+    }
+
+    if (boss_round == 2) {
+        current_boss = createBoss3(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f)); 
     }
 
     boss_spawned_this_cycle = true;

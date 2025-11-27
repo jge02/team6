@@ -162,6 +162,23 @@ namespace GameConfig {
 
     const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_HEIGHT/2 };
 
+
+    // ========== Boss 3 Config ==========
+    const float BOSS_3_WIDTH = 380.f;
+    const float BOSS_3_HEIGHT = 240.f;
+
+    const int   BOSS_3_TURRET_COUNT = 4;
+
+    const vec2  BOSS_3_MODULE_OFFSETS[BOSS_3_TURRET_COUNT] = {
+       { -120.f,  75.f }, { 120.f,  75.f },
+       { -160.f, -9.7 }, { 160.f, -9.7}
+    };
+
+    const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 4000.f;  
+    const float BOSS_3_BLACK_HOLE_STRENGTH = 900.f;   
+    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 2;      
+    const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 350.f;   
+
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;
     const int HELLDOG_IMPACT_DAMAGE = 1;
