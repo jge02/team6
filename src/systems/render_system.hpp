@@ -81,7 +81,8 @@ class RenderSystem {
 			textures_path("shield.png"),
 			textures_path("shield_damaged.png"),
 			textures_path("power_up_shield.png"),
-			textures_path("power_up_freeze.png")
+			textures_path("power_up_freeze.png"),
+			textures_path("black_hole.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -93,7 +94,8 @@ class RenderSystem {
 		shader_path("textured"),
 		shader_path("water"),
 		shader_path("scrolling_background"),
-		shader_path("text") };
+		shader_path("text"),
+		shader_path("particles")};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
@@ -138,6 +140,7 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
+	void drawParticleEmitter(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawReticle(vec2 mouse_pos, const mat3& projection);
 
@@ -149,6 +152,8 @@ private:
 	GLuint frame_buffer;
 	GLuint off_screen_render_buffer_color;
 	GLuint off_screen_render_buffer_depth;
+	
+	GLuint particle_instance_vbo = 0;
 
 	Entity screen_state_entity;
 };

@@ -504,6 +504,48 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 	}
 }
 
+void DamageSystem::apply_direct_damage(Entity target, int amount, AudioSystem* audio_system, ScoreSystem* score_system)
+{
+	if (amount <= 0 || !registry.survivables.has(target))
+		return;
+
+	if (registry.players.has(target)) {
+		Invincible& inv = registry.invincibles.has(target)
+			? registry.invincibles.get(target)
+			: registry.invincibles.emplace(target);
+		if (inv.enabled)
+			return;
+		inv.enabled = true;
+		inv.timer_ms = inv.duration_ms;
+	}
+
+	Survivable& surv = registry.survivables.get(target);
+	surv.health -= amount;
+
+	Entity dmg_event_entity;
+	DamageEvent& dmg_event = registry.damageEvents.emplace(dmg_event_entity);
+	if (registry.motions.has(target)) {
+		dmg_event.position = registry.motions.get(target).position;
+	}
+	dmg_event.amount = amount;
+
+	bool prevent_death_in_tutorial = tutorial_system != nullptr &&
+		tutorial_system->shouldPreventEnemyDeath(target, surv);
+
+	if (surv.health <= 0 && !prevent_death_in_tutorial) {
+		handle_entity_death(target, audio_system, score_system);
+	}
+	else {
+		if (audio_system)
+			audio_system->play_sound("hit_shell");
+
+		if (!registry.hitFlashes.has(target))
+			registry.hitFlashes.emplace(target);
+		else
+			registry.hitFlashes.get(target).timer_ms = 0.f;
+	}
+}
+
 void DamageSystem::handle_entity_death(Entity entity, AudioSystem* audio_system, ScoreSystem* score_system)
 {
 	// Player

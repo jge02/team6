@@ -24,6 +24,7 @@ public:
 
 	void set_renderer(RenderSystem* r) { renderer = r; }
 	void set_tutorial_system(TutorialSystem* tutorial_system_ptr) { tutorial_system = tutorial_system_ptr; }
+	void apply_direct_damage(Entity target, int amount, AudioSystem* audio_system, ScoreSystem* score_system);
 
 private:
 	// Helper function to calculate incident angle (deg) between shell velocity and collision normal

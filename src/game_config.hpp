@@ -38,7 +38,7 @@ namespace GameConfig {
     const float PLAYER_DRIFT_ACCELERATION = 1200.f;
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
     const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
-    const float PLAYER_DRAG_COEF_ADVANCED = 0.5f;
+    const float PLAYER_DRAG_COEF_ADVANCED = 1.0f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
     const vec3 PLAYER_ALIVE_COLOR = { 1.f, 0.8f, 0.8f };
     const vec3 PLAYER_DEATH_COLOR = { 1.f, 0.2f, 0.2f };
@@ -47,6 +47,44 @@ namespace GameConfig {
     const float PLAYER_1_HEIGHT = 100.f;
     const float PLAYER_SHIELD_CAPACITY = 6.f; 
     const float PLAYER_SHIELD_SCALE_FACTOR = 1.2f;
+    // ========== Particle Config ==========
+    const size_t PARTICLE_SYSTEM_MAX_BATCH = 512;
+    const float DRIFT_PARTICLE_RATE = 220.f;
+    const float DRIFT_PARTICLE_MIN_LIFE_MS = 150.f;
+    const float DRIFT_PARTICLE_MAX_LIFE_MS = 420.f;
+    const float DRIFT_PARTICLE_MIN_SPEED = 180.f;
+    const float DRIFT_PARTICLE_MAX_SPEED = 520.f;
+    const float DRIFT_PARTICLE_START_SIZE = 26.f;
+    const float DRIFT_PARTICLE_END_SIZE = 4.f;
+    const vec3 DRIFT_PARTICLE_COLOR_START = { 1.0f, 0.85f, 0.45f };
+    const vec3 DRIFT_PARTICLE_COLOR_END = { 0.2f, 0.4f, 1.2f };
+    const float DRIFT_PARTICLE_START_ALPHA = 0.95f;
+    const float DRIFT_PARTICLE_END_ALPHA = 0.0f;
+
+    const float BLACK_HOLE_PARTICLE_RATE = 360.f;
+    const float BLACK_HOLE_PARTICLE_MIN_LIFE_MS = 600.f;
+    const float BLACK_HOLE_PARTICLE_MAX_LIFE_MS = 1400.f;
+    const float BLACK_HOLE_PARTICLE_MIN_SPEED = 80.f;
+    const float BLACK_HOLE_PARTICLE_MAX_SPEED = 220.f;
+    const float BLACK_HOLE_PARTICLE_START_SIZE = 18.f;
+    const float BLACK_HOLE_PARTICLE_END_SIZE = 2.f;
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_START = { 1.1f, 0.4f, 0.25f };
+    const vec3 BLACK_HOLE_PARTICLE_COLOR_END = { 0.5f, 0.05f, 0.05f };
+    const float BLACK_HOLE_PARTICLE_START_ALPHA = 0.65f;
+    const float BLACK_HOLE_PARTICLE_END_ALPHA = 0.0f;
+    const float BLACK_HOLE_PARTICLE_PULL = 900.f;
+    const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
+    const float BLACK_HOLE_DURATION_MS = 10000.f;
+    const float BLACK_HOLE_RADIUS = 600.f;
+    const float BLACK_HOLE_DRIFT_RADIUS = 400.f;
+    const float BLACK_HOLE_DRIFT_OVERRIDE_DURATION_MS = 800.f;
+    const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
+    const float BLACK_HOLE_MIN_DISTANCE = 80.f;
+    const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
+    const float BLACK_HOLE_DAMAGE_RADIUS = 120.f;
+    const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
+    const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
+    const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;

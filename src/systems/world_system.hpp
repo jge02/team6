@@ -32,6 +32,8 @@ class HUDSystem;
 class DamageSkinSystem;
 class AttributeSystem;
 class HealthBarSystem;
+class ParticleSystem;
+class BlackHoleSystem;
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -104,6 +106,8 @@ private:
 	DamageSkinSystem* damage_skin_system;
 	AttributeSystem* attribute_system;
 	HealthBarSystem* health_bar_system;
+	ParticleSystem* particle_system;
+	BlackHoleSystem* black_hole_system;
 
 	float current_speed;
 	Entity player;
