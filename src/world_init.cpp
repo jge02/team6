@@ -153,7 +153,9 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({ 130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
-		registry.enemies.emplace(mod);
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
 		Survivable& mhp = registry.survivables.emplace(mod);
 		mhp.max_health = BOSS_MODULE_MAX_HP;
 		mhp.health = BOSS_MODULE_MAX_HP;
@@ -228,7 +230,9 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	);
 
 	registry.deadlys.emplace(weapon);
-	registry.enemies.emplace(weapon);
+	Enemy& weaponEnemy = registry.enemies.emplace(weapon);
+	weaponEnemy.type = EnemyType::BOSS_MODULE;
+	weaponEnemy.impact_damage = 2.f;
 
 	Survivable& mhp = registry.survivables.emplace(weapon);
 	mhp.max_health = BOSS_MODULE_MAX_HP * 3;
@@ -358,7 +362,9 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
-		registry.enemies.emplace(mod);
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
 
 		Survivable& mhp = registry.survivables.emplace(mod);
 		mhp.max_health = 3 * BOSS_MODULE_MAX_HP;
@@ -448,7 +454,9 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({ 170.f, 170.f });
 
 		registry.deadlys.emplace(gen);
-		registry.enemies.emplace(gen);
+		Enemy& genEnemy = registry.enemies.emplace(gen);
+		genEnemy.type = EnemyType::BOSS_MODULE;
+		genEnemy.impact_damage = 2.f;
 
 		Survivable& mhp = registry.survivables.emplace(gen);
 		mhp.max_health = 4 *  BOSS_MODULE_MAX_HP;
@@ -1038,7 +1046,7 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 	motion.position = position;
 	
 	// Shell size
-	motion.scale = SHELL_SIZE;
+	motion.scale = weapon.shell_proto.shell_size;
 
 	// Create a Shell component by instanciating (struct copy) the weapon's shell prototype
 	Shell& shell = registry.shells.emplace(entity);

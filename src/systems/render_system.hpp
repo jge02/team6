@@ -144,6 +144,7 @@ private:
 	void drawParticleEmitter(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawReticle(vec2 mouse_pos, const mat3& projection);
+	void drawSniperAimingLines(const mat3& projection);
 
 	// Window handle
 	GLFWwindow* window;

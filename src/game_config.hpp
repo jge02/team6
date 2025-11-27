@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include <string>
 #include <array>
+#include <cmath>
 
 enum class ShellType {
     AP,	// Armor Piercing
@@ -486,6 +487,36 @@ namespace GameConfig {
     const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity.";
     const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells.";
     const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
+    }
+
+    // ========== Sniper Aiming Mode Config ==========
+    namespace SniperMode {
+        // Activation conditions
+        const ShellType REQUIRED_SHELL_TYPE = ShellType::HE;
+        
+        // Shell stats when in sniper mode
+        const float SPREAD_ANGLE_DEG = 0.0f;
+        const float SHELL_SPEED = 7500.f;
+        const float DAMAGE_BASE = 10.0f;
+        const float FIRING_COOLDOWN_MS = 1000.f;
+        const float PENETRATION = 999999.f;
+        const vec2 SHELL_SIZE = vec2(20.f, 20.f);
+        
+        // Aiming line visual
+        const vec3 AIMING_LINE_COLOR = vec3(1.0f, 0.0f, 0.0f); // Red
+        const float AIMING_LINE_WIDTH = 1.5f;
+        const float MAX_RAYCAST_DISTANCE = (float) std::sqrt(WINDOW_WIDTH_PX * WINDOW_WIDTH_PX + WINDOW_HEIGHT_PX * WINDOW_HEIGHT_PX);
+        
+        // Slow motion effect
+        const float TIME_SCALE = 0.33f;
+        const float TRANSITION_DURATION_MS = 250.f; // Color transition effect duration
+        
+        // Screen color tint for slow motion
+        const vec3 COLOR_TINT_TARGET = vec3(0.7f, 0.85f, 1.0f);
+        const vec3 COLOR_TINT_NORMAL = vec3(1.0f, 1.0f, 1.0f);
+        
+        // Audio effects
+        const float AUDIO_VOLUME_SCALE = 0.66f;
     }
 
 }

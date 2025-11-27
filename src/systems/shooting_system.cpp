@@ -78,7 +78,8 @@ vec2 ShootingSystem::calculate_gun_world_position(const Motion& motion, const ve
 }
 
 void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec2 mouse_pos,
-                                             bool mouse_button_held, RenderSystem* renderer, AudioSystem* audio_system) {
+                                             bool mouse_button_held, RenderSystem* renderer, AudioSystem* audio_system,
+                                             float spread_override) {
     // Update shoot cooldown
     if (player_shoot_timer_ms > 0.f) {
         player_shoot_timer_ms -= elapsed_ms;
@@ -116,6 +117,9 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
         registry.weapons.emplace(player, weapon);
     }
 
+    // Use spread override if provided, otherwise use default
+    float spread_deg = (spread_override >= 0.f) ? spread_override : PLAYER_SHOOT_SPREAD_DEG;
+
     for (const vec2& local_offset : gun_offsets) {
         vec2 gun_world_pos = calculate_gun_world_position(player_motion, local_offset);
         vec2 direction = mouse_pos - gun_world_pos;
@@ -124,7 +128,7 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
             continue;
 
         direction = glm::normalize(direction);
-        shoot_shell(player, gun_world_pos, direction, weapon, PLAYER_SHOOT_SPREAD_DEG, renderer);
+        shoot_shell(player, gun_world_pos, direction, weapon, spread_deg, renderer);
         fired = true;
     }
     
@@ -176,8 +180,8 @@ void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, Rend
 
         // Determine if this is a boss turret
         bool is_boss_turret = false;
-        if (registry.bossmodules.has(entity)) {
-            if (registry.bossmodules.get(entity).type == BossModuleType::Turret) {
+        if (registry.enemies.has(entity) && registry.enemies.get(entity).type == EnemyType::BOSS_MODULE) {
+            if (registry.bossmodules.has(entity) && registry.bossmodules.get(entity).type == BossModuleType::Turret) {
                 is_boss_turret = true;
             }
         }

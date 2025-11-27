@@ -208,7 +208,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				// Only apply damage if player is still alive
 				if (registry.survivables.has(player)) {
 					// Check if the deadly entity is a Boss or BossModule
-					bool is_boss_collision = registry.bosses.has(deadly_entity) || registry.bossmodules.has(deadly_entity);
+					bool is_boss_collision = (enemy.type == EnemyType::BOSS || enemy.type == EnemyType::BOSS_MODULE);
 					
 					// Invincible check
 					Invincible& inv = registry.invincibles.has(player)
@@ -328,7 +328,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 
 		// BOSS's module only hit player (no self hitting)
-		if (registry.bossmodules.has(shell.owner)) {
+		if (registry.enemies.has(shell.owner) && registry.enemies.get(shell.owner).type == EnemyType::BOSS_MODULE) {
 			if (!registry.players.has(target_entity) && !registry.shields.has(target_entity)) {
 				if (registry.motions.has(shell_entity)) {
 					Motion& sm = registry.motions.get(shell_entity);
@@ -362,7 +362,8 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 
 		// handle Boss damage
-		if (damage > 0.0f && registry.bosses.has(target_entity)) {
+		if (damage > 0.0f && registry.enemies.has(target_entity) && 
+			registry.enemies.get(target_entity).type == EnemyType::BOSS) {
 			// hit Boss main body
 			int dmg_boss = (int)(damage * GameConfig::DMG_TO_BOSS_WHEN_HIT_BOSS);
 			if (dmg_boss > 0 && registry.survivables.has(target_entity)) {
@@ -390,7 +391,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			continue; 
 		}
 
-		if (damage > 0.0f && registry.bossmodules.has(target_entity)) {
+		if (damage > 0.0f && registry.enemies.has(target_entity) && 
+			registry.enemies.get(target_entity).type == EnemyType::BOSS_MODULE &&
+			registry.bossmodules.has(target_entity)) {
 			// hit Boss's module
 			const BossModule& bm = registry.bossmodules.get(target_entity);
 

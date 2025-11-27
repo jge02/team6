@@ -60,6 +60,9 @@ public:
 	// Should the game be over ?
 	bool is_over()const;
 
+	// Get the current time scale (for slow motion effect)
+	float get_time_scale() const;
+
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
@@ -83,6 +86,12 @@ private:
 	void exit_to_main_menu();
 	void clear_gameplay_entities();
 	void update_gunpoint_powerups(float elapsed_ms);
+
+	// Sniper aiming mode
+	void update_sniper_aiming_mode(float elapsed_ms);
+	void enter_sniper_mode();
+	void exit_sniper_mode();
+	void update_sniper_raycast();
 
 	// OpenGL window handle
 	GLFWwindow* window;

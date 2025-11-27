@@ -233,8 +233,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	
 	// Handle state-specific updates
 	if (is_in_game()) {
+		update_sniper_aiming_mode(elapsed_ms_since_last_update);
+		
+		// Apply time scaling for slow motion effect
+		float time_scale = get_time_scale();
+		float scaled_elapsed_ms = elapsed_ms_since_last_update * time_scale;
+		
 		// Update AI system
-		ai_system->update_decision(elapsed_ms_since_last_update, player);
+		ai_system->update_decision(scaled_elapsed_ms, player);
 		
 		// Update player movement
 		movement_system->update_player_movement(player, input_system, elapsed_ms_since_last_update,
@@ -300,21 +306,30 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 		update_gunpoint_powerups(elapsed_ms_since_last_update);
 
-		// Update enemy movement
+		// Update enemy movement (use scaled time for slow motion)
 		if (!is_frozen) {
-			movement_system->update_enemies_movement(elapsed_ms_since_last_update);
+			movement_system->update_enemies_movement(scaled_elapsed_ms);
 		}
 
 		// Update shooting systems
 		vec2 mouse_pos = input_system->get_mouse_position();
 		bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
+		
+		// Player shooting uses sniper spread when in sniper mode
+		float shooting_spread = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
+		if (registry.sniperAimingModes.has(player)) {
+			SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+			if (sniper.active) {
+				shooting_spread = GameConfig::SniperMode::SPREAD_ANGLE_DEG;
+			}
+		}
 		shooting_system->update_player_shooting(elapsed_ms_since_last_update, player, mouse_pos,
-		                                        mouse_held, renderer, audio_system);
+		                                        mouse_held, renderer, audio_system, shooting_spread);
 		
 		if (!is_frozen) {
-			shooting_system->update_enemy_shooting(elapsed_ms_since_last_update, player, renderer);
+			shooting_system->update_enemy_shooting(scaled_elapsed_ms, player, renderer);
 		}
-		damage_skin_system->update(elapsed_ms_since_last_update);
+		damage_skin_system->update(scaled_elapsed_ms);
 		
 		// Update attachment EARLY: before cleanup to ensure proper parent-child handling
 		attach_system->update_attachment(elapsed_ms_since_last_update);
@@ -457,6 +472,9 @@ void WorldSystem::restart_game() {
 	if (!registry.screenStates.components.empty()) {
 		registry.screenStates.components[0].color_tint = { 1.f, 1.f, 1.f };
 	}
+
+	// Reset sniper aiming mode
+	audio_system->set_slow_motion_mode(false);
 
 	// Reset BOSS cycle
 	spawning_system->reset_boss_cycle();
@@ -616,6 +634,9 @@ void WorldSystem::exit_to_main_menu() {
 	// Reset freeze timer and mode
 	freeze_timer = 0.f;
 	debugging.in_freeze_mode = false;
+
+	// Reset sniper aiming mode
+	audio_system->set_slow_motion_mode(false);
 
 	// stop showing in-game HUD elements
 	if (hud_system)
@@ -998,6 +1019,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		
 		if (shell_changed) {
 			hud_system->update_shell_type_display(new_shell_type);
+			// Exit sniper mode if switching away from HE
+			if (new_shell_type != GameConfig::SniperMode::REQUIRED_SHELL_TYPE) {
+				if (registry.sniperAimingModes.has(player)) {
+					exit_sniper_mode();
+				}
+			}
 		}
 	}
 	// Toggle permanent invincibility for player (for debugging)
@@ -1035,6 +1062,25 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 void WorldSystem::on_mouse_button(int button, int action, int mods) {
 	if (is_in_game() || is_in_tutorial()) {
 		input_system->handle_mouse_button(button, action, mods);
+		
+		// Handle sniper aiming mode with right mouse button (only in game, not tutorial)
+		if (is_in_game() && button == GLFW_MOUSE_BUTTON_RIGHT) {
+			if (action == GLFW_PRESS) {
+				// Check if player has HE shells equipped
+				if (registry.players.has(player) && registry.weapons.has(player)) {
+					Weapon& weapon = registry.weapons.get(player);
+					if (weapon.shell_proto.type == GameConfig::SniperMode::REQUIRED_SHELL_TYPE) {
+						enter_sniper_mode();
+					}
+				}
+			}
+			else if (action == GLFW_RELEASE) {
+				// Exit sniper mode when right mouse button is released
+				if (registry.sniperAimingModes.has(player)) {
+					exit_sniper_mode();
+				}
+			}
+		}
 	} else {
 		menu_system->onMouseButton(button, action, mods);
 	}
@@ -1119,6 +1165,13 @@ void WorldSystem::on_mouse_scroll(double xoffset, double yoffset) {
 				break;
 		}
 		printf("Switched to %s shells\n", shell_name);
+		
+		// Exit sniper mode if switching away from HE
+		if (new_shell_type != GameConfig::SniperMode::REQUIRED_SHELL_TYPE) {
+			if (registry.sniperAimingModes.has(player)) {
+				exit_sniper_mode();
+			}
+		}
 	}
 }
 
@@ -1291,3 +1344,314 @@ void WorldSystem::update_tutorial_systems(float elapsed_ms) {
 	// Update HUD (same as in-game)
 	hud_system->update(elapsed_ms, player, score_system);
 }
+
+/* Sniper Aiming Mode Functions */
+
+void WorldSystem::enter_sniper_mode() {
+	if (!registry.players.has(player)) return;
+	if (registry.deathTimers.has(player)) return;
+	
+	// Create or get sniper aiming mode component
+	SniperAimingMode& sniper = registry.sniperAimingModes.has(player) 
+		? registry.sniperAimingModes.get(player)
+		: registry.sniperAimingModes.emplace(player);
+	
+	if (sniper.active) return; // Already in sniper mode
+	
+	// Cache original weapon stats
+	if (registry.weapons.has(player)) {
+		Weapon& weapon = registry.weapons.get(player);
+		sniper.original_spread_deg = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
+		sniper.original_shell_speed = weapon.shell_proto.shell_speed;
+		sniper.original_damage_base = weapon.shell_proto.dmg_base;
+		sniper.original_firing_cooldown_ms = weapon.firing_cooldown_ms;
+		sniper.original_penetration = weapon.shell_proto.penetration;
+		sniper.original_shell_size = weapon.shell_proto.shell_size;
+	}
+	
+	sniper.active = true;
+	sniper.transitioning_in = true;
+	sniper.transitioning_out = false;
+	sniper.transition_timer_ms = 0.f;
+	
+	// Enable slow motion audio
+	audio_system->set_slow_motion_mode(true, GameConfig::SniperMode::AUDIO_VOLUME_SCALE);
+	
+	printf("[Sniper Mode] Activated\n");
+}
+
+void WorldSystem::exit_sniper_mode() {
+	if (!registry.sniperAimingModes.has(player)) return;
+	
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	
+	if (!sniper.active) return; // Not in sniper mode
+	
+	sniper.active = false;
+	sniper.transitioning_out = true;
+	sniper.transitioning_in = false;
+	sniper.transition_timer_ms = 0.f;
+	
+	// Restore original weapon stats
+	if (registry.weapons.has(player)) {
+		Weapon& weapon = registry.weapons.get(player);
+		weapon.shell_proto.shell_speed = sniper.original_shell_speed;
+		weapon.shell_proto.dmg_base = sniper.original_damage_base;
+		weapon.firing_cooldown_ms = sniper.original_firing_cooldown_ms;
+		weapon.shell_proto.penetration = sniper.original_penetration;
+		weapon.shell_proto.shell_size = sniper.original_shell_size;
+	}
+	
+	// Disable slow motion audio
+	audio_system->set_slow_motion_mode(false);
+	
+	printf("[Sniper Mode] Deactivated\n");
+}
+
+void WorldSystem::update_sniper_aiming_mode(float elapsed_ms) {
+	if (!registry.sniperAimingModes.has(player)) return;
+	
+	// Don't update sniper mode color effects while frozen (freeze takes priority)
+	bool is_frozen = freeze_timer > 0.f;
+	
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	
+	// Handle transition effects
+	if (sniper.transitioning_in || sniper.transitioning_out) {
+		sniper.transition_timer_ms += elapsed_ms;
+		
+		float t = std::min(1.0f, sniper.transition_timer_ms / GameConfig::SniperMode::TRANSITION_DURATION_MS);
+		
+		// Only update screen color tint if not frozen
+		if (!is_frozen && !registry.screenStates.components.empty()) {
+			vec3 target_color = sniper.transitioning_in 
+				? GameConfig::SniperMode::COLOR_TINT_TARGET 
+				: GameConfig::SniperMode::COLOR_TINT_NORMAL;
+			vec3 start_color = sniper.transitioning_in 
+				? GameConfig::SniperMode::COLOR_TINT_NORMAL 
+				: GameConfig::SniperMode::COLOR_TINT_TARGET;
+			
+			registry.screenStates.components[0].color_tint = start_color * (1.f - t) + target_color * t;
+		}
+		
+		// End transition
+		if (sniper.transition_timer_ms >= GameConfig::SniperMode::TRANSITION_DURATION_MS) {
+			sniper.transitioning_in = false;
+			sniper.transitioning_out = false;
+			sniper.transition_timer_ms = 0.f;
+			
+			// If transitioning out completed, remove the component
+			if (!sniper.active) {
+				// Restore screen color to normal only if not frozen
+				if (!is_frozen && !registry.screenStates.components.empty()) {
+					registry.screenStates.components[0].color_tint = GameConfig::SniperMode::COLOR_TINT_NORMAL;
+				}
+				registry.sniperAimingModes.remove(player);
+				return;
+			}
+		}
+	}
+	
+	// While sniper mode is active, apply weapon modifications
+	if (sniper.active && registry.weapons.has(player)) {
+		Weapon& weapon = registry.weapons.get(player);
+		weapon.shell_proto.shell_speed = GameConfig::SniperMode::SHELL_SPEED;
+		weapon.shell_proto.dmg_base = GameConfig::SniperMode::DAMAGE_BASE;
+		weapon.firing_cooldown_ms = GameConfig::SniperMode::FIRING_COOLDOWN_MS;
+		weapon.shell_proto.penetration = GameConfig::SniperMode::PENETRATION;
+		weapon.shell_proto.shell_size = GameConfig::SniperMode::SHELL_SIZE;
+	}
+	
+	// Update raycast for aiming lines
+	if (sniper.active) {
+		update_sniper_raycast();
+	}
+}
+
+// Helper function: Ray-segment intersection
+// Returns t value along ray if hit, or -1 if no hit
+static float ray_segment_intersection(vec2 ray_origin, vec2 ray_dir, vec2 seg_a, vec2 seg_b) {
+	vec2 seg_dir = seg_b - seg_a;
+	
+	// Solve: ray_origin + t * ray_dir = seg_a + u * seg_dir
+	// Cross product to solve the 2D line intersection
+	float cross_rd_sd = ray_dir.x * seg_dir.y - ray_dir.y * seg_dir.x;
+	
+	// Nearly parallel
+	if (std::abs(cross_rd_sd) < 0.0001f) return -1.f;
+	
+	vec2 diff = seg_a - ray_origin;
+	float t = (diff.x * seg_dir.y - diff.y * seg_dir.x) / cross_rd_sd;
+	float u = (diff.x * ray_dir.y - diff.y * ray_dir.x) / cross_rd_sd;
+	
+	// Check if intersection is within ray (t > 0) and segment (0 <= u <= 1)
+	if (t > 0.0001f && u >= 0.f && u <= 1.f) {
+		return t;
+	}
+	return -1.f;
+}
+
+// Helper function: Test ray against entity's mesh bounding box edges
+// Returns t value of closest hit, or max_t if no hit
+static float ray_mesh_intersection(vec2 ray_origin, vec2 ray_dir, Entity entity, float max_t) {
+	if (!registry.meshBoundingBoxes.has(entity)) return max_t;
+	if (!registry.motions.has(entity)) return max_t;
+	
+	const MeshBoundingBox& mesh_bbox = registry.meshBoundingBoxes.get(entity);
+	const Motion& motion = registry.motions.get(entity);
+	
+	// Build transformation matrix
+	float cos_a = cosf(motion.angle);
+	float sin_a = sinf(motion.angle);
+	
+	float closest_t = max_t;
+	
+	for (const Edge& edge : mesh_bbox.edges) {
+		// Transform edge vertices to world space
+		vec2 local_a = edge.vertices.first;
+		vec2 local_b = edge.vertices.second;
+		
+		// Apply scale
+		local_a.x *= motion.scale.x;
+		local_a.y *= motion.scale.y;
+		local_b.x *= motion.scale.x;
+		local_b.y *= motion.scale.y;
+		
+		// Apply rotation
+		vec2 world_a = {
+			local_a.x * cos_a - local_a.y * sin_a + motion.position.x,
+			local_a.x * sin_a + local_a.y * cos_a + motion.position.y
+		};
+		vec2 world_b = {
+			local_b.x * cos_a - local_b.y * sin_a + motion.position.x,
+			local_b.x * sin_a + local_b.y * cos_a + motion.position.y
+		};
+		
+		float t = ray_segment_intersection(ray_origin, ray_dir, world_a, world_b);
+		if (t > 0.f && t < closest_t) {
+			closest_t = t;
+		}
+	}
+	
+	return closest_t;
+}
+
+void WorldSystem::update_sniper_raycast() {
+	if (!registry.sniperAimingModes.has(player)) return;
+	if (!registry.motions.has(player)) return;
+	if (!registry.gunPoints.has(player)) return;
+	
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	Motion& player_motion = registry.motions.get(player);
+	GunPoint& gunPoint = registry.gunPoints.get(player);
+	
+	vec2 mouse_pos = input_system->get_mouse_position();
+	
+	// Collect all gun point offsets
+	std::vector<vec2> gun_offsets;
+	gun_offsets.push_back(gunPoint.position);
+	for (const GunPointSlot& extra : gunPoint.additional_offsets) {
+		gun_offsets.push_back(extra.offset);
+	}
+	
+	sniper.raycast_hits.clear();
+	sniper.raycast_hits.resize(gun_offsets.size());
+	
+	// For each gun point, perform raycast
+	for (size_t i = 0; i < gun_offsets.size(); ++i) {
+		const vec2& local_offset = gun_offsets[i];
+		
+		// Calculate world position of gun point
+		float cos_angle = cosf(player_motion.angle);
+		float sin_angle = sinf(player_motion.angle);
+		vec2 gun_world_pos = {
+			player_motion.position.x + local_offset.x * cos_angle - local_offset.y * sin_angle,
+			player_motion.position.y + local_offset.x * sin_angle + local_offset.y * cos_angle
+		};
+		
+		// Calculate direction towards mouse
+		vec2 direction = mouse_pos - gun_world_pos;
+		float dist = glm::length(direction);
+		if (dist < 0.0001f) {
+			direction = vec2(1.f, 0.f);
+		} else {
+			direction = glm::normalize(direction);
+		}
+		
+		// Raycast against all entities with Enemy component using mesh edges (stop at the closest Enemy mesh hit)
+		float closest_t = GameConfig::SniperMode::MAX_RAYCAST_DISTANCE;
+		Entity closest_entity = Entity();
+		bool hit_found = false;
+		
+		// Test against all entities that have Enemy component
+		for (Entity enemy : registry.enemies.entities) {
+			if (!registry.motions.has(enemy)) continue;
+			
+			// Skip shields - they should not block the raycast
+			if (registry.shields.has(enemy)) continue;
+			
+			// First do a quick AABB pre-check
+			if (registry.aabb.has(enemy)) {
+				const AxisAlignedBoundingBox& aabb = registry.aabb.get(enemy);
+				// Expand AABB slightly for safety
+				vec2 aabb_min = aabb.min - vec2(10.f);
+				vec2 aabb_max = aabb.max + vec2(10.f);
+				
+				// Quick AABB ray test
+				float t_min_x = (aabb_min.x - gun_world_pos.x) / (std::abs(direction.x) > 0.0001f ? direction.x : 0.0001f);
+				float t_max_x = (aabb_max.x - gun_world_pos.x) / (std::abs(direction.x) > 0.0001f ? direction.x : 0.0001f);
+				if (t_min_x > t_max_x) std::swap(t_min_x, t_max_x);
+				float t_min_y = (aabb_min.y - gun_world_pos.y) / (std::abs(direction.y) > 0.0001f ? direction.y : 0.0001f);
+				float t_max_y = (aabb_max.y - gun_world_pos.y) / (std::abs(direction.y) > 0.0001f ? direction.y : 0.0001f);
+				if (t_min_y > t_max_y) std::swap(t_min_y, t_max_y);
+				
+				float t_enter = std::max(t_min_x, t_min_y);
+				float t_exit = std::min(t_max_x, t_max_y);
+				
+				// Skip if AABB not hit or too far
+				if (t_enter > t_exit || t_exit < 0.f || t_enter > closest_t) continue;
+			}
+			
+			// Test against mesh edges
+			float t = ray_mesh_intersection(gun_world_pos, direction, enemy, closest_t);
+			if (t < closest_t) {
+				closest_t = t;
+				closest_entity = enemy;
+				hit_found = true;
+			}
+		}
+		
+		// Store result
+		SniperAimingMode::RaycastHit& hit = sniper.raycast_hits[i];
+		hit.hit = hit_found;
+		if (hit_found) {
+			hit.hit_point = gun_world_pos + direction * closest_t;
+			hit.hit_entity = closest_entity;
+		} else {
+			// No hit - extend to max distance
+			hit.hit_point = gun_world_pos + direction * GameConfig::SniperMode::MAX_RAYCAST_DISTANCE;
+			hit.hit_entity = Entity();
+		}
+	}
+}
+
+float WorldSystem::get_time_scale() const {
+	if (registry.sniperAimingModes.has(player)) {
+		const SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+		if (sniper.active) {
+			return GameConfig::SniperMode::TIME_SCALE;
+		}
+		// During transitions, interpolate time scale
+		if (sniper.transitioning_in || sniper.transitioning_out) {
+			float t = std::min(1.0f, sniper.transition_timer_ms / GameConfig::SniperMode::TRANSITION_DURATION_MS);
+			if (sniper.transitioning_in) {
+				return 1.0f - (1.0f - GameConfig::SniperMode::TIME_SCALE) * t;
+			} else {
+				return GameConfig::SniperMode::TIME_SCALE + (1.0f - GameConfig::SniperMode::TIME_SCALE) * t;
+			}
+		}
+	}
+	return 1.0f;
+}
+
+/* End Sniper Aiming Mode Functions */

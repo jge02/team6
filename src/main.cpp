@@ -46,7 +46,9 @@ int main()
 		t = now;
 
 		world.step(elapsed_ms);
-		physics.step(elapsed_ms);
+		// Apply time scale for slow motion effects
+		float time_scale = world.get_time_scale();
+		physics.step(elapsed_ms * time_scale);
 		world.handle_collisions();
 
 		renderer.draw();
