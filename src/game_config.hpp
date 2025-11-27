@@ -176,7 +176,7 @@ namespace GameConfig {
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 4000.f;  
     const float BOSS_3_BLACK_HOLE_STRENGTH = 900.f;   
-    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 2;      
+    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 1;      
     const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 350.f;   
 
 	// --- Helldog Config ---

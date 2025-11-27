@@ -25,6 +25,7 @@ SpawningSystem::SpawningSystem(std::default_random_engine* rng)
     , current_boss()             
     , boss_round(0)
     , powerup_global_cooldown(0.f)
+    , next_blackhole_spawn_ms(0.f)
 {
     auto init_delay = [&](float base_delay_ms) {
         float factor = SPAWN_DELAY_RANDOM_MIN + uniform_dist(*rng) * (SPAWN_DELAY_RANDOM_MAX - SPAWN_DELAY_RANDOM_MIN);
@@ -72,6 +73,8 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
             spawn_powerup_shield(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_freeze(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
             spawn_powerup_gunpoint(elapsed_ms, renderer, current_speed/2.0f, window_width, window_height);
+            spawn_black_holes_for_boss3(elapsed_ms, renderer, current_speed, window_width, window_height);
+
             return;
         }
 
@@ -214,7 +217,7 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
     // Spawn boss above the screen for entering animation
     if (boss_round == 0) {
-        current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+        current_boss = createBoss3(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
     }
     
     if (boss_round == 1){
@@ -223,8 +226,10 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
 
     if (boss_round == 2) {
         current_boss = createBoss3(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f)); 
+        next_blackhole_spawn_ms = 0.f;
     }
 
+    next_blackhole_spawn_ms = 0.f;
     boss_spawned_this_cycle = true;
     is_boss_fight = true; 
     printf("BOSS FIGHT!\n");
@@ -343,3 +348,50 @@ void SpawningSystem::spawn_from_boss_generators(float elapsed_ms, RenderSystem* 
         }
     }
 }
+
+void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem* renderer,
+    float current_speed, float window_width, float window_height)
+{
+
+    if (!registry.survivables.has(current_boss) ||
+        registry.survivables.get(current_boss).health <= 0)
+        return;
+    if (!registry.motions.has(current_boss))
+        return;
+
+    if (!registry.bosses.has(current_boss))
+        return;
+    const Boss& boss_tag = registry.bosses.get(current_boss);
+    if (!boss_tag.can_spawn_black_holes)
+        return;
+
+
+    next_blackhole_spawn_ms -= elapsed_ms * current_speed;
+    if (next_blackhole_spawn_ms > 0.f)
+        return;
+
+
+    size_t active_blackholes = registry.blackHoles.components.size();
+    if (active_blackholes >= (size_t)GameConfig::BOSS_3_MAX_ACTIVE_BLACK_HOLES) {
+        next_blackhole_spawn_ms = 500.f; 
+        return;
+    }
+
+    next_blackhole_spawn_ms = GameConfig::BOSS_3_BLACK_HOLE_COOLDOWN_MS;
+
+    float margin_x = 80.f;
+    float min_x = margin_x;
+    float max_x = std::max(min_x + 1.f, window_width - margin_x);
+
+    float min_y = window_height * 0.5f + 40.f;        
+    float max_y = std::max(min_y + 1.f, window_height - 80.f);
+
+    float spawn_x = min_x + uniform_dist(*rng) * (max_x - min_x);
+    float spawn_y = min_y + uniform_dist(*rng) * (max_y - min_y);
+
+    vec2 spawn_pos = { spawn_x, spawn_y };
+
+  
+    createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
+}
+

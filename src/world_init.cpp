@@ -579,14 +579,14 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 	// ===== 1. BOSS 3 MAIN BODY =====
 	auto entity = Entity();
 
-	Mesh& bodyMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh& bodyMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_3_MAIN_BODY);
 	registry.meshPtrs.emplace(entity, &bodyMesh);
 	registry.renderRequests.insert(
 		entity,
 		{
 			TEXTURE_ASSET_ID::BOSS_3_BODY,
 			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
+			GEOMETRY_BUFFER_ID::BOSS_3_MAIN_BODY
 		}
 	);
 
@@ -602,13 +602,14 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 	e.impact_damage = 0.f;
 
 	Survivable& hp = registry.survivables.emplace(entity);
-	hp.max_health = GameConfig::BOSS_MAX_HP;   // 如果想让 3 号 BOSS 更肉，可以单独配置
+	hp.max_health = GameConfig::BOSS_MAX_HP;  
 	hp.health = GameConfig::BOSS_MAX_HP;
 
 	Armor& ar = registry.armors.emplace(entity);
 	ar.thickness = GameConfig::BOSS_ARMOR;
 
-	registry.bosses.emplace(entity);
+	Boss& boss_tag = registry.bosses.emplace(entity);
+	boss_tag.can_spawn_black_holes = true; // boss 3 can spawn black holes
 
 	attachMeshBoundingBox(entity, bodyMesh, BOSS_BODY_MASS);
 
@@ -626,14 +627,14 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 	for (int i = 0; i < GameConfig::BOSS_3_TURRET_COUNT; ++i) {
 		auto mod = Entity();
 
-		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_3_MODULE);
 		registry.meshPtrs.emplace(mod, &modMesh);
 		registry.renderRequests.insert(
 			mod,
 			{
 				TEXTURE_ASSET_ID::BOSS_3_MODULE,
 				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
+				GEOMETRY_BUFFER_ID::BOSS_3_MODULE
 			}
 		);
 
@@ -668,7 +669,7 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 		flk.alpha = flk.maximum_alpha;
 
 		DamageSkins& skins = registry.damageSkins.emplace(mod);
-		skins.teture_normal = TEXTURE_ASSET_ID::BOSS_2_MODULE;
+		skins.teture_normal = TEXTURE_ASSET_ID::BOSS_3_MODULE;
 		skins.texture_1 = TEXTURE_ASSET_ID::BOSS_3_MODULE_DAMAGED_1;
 		skins.texture_2 = TEXTURE_ASSET_ID::BOSS_3_MODULE_DAMAGED_2;
 		skins.mid_threshold = 0.7f;

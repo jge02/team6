@@ -36,7 +36,9 @@ class RenderSystem {
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::SHIELD, mesh_path("shield.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_2_MAIN_BODY, mesh_path("boss_2_main_body.obj")),
 		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_2_MODULE, mesh_path("boss_2_module.obj")),
-		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_2_SPAWNER, mesh_path("boss_2_spawner.obj"))
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_2_SPAWNER, mesh_path("boss_2_spawner.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_3_MAIN_BODY, mesh_path("boss_3_main_body.obj")),
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::BOSS_3_MODULE, mesh_path("boss_3_module.obj")),
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators.

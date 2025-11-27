@@ -33,6 +33,7 @@ enum class BossState {
 
 struct Boss {
 	BossState state = BossState::ENTERING;
+	bool can_spawn_black_holes = false;
 };
 
 enum class BossModuleType { Turret, Spawner };
@@ -665,7 +666,9 @@ enum class GEOMETRY_BUFFER_ID {
 	BOSS_2_MAIN_BODY = BOSS_1_WEAPON_1 + 1,
 	BOSS_2_SPAWNER = BOSS_2_MAIN_BODY + 1,
 	BOSS_2_MODULE = BOSS_2_SPAWNER + 1,
-	SHIELD = BOSS_2_MODULE + 1,
+	BOSS_3_MAIN_BODY = BOSS_2_MODULE + 1,
+	BOSS_3_MODULE = BOSS_3_MAIN_BODY + 1,
+	SHIELD = BOSS_3_MODULE + 1,
 	GEOMETRY_COUNT = SHIELD + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
