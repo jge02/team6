@@ -4,8 +4,22 @@
 #include <SDL.h>
 #include <iostream>
 #include <algorithm>
+#include <cstddef>
+#include <vector>
 
 #include "tiny_ecs_registry.hpp"
+
+
+extern ECSRegistry registry;
+
+namespace {
+	struct ParticleInstanceGPU {
+		vec2 position;
+		float size;
+		float rotation;
+		vec4 color;
+	};
+}
 
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
@@ -264,6 +278,100 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
+}
+
+void RenderSystem::drawParticleEmitter(Entity entity, const mat3& projection)
+{
+	if (!registry.particleEmitters.has(entity))
+		return;
+
+	const ParticleEmitter& emitter = registry.particleEmitters.get(entity);
+	if (emitter.particles.empty())
+		return;
+
+	if (particle_instance_vbo == 0)
+		glGenBuffers(1, &particle_instance_vbo);
+
+	assert(registry.renderRequests.has(entity));
+	const RenderRequest& render_request = registry.renderRequests.get(entity);
+	const GLuint vbo = vertex_buffers[(GLuint)render_request.used_geometry];
+	const GLuint ibo = index_buffers[(GLuint)render_request.used_geometry];
+
+	// Prepare GPU data
+	std::vector<ParticleInstanceGPU> gpu_instances;
+	gpu_instances.reserve(emitter.particles.size());
+	for (const ParticleState& particle : emitter.particles) {
+		ParticleInstanceGPU gpu_data;
+		gpu_data.position = particle.position;
+		gpu_data.size = particle.current_size;
+		gpu_data.rotation = particle.rotation;
+		gpu_data.color = vec4(particle.current_color, particle.current_alpha);
+		gpu_instances.push_back(gpu_data);
+	}
+
+	const GLuint program = effects[(GLuint)EFFECT_ASSET_ID::PARTICLE];
+	glUseProgram(program);
+	gl_has_errors();
+
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+
+	GLint in_position_loc = glGetAttribLocation(program, "in_position");
+	GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+	glEnableVertexAttribArray(in_position_loc);
+	glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+		sizeof(TexturedVertex), (void*)0);
+	if (in_texcoord_loc >= 0) {
+		glEnableVertexAttribArray(in_texcoord_loc);
+		glVertexAttribPointer(in_texcoord_loc, 2, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)sizeof(vec3));
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, particle_instance_vbo);
+	glBufferData(GL_ARRAY_BUFFER, gpu_instances.size() * sizeof(ParticleInstanceGPU), gpu_instances.data(), GL_DYNAMIC_DRAW);
+
+	GLint instance_pos_loc = glGetAttribLocation(program, "instance_position");
+	GLint instance_size_loc = glGetAttribLocation(program, "instance_size");
+	GLint instance_rotation_loc = glGetAttribLocation(program, "instance_rotation");
+	GLint instance_color_loc = glGetAttribLocation(program, "instance_color");
+
+	glEnableVertexAttribArray(instance_pos_loc);
+	glVertexAttribPointer(instance_pos_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ParticleInstanceGPU), (void*)offsetof(ParticleInstanceGPU, position));
+	glVertexAttribDivisor(instance_pos_loc, 1);
+
+	glEnableVertexAttribArray(instance_size_loc);
+	glVertexAttribPointer(instance_size_loc, 1, GL_FLOAT, GL_FALSE, sizeof(ParticleInstanceGPU), (void*)offsetof(ParticleInstanceGPU, size));
+	glVertexAttribDivisor(instance_size_loc, 1);
+
+	glEnableVertexAttribArray(instance_rotation_loc);
+	glVertexAttribPointer(instance_rotation_loc, 1, GL_FLOAT, GL_FALSE, sizeof(ParticleInstanceGPU), (void*)offsetof(ParticleInstanceGPU, rotation));
+	glVertexAttribDivisor(instance_rotation_loc, 1);
+
+	glEnableVertexAttribArray(instance_color_loc);
+	glVertexAttribPointer(instance_color_loc, 4, GL_FLOAT, GL_FALSE, sizeof(ParticleInstanceGPU), (void*)offsetof(ParticleInstanceGPU, color));
+	glVertexAttribDivisor(instance_color_loc, 1);
+
+	GLint projection_loc = glGetUniformLocation(program, "projection");
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+	GLint time_loc = glGetUniformLocation(program, "u_time");
+	if (time_loc >= 0)
+		glUniform1f(time_loc, game_time);
+
+	GLint size = 0;
+	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+	GLsizei num_indices = size / sizeof(uint16_t);
+
+	glDrawElementsInstanced(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr, (GLsizei)gpu_instances.size());
+	gl_has_errors();
+
+	glVertexAttribDivisor(instance_pos_loc, 0);
+	glVertexAttribDivisor(instance_size_loc, 0);
+	glVertexAttribDivisor(instance_rotation_loc, 0);
+	glVertexAttribDivisor(instance_color_loc, 0);
+	glDisableVertexAttribArray(instance_pos_loc);
+	glDisableVertexAttribArray(instance_size_loc);
+	glDisableVertexAttribArray(instance_rotation_loc);
+	glDisableVertexAttribArray(instance_color_loc);
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -539,6 +647,8 @@ void RenderSystem::draw()
 		// Handle text entities separately
 		if (render_request.used_effect == EFFECT_ASSET_ID::TEXT) {
 			drawText(entity, projection_2D);
+		} else if (render_request.used_effect == EFFECT_ASSET_ID::PARTICLE) {
+			drawParticleEmitter(entity, projection_2D);
 		} else {
 			// Note, its not very efficient to access elements indirectly via the entity
 			// albeit iterating through all Sprites in sequence. A good point to optimize

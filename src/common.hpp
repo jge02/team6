@@ -16,6 +16,7 @@
 #include <glm/vec2.hpp>				// vec2
 #include <glm/ext/vector_int2.hpp>  // ivec2
 #include <glm/vec3.hpp>             // vec3
+#include <glm/vec4.hpp>             // vec4
 #include <glm/mat3x3.hpp>           // mat3
 using namespace glm;
 

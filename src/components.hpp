@@ -3,6 +3,7 @@
 #include "game_config.hpp"
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 #include "../ext/stb_image/stb_image.h"
 
 // Player component
@@ -10,6 +11,7 @@ struct Player
 {
 	float damage_factor = 1.0f;
 	unsigned int score = 0;
+	Entity drift_emitter = Entity();
 };
 
 // Enemy Component - enemy metadata and combat behavior
@@ -483,6 +485,77 @@ struct Drifting {
 
 struct SpawnedExplosion {};
 
+enum class ParticleEmitterPreset {
+	Custom = 0,
+	DriftThruster,
+	BlackHoleSingularity
+};
+
+struct ParticleState {
+	vec2 position = { 0.f, 0.f };
+	vec2 velocity = { 0.f, 0.f };
+	float lifetime_ms = 1000.f;
+	float remaining_ms = 1000.f;
+	float start_size = 10.f;
+	float end_size = 1.f;
+	vec3 start_color = { 1.f, 1.f, 1.f };
+	vec3 end_color = { 1.f, 1.f, 1.f };
+	float start_alpha = 1.f;
+	float end_alpha = 0.f;
+	float rotation = 0.f;
+	float rotation_speed = 0.f;
+	float current_size = 1.f;
+	vec3 current_color = { 1.f, 1.f, 1.f };
+	float current_alpha = 1.f;
+	float angular_velocity = 0.f;
+	float radial_distance = 0.f;
+	float radial_shrink_rate = 0.f;
+};
+
+struct ParticleEmitter {
+	ParticleEmitterPreset preset = ParticleEmitterPreset::Custom;
+	Entity owner = Entity();
+	vec2 local_offset = { 0.f, 0.f };
+	bool enabled = false;
+	bool align_to_owner_angle = true;
+	bool align_to_owner_velocity = false;
+	vec2 base_direction = vec2(-1.f, 0.f);
+	float direction_spread_deg = 12.f;
+	float spawn_radius = 8.f;
+	bool orbit_mode = false;
+
+	size_t max_particles = 128;
+	float emission_rate = 60.f; // particles per second
+	float min_lifetime_ms = 200.f;
+	float max_lifetime_ms = 600.f;
+	float min_speed = 50.f;
+	float max_speed = 200.f;
+	float start_size = 12.f;
+	float end_size = 2.f;
+	vec3 start_color = { 1.f, 1.f, 1.f };
+	vec3 end_color = { 0.3f, 0.3f, 0.3f };
+	float start_alpha = 1.f;
+	float end_alpha = 0.f;
+	vec2 acceleration = { 0.f, 0.f };
+	float drag = 0.f;
+	float radial_pull = 0.f;
+	float swirl_strength = 0.f;
+
+	float emission_accumulator = 0.f;
+	std::vector<ParticleState> particles;
+};
+
+struct BlackHole {
+	float strength = GameConfig::BLACK_HOLE_DEFAULT_STRENGTH;
+	float radius = GameConfig::BLACK_HOLE_RADIUS;
+	float drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
+	float duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
+	float elapsed_ms = 0.f;
+	Entity particle_emitter = Entity();
+	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+	std::unordered_set<unsigned int> damaged_entities;
+};
+
 
 /**
  * The following enumerators represent global identifiers refering to graphic
@@ -551,7 +624,8 @@ enum class TEXTURE_ASSET_ID {
 	POWER_UP_SHIELD = SHIELD_DAMAGED_1 + 1,
 	POWER_UP_FREEZE = POWER_UP_SHIELD + 1,
 	POWER_UP_GUNPOINT = POWER_UP_FREEZE + 1,
-	TEXTURE_COUNT = POWER_UP_GUNPOINT + 1
+	BLACK_HOLE = POWER_UP_GUNPOINT + 1,
+	TEXTURE_COUNT = BLACK_HOLE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -563,7 +637,8 @@ enum class EFFECT_ASSET_ID {
 	WATER = TEXTURED + 1,
 	SCROLLING_BACKGROUND = WATER + 1,
 	TEXT = SCROLLING_BACKGROUND + 1,
-	EFFECT_COUNT = TEXT + 1
+	PARTICLE = TEXT + 1,
+	EFFECT_COUNT = PARTICLE + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
