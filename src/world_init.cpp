@@ -103,7 +103,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 	Enemy& e = registry.enemies.emplace(entity);
 	e.type = EnemyType::BOSS;
-	e.impact_damage = 0.f;
+	e.impact_damage = 2.f;
 
 	Survivable& hp = registry.survivables.emplace(entity);
 	hp.max_health = GameConfig::BOSS_MAX_HP;
@@ -320,7 +320,7 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 	Enemy& e = registry.enemies.emplace(entity);
 	e.type = EnemyType::BOSS;
-	e.impact_damage = 0.f;
+	e.impact_damage = 2.f;
 
 	Survivable& hp = registry.survivables.emplace(entity);
 	hp.max_health = GameConfig::BOSS_MAX_HP; 
