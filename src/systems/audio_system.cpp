@@ -86,3 +86,36 @@ void AudioSystem::play_sound(const std::string& name, float volume_multiplier) {
 void AudioSystem::set_sound_volume(int volume) {
     sound_volume = volume;
 }
+
+void AudioSystem::set_slow_motion_mode(bool enabled, float volume_scale) {
+    if (enabled && !slow_motion_enabled) {
+        // Entering slow motion mode
+        slow_motion_enabled = true;
+        current_volume_scale = volume_scale;
+        original_music_volume = music_volume;
+        original_sound_volume = sound_volume;
+        
+        // Scale music volume for slow motion
+        int new_music_volume = music_volume * volume_scale;
+        Mix_VolumeMusic(new_music_volume);
+        
+        // Scale all channel volumes
+        int new_sound_volume = sound_volume * volume_scale;
+        for (int i = 0; i < MIX_CHANNELS; i++) {
+            Mix_Volume(i, new_sound_volume);
+        }
+    }
+    else if (!enabled && slow_motion_enabled) {
+        // Exiting slow motion mode
+        slow_motion_enabled = false;
+        current_volume_scale = 1.0f;
+        
+        // Restore music volume
+        Mix_VolumeMusic(original_music_volume);
+        
+        // Restore sound effect volumes
+        for (int i = 0; i < MIX_CHANNELS; i++) {
+            Mix_Volume(i, original_sound_volume);
+        }
+    }
+}

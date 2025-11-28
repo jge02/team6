@@ -1,11 +1,13 @@
 // internal
 #include "render_system.hpp"
 #include "font_system.hpp"
+#include "game_config.hpp"
 #include <SDL.h>
 #include <iostream>
 #include <algorithm>
 #include <cstddef>
 #include <vector>
+#include <cmath>
 
 #include "tiny_ecs_registry.hpp"
 
@@ -381,7 +383,7 @@ void RenderSystem::drawToScreen()
 	// global Water Distortion shader effect - log once
 	static bool water_distortion_logged = false;
 	if (!water_distortion_logged) {
-		std::cout << "[WaterDistortion] -> Active." << std::endl;
+		std::cout << "[SpaceEffect] -> Active." << std::endl;
 		water_distortion_logged = true;
 	}
 
@@ -546,27 +548,29 @@ inline void RenderSystem::drawReticle(vec2 mouse_pos, const mat3& projection) {
 		glUniform3fv(fcolor_loc, 1, (float*)&color);
 	}
 	vec3 color = RETICLE_COLOR;
+	const float distance_from_center = reticle_distance_from_center;
+	const float base_offset = distance_from_center + (RETICLE_HEIGHT - DISTANCE_FROM_CENTER);
 	std::vector<ColoredVertex> vertices;
 	std::vector<uint16_t> indices;
 	vertices.reserve(12);
 	indices.reserve(12);
 
 	// top
-	vertices.push_back({{mouse_pos.x, mouse_pos.y - DISTANCE_FROM_CENTER, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x, mouse_pos.y - distance_from_center, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y - base_offset, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y - base_offset, 0.f}, color});
 	// bottom
-	vertices.push_back({{mouse_pos.x, mouse_pos.y + DISTANCE_FROM_CENTER, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x, mouse_pos.y + distance_from_center, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y + base_offset, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y + base_offset, 0.f}, color});
 	// left
-	vertices.push_back({{mouse_pos.x - DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - distance_from_center, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - base_offset, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - base_offset, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
 	// right
-	vertices.push_back({{mouse_pos.x + DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + distance_from_center, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + base_offset, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + base_offset, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
 
 	for (uint16_t i = 0; i < 12; i++){
 		indices.push_back(i);
@@ -593,6 +597,126 @@ inline void RenderSystem::drawReticle(vec2 mouse_pos, const mat3& projection) {
 	glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_SHORT, nullptr);
 	glDeleteBuffers(1, &temp_vbo);
 	glDeleteBuffers(1, &temp_ibo);
+}
+
+void RenderSystem::drawSniperAimingLines(const mat3& projection) {
+	using namespace GameConfig;
+	
+	// Find player with sniper aiming mode
+	for (Entity player : registry.players.entities) {
+		if (!registry.sniperAimingModes.has(player)) continue;
+		if (!registry.motions.has(player)) continue;
+		if (!registry.gunPoints.has(player)) continue;
+		
+		const SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+		if (!sniper.active) continue;
+		
+		const Motion& player_motion = registry.motions.get(player);
+		const GunPoint& gunPoint = registry.gunPoints.get(player);
+		
+		// Collect all gun point offsets
+		std::vector<vec2> gun_offsets;
+		gun_offsets.push_back(gunPoint.position);
+		for (const GunPointSlot& extra : gunPoint.additional_offsets) {
+			gun_offsets.push_back(extra.offset);
+		}
+		// Draw aiming line for each gun point
+		GLint program = effects[(GLuint)EFFECT_ASSET_ID::SALMON];
+		glUseProgram(program);
+		gl_has_errors();
+		vec3 line_color = sniper.fired_color_timer_ms > 0.f
+			? SniperMode::AIMING_LINE_COLOR_FIRED
+			: SniperMode::AIMING_LINE_COLOR;
+		GLint fcolor_loc = glGetUniformLocation(program, "fcolor");
+		if (fcolor_loc >= 0) {
+			glUniform3fv(fcolor_loc, 1, (float*)&line_color);
+		}
+		
+		for (size_t i = 0; i < gun_offsets.size() && i < sniper.raycast_hits.size(); ++i) {
+			const vec2& local_offset = gun_offsets[i];
+			const SniperAimingMode::RaycastHit& hit = sniper.raycast_hits[i];
+			
+			// Calculate world position of gun point
+			float cos_angle = cosf(player_motion.angle);
+			float sin_angle = sinf(player_motion.angle);
+			vec2 gun_world_pos = {
+				player_motion.position.x + local_offset.x * cos_angle - local_offset.y * sin_angle,
+				player_motion.position.y + local_offset.x * sin_angle + local_offset.y * cos_angle
+			};
+			
+			vec2 end_point = hit.hit_point;
+			
+			// Draw line from gun point to hit point
+			vec2 direction = end_point - gun_world_pos;
+			float line_length = glm::length(direction);
+			if (line_length < 1.f) continue;
+			
+			float line_angle = atan2(direction.y, direction.x);
+			vec2 line_center = (gun_world_pos + end_point) * 0.5f;
+			
+			// Create line vertices (as a thin quad)
+			float half_width = SniperMode::AIMING_LINE_WIDTH / 2.f;
+			float half_length = line_length / 2.f;
+			
+			// Perpendicular direction for line width
+			vec2 perp = { -sinf(line_angle), cosf(line_angle) };
+			
+			std::vector<ColoredVertex> vertices;
+			std::vector<uint16_t> indices;
+			vertices.reserve(4);
+			indices.reserve(6);
+			
+			// Four corners of the line quad
+			vec2 p0 = gun_world_pos + perp * half_width;
+			vec2 p1 = gun_world_pos - perp * half_width;
+			vec2 p2 = end_point - perp * half_width;
+			vec2 p3 = end_point + perp * half_width;
+			
+			vertices.push_back({{p0.x, p0.y, 0.f}, line_color});
+			vertices.push_back({{p1.x, p1.y, 0.f}, line_color});
+			vertices.push_back({{p2.x, p2.y, 0.f}, line_color});
+			vertices.push_back({{p3.x, p3.y, 0.f}, line_color});
+			
+			// Two triangles forming a quad
+			indices.push_back(0);
+			indices.push_back(1);
+			indices.push_back(2);
+			indices.push_back(0);
+			indices.push_back(2);
+			indices.push_back(3);
+			
+			GLuint temp_vbo, temp_ibo;
+			glGenBuffers(1, &temp_vbo);
+			glGenBuffers(1, &temp_ibo);
+			glBindBuffer(GL_ARRAY_BUFFER, temp_vbo);
+			glBufferData(GL_ARRAY_BUFFER, sizeof(ColoredVertex) * vertices.size(), vertices.data(), GL_DYNAMIC_DRAW);
+			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, temp_ibo);
+			glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint16_t) * indices.size(), indices.data(), GL_DYNAMIC_DRAW);
+			
+			GLint in_position_loc = glGetAttribLocation(program, "in_position");
+			GLint in_color_loc = glGetAttribLocation(program, "in_color");
+			glEnableVertexAttribArray(in_position_loc);
+			glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void*)0);
+			glEnableVertexAttribArray(in_color_loc);
+			glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void*)sizeof(vec3));
+			
+			Transform t;
+			GLint transform_loc = glGetUniformLocation(program, "transform");
+			GLint projection_loc = glGetUniformLocation(program, "projection");
+			glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&t.mat);
+			glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+			
+			GLint light_up_uloc = glGetUniformLocation(program, "light_up");
+			if (light_up_uloc >= 0) {
+				glUniform1i(light_up_uloc, 0);
+			}
+			
+			glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_SHORT, nullptr);
+			
+			glDeleteBuffers(1, &temp_vbo);
+			glDeleteBuffers(1, &temp_ibo);
+		}
+	}
 }
 
 
@@ -661,11 +785,32 @@ void RenderSystem::draw()
 
 	double mx, my;
 	glfwGetCursorPos(window, &mx, &my);
+	
+	// Draw sniper aiming lines (before reticle, reticle is on top)
+	drawSniperAimingLines(projection_2D);
+	
 	drawReticle({mx, my}, projection_2D);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
+}
+
+void RenderSystem::update_time(float elapsed_ms)
+{
+	game_time += elapsed_ms / 1000.f;
+
+	const float recover_distance = GameConfig::RETICLE_SPREAD_RECOVER_RATE * (elapsed_ms / 1000.f);
+	reticle_distance_from_center = std::max(
+		GameConfig::DISTANCE_FROM_CENTER,
+		reticle_distance_from_center - recover_distance);
+}
+
+void RenderSystem::notifyReticleShot()
+{
+	reticle_distance_from_center = std::min(
+		GameConfig::RETICLE_SPREAD_MAX_DISTANCE,
+		reticle_distance_from_center + GameConfig::RETICLE_SPREAD_SHOT_INCREASE);
 }
 
 mat3 RenderSystem::createProjectionMatrix()

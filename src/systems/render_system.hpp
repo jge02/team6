@@ -144,7 +144,8 @@ public:
 
 	mat3 createProjectionMatrix();
 
-	void update_time(float elapsed_ms) { game_time += elapsed_ms / 1000.f; }
+	void update_time(float elapsed_ms);
+	void notifyReticleShot();
 
 private:
 	// Internal drawing functions for each entity type
@@ -152,6 +153,7 @@ private:
 	void drawParticleEmitter(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawReticle(vec2 mouse_pos, const mat3& projection);
+	void drawSniperAimingLines(const mat3& projection);
 
 	// Window handle
 	GLFWwindow* window;
@@ -165,6 +167,7 @@ private:
 	GLuint particle_instance_vbo = 0;
 
 	Entity screen_state_entity;
+	float reticle_distance_from_center = GameConfig::DISTANCE_FROM_CENTER;
 };
 
 bool loadEffectFromFile(

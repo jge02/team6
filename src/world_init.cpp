@@ -69,6 +69,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::PLAYER_1 });
 
+	// Set render layer for player
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_PLAYER;
+
 	return entity;
 }
 
@@ -100,7 +103,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 	Enemy& e = registry.enemies.emplace(entity);
 	e.type = EnemyType::BOSS;
-	e.impact_damage = 0.f;
+	e.impact_damage = 2.f;
 
 	Survivable& hp = registry.survivables.emplace(entity);
 	hp.max_health = GameConfig::BOSS_MAX_HP;
@@ -153,7 +156,9 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({ 130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
-		registry.enemies.emplace(mod);
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
 		Survivable& mhp = registry.survivables.emplace(mod);
 		mhp.max_health = BOSS_MODULE_MAX_HP;
 		mhp.health = BOSS_MODULE_MAX_HP;
@@ -228,7 +233,9 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	);
 
 	registry.deadlys.emplace(weapon);
-	registry.enemies.emplace(weapon);
+	Enemy& weaponEnemy = registry.enemies.emplace(weapon);
+	weaponEnemy.type = EnemyType::BOSS_MODULE;
+	weaponEnemy.impact_damage = 2.f;
 
 	Survivable& mhp = registry.survivables.emplace(weapon);
 	mhp.max_health = BOSS_MODULE_MAX_HP * 3;
@@ -313,7 +320,7 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 	Enemy& e = registry.enemies.emplace(entity);
 	e.type = EnemyType::BOSS;
-	e.impact_damage = 0.f;
+	e.impact_damage = 2.f;
 
 	Survivable& hp = registry.survivables.emplace(entity);
 	hp.max_health = GameConfig::BOSS_MAX_HP; 
@@ -358,7 +365,9 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({130.f, 130.f });
 
 		registry.deadlys.emplace(mod);
-		registry.enemies.emplace(mod);
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
 
 		Survivable& mhp = registry.survivables.emplace(mod);
 		mhp.max_health = 3 * BOSS_MODULE_MAX_HP;
@@ -448,7 +457,9 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({ 170.f, 170.f });
 
 		registry.deadlys.emplace(gen);
-		registry.enemies.emplace(gen);
+		Enemy& genEnemy = registry.enemies.emplace(gen);
+		genEnemy.type = EnemyType::BOSS_MODULE;
+		genEnemy.impact_damage = 2.f;
 
 		Survivable& mhp = registry.survivables.emplace(gen);
 		mhp.max_health = 4 *  BOSS_MODULE_MAX_HP;
@@ -467,7 +478,9 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		bm.spawn_burst_count = GameConfig::BOSS_2_SPAWNER_BURST_COUNT;
 		registry.bossmodules.emplace(gen, bm);
 
-		
+		// Set render layer for boss spawner module
+		registry.renderLayers.emplace(gen).layer = GameConfig::LAYER_BOSS_SPAWNER;
+
 		Attach at;
 		at.parent = entity;
 		at.local_offset = BOSS_2_SPAWNER_OFFSET;
@@ -923,6 +936,9 @@ Entity createCruiser(RenderSystem* renderer, vec2 position)
 			GEOMETRY_BUFFER_ID::CRUISER
 		});
 
+	// Set render layer for enemies
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_ENEMIES;
+
 
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
 	registry.aiComponents.emplace(entity, ai);
@@ -997,6 +1013,9 @@ Entity createHellDog(RenderSystem* renderer, vec2 position)
 			GEOMETRY_BUFFER_ID::HELLDOG
 		});
 
+	// Set render layer for enemies
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_ENEMIES;
+
 	HealthBar& hb = registry.healthBars.emplace(entity);
 	hb.size = vec2({ 80.f, 8.f });
 	hb.offset = vec2({ 0.f, -80 });
@@ -1065,6 +1084,9 @@ Entity createCruiser_1(RenderSystem* renderer, vec2 position)
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::CRUISER_1
 		});
+
+	// Set render layer for enemies
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_ENEMIES;
 
 
 	AIComponent ai = AIPrototypes::create_ai(EnemyType::CRUISER);
@@ -1181,7 +1203,7 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 	motion.position = position;
 	
 	// Shell size
-	motion.scale = SHELL_SIZE;
+	motion.scale = weapon.shell_proto.shell_size;
 
 	// Create a Shell component by instanciating (struct copy) the weapon's shell prototype
 	Shell& shell = registry.shells.emplace(entity);
@@ -1200,6 +1222,9 @@ Entity createShell(RenderSystem* renderer, vec2 position, vec2 velocity, Entity 
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::BULLET_1
 		});
+
+	// Set render layer for shells
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_SHELLS;
 	
 	// Set shell color based on owner and type
 	vec3 shell_color;
@@ -1257,6 +1282,9 @@ Entity createExplosion_1(RenderSystem* renderer, vec2 pos)
 		GEOMETRY_BUFFER_ID::SPRITE
 		});
 
+	// Set render layer for effects
+	registry.renderLayers.emplace(e).layer = GameConfig::LAYER_EFFECTS;
+
 
 	// set flame animation
 	SpriteSheet ss;
@@ -1306,6 +1334,9 @@ Entity createExplosion_2(RenderSystem* renderer, vec2 pos)
 		GEOMETRY_BUFFER_ID::SPRITE
 		});
 
+	// Set render layer for effects
+	registry.renderLayers.emplace(e).layer = GameConfig::LAYER_EFFECTS;
+
 
 	// set flame animation
 	SpriteSheet ss;
@@ -1343,6 +1374,9 @@ Entity createExplosion_3(RenderSystem* renderer, vec2 pos)
 		EFFECT_ASSET_ID::TEXTURED,
 		GEOMETRY_BUFFER_ID::SPRITE
 		});
+
+	// Set render layer for effects
+	registry.renderLayers.emplace(e).layer = GameConfig::LAYER_EFFECTS;
 
 
 	// set flame animation
@@ -1386,6 +1420,9 @@ Entity createBackground(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID 
 		GEOMETRY_BUFFER_ID::SPRITE
 		});
 
+	// Set render layer for background
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_BACKGROUND;
+
 	ScrollSpeed scrollSpeed = { vertical_speed, 0.f };
 	registry.scrollSpeeds.insert(entity, scrollSpeed);
 	return entity;
@@ -1408,6 +1445,9 @@ Entity createFlame(RenderSystem* renderer, Entity parent)
 		EFFECT_ASSET_ID::TEXTURED,
 		GEOMETRY_BUFFER_ID::SPRITE
 		});
+
+	// Set render layer for flame
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_PLAYER;
 
 	// set flame animation
 	SpriteSheet ss;
@@ -1587,6 +1627,9 @@ Entity createShield(RenderSystem* renderer, Entity parent)
 		EFFECT_ASSET_ID::TEXTURED,
 		GEOMETRY_BUFFER_ID::SHIELD
 		});
+
+	// Set render layer for shield
+	registry.renderLayers.emplace(entity).layer = GameConfig::LAYER_SHIELD;
 
 	return entity;
 }
