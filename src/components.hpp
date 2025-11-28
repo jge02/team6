@@ -491,7 +491,8 @@ enum class ParticleEmitterPreset {
 	DriftThruster,
 	BlackHoleSingularity,
 	SniperMuzzleFlash,
-	SniperTrail
+	SniperTrail,
+	EnemyDamageBurst
 };
 
 struct ParticleState {
@@ -526,6 +527,7 @@ struct ParticleEmitter {
 	float direction_spread_deg = 12.f;
 	float spawn_radius = 8.f;
 	bool orbit_mode = false;
+	bool auto_destroy_when_empty = false;
 
 	size_t max_particles = 128;
 	float emission_rate = 60.f; // particles per second

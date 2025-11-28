@@ -168,6 +168,56 @@ float DamageSystem::calc_shell_damage(const Shell& shell, bool penetrated)
 	
 	return effective_dmg_base * damage_multiplier;
 }
+void DamageSystem::spawn_enemy_hit_particles(Entity target_entity, const vec2& hit_position, const vec2& bullet_velocity)
+{
+	if (renderer == nullptr)
+		return;
+	if (!registry.enemies.has(target_entity))
+		return;
+	if (!registry.motions.has(target_entity))
+		return;
+
+	vec2 emission_dir = bullet_velocity;
+	float speed_sq = glm::dot(emission_dir, emission_dir);
+	if (speed_sq > 0.0001f) {
+		emission_dir = -emission_dir * glm::inversesqrt(speed_sq);
+	}
+	else {
+		emission_dir = vec2(-1.f, 0.f);
+	}
+
+	const Motion& target_motion = registry.motions.get(target_entity);
+	vec2 local_offset = { 0.f, 0.f };
+	vec2 world_offset = hit_position - target_motion.position;
+	float cos_angle = cosf(-target_motion.angle);
+	float sin_angle = sinf(-target_motion.angle);
+	local_offset.x = world_offset.x * cos_angle - world_offset.y * sin_angle;
+	local_offset.y = world_offset.x * sin_angle + world_offset.y * cos_angle;
+	if (target_motion.scale.x < 0.f) {
+		local_offset.x = -local_offset.x;
+	}
+
+	Entity emitter = createParticleEmitter(renderer, target_entity, ParticleEmitterPreset::EnemyDamageBurst, local_offset);
+	if (!registry.particleEmitters.has(emitter))
+		return;
+
+	ParticleEmitter& emitter_comp = registry.particleEmitters.get(emitter);
+	emitter_comp.owner = target_entity;
+	emitter_comp.local_offset = local_offset;
+	emitter_comp.enabled = false;
+	emitter_comp.align_to_owner_angle = false;
+	emitter_comp.align_to_owner_velocity = false;
+	emitter_comp.base_direction = emission_dir;
+	emitter_comp.auto_destroy_when_empty = true;
+	emitter_comp.emission_accumulator += GameConfig::ENEMY_DAMAGE_PARTICLE_BURST;
+
+	if (registry.motions.has(emitter)) {
+		registry.motions.get(emitter).position = hit_position;
+	}
+	if (registry.attaches.has(emitter)) {
+		registry.attaches.get(emitter).on_parent_missing = Attach::OnParentMissing::DetachKeepWorld;
+	}
+}
 
 void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSystem* score_system)
 {
@@ -338,6 +388,20 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 		
 		float incident_angle_deg = calc_incident_angle(shell_entity, collision_normal);
+		vec2 hit_position = { 0.f, 0.f };
+		vec2 bullet_velocity = { 0.f, 0.f };
+		if (registry.motions.has(shell_entity)) {
+			const Motion& shell_motion = registry.motions.get(shell_entity);
+			hit_position = shell_motion.position;
+			vec2 candidate = shell_motion.prev_velocity;
+			if (glm::dot(candidate, candidate) < 0.0001f) {
+				candidate = shell_motion.velocity;
+			}
+			bullet_velocity = candidate;
+		}
+		else if (registry.motions.has(target_entity)) {
+			hit_position = registry.motions.get(target_entity).position;
+		}
 		
 		// Try ricochet if target has armor
 		if (handle_ricochet(shell_entity, target_entity, collision_normal, colliding_edge_index, incident_angle_deg)) {
@@ -356,8 +420,8 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 
 		// handle Boss damage
-		if (damage > 0.0f && registry.enemies.has(target_entity) && 
-			registry.enemies.get(target_entity).type == EnemyType::BOSS) {
+		if (damage > 0.0f && registry.enemies.has(target_entity) && registry.enemies.get(target_entity).type == EnemyType::BOSS)
+		 {
 			// hit Boss main body
 			int dmg_boss = (int)(damage * GameConfig::DMG_TO_BOSS_WHEN_HIT_BOSS);
 			if (dmg_boss > 0 && registry.survivables.has(target_entity)) {
@@ -373,10 +437,11 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				}
 				if (s.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
-				}
-				else {
-					if (audio_system) audio_system->play_sound("hit_shell");
-				}
+					}
+					else {
+						spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+						if (audio_system) audio_system->play_sound("hit_shell");
+					}
 			}
 			else {
 				if (audio_system) audio_system->play_sound("block_shell", 1.2f);
@@ -408,10 +473,10 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (ms.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
 					module_died_now = true;
-				}
-				else {
-					if (audio_system) audio_system->play_sound("hit_shell");
-				}
+					}else {
+						spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+						if (audio_system) audio_system->play_sound("hit_shell");
+					}
 			}
 
 			// BOSS's main body get dmg_forward_ratio% hurt
@@ -432,6 +497,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 						handle_entity_death(bm.boss, audio_system, score_system);
 					}
 					else {
+						spawn_enemy_hit_particles(bm.boss, hit_position, bullet_velocity);
 						if (audio_system && !module_died_now) audio_system->play_sound("hit_shell");
 					}
 				}
@@ -457,7 +523,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			}
 			Survivable& survivable = registry.survivables.get(target_entity);
 			survivable.health -= (int)damage;
-						
 			bool prevent_death_in_tutorial = tutorial_system != nullptr &&
 				tutorial_system->shouldPreventEnemyDeath(target_entity, survivable);
 
@@ -468,7 +533,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (registry.motions.has(target_entity)) damage_event.position = registry.motions.get(target_entity).position;
 				damage_event.amount = (int)damage;
 			}
-			
 			// Check if entity died
 			if (survivable.health <= 0 && !prevent_death_in_tutorial) {
 				if (registry.shields.has(target_entity)) {
@@ -481,6 +545,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				}
 			}
 			else {
+				if (registry.enemies.has(target_entity)) {
+					spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+				}
 				// Optional: play hit by shell sound / feedback when not dead
 				if (audio_system != nullptr)
 					audio_system->play_sound("hit_shell");

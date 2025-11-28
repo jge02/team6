@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <random>
+#include <vector>
 
 using namespace GameConfig;
 
@@ -24,12 +25,24 @@ void ParticleSystem::update(float elapsed_ms)
 	if (debugging.in_freeze_mode || registry.particleEmitters.components.empty())
 		return;
 
+	std::vector<Entity> emitters_to_destroy;
 	for (size_t i = 0; i < registry.particleEmitters.components.size(); ++i) {
 		Entity entity = registry.particleEmitters.entities[i];
 		if (!registry.motions.has(entity))
 			continue;
 
-		updateEmitter(entity, registry.particleEmitters.components[i], elapsed_ms);
+		ParticleEmitter& emitter = registry.particleEmitters.components[i];
+		updateEmitter(entity, emitter, elapsed_ms);
+
+		if (emitter.auto_destroy_when_empty && !emitter.enabled && emitter.particles.empty()) {
+			emitters_to_destroy.push_back(entity);
+		}
+	}
+
+	for (Entity emitter_entity : emitters_to_destroy) {
+		if (registry.particleEmitters.has(emitter_entity)) {
+			registry.remove_all_components_of(emitter_entity);
+		}
 	}
 }
 
@@ -129,6 +142,31 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.radial_pull = 0.f;
 		emitter.swirl_strength = 0.f;
 		emitter.orbit_mode = false;
+		emitter.auto_destroy_when_empty = false;
+		break;
+	case ParticleEmitterPreset::EnemyDamageBurst:
+		emitter.max_particles = ENEMY_DAMAGE_PARTICLE_MAX_COUNT;
+		emitter.emission_rate = ENEMY_DAMAGE_PARTICLE_RATE;
+		emitter.min_lifetime_ms = ENEMY_DAMAGE_PARTICLE_MIN_LIFE_MS;
+		emitter.max_lifetime_ms = ENEMY_DAMAGE_PARTICLE_MAX_LIFE_MS;
+		emitter.min_speed = ENEMY_DAMAGE_PARTICLE_MIN_SPEED;
+		emitter.max_speed = ENEMY_DAMAGE_PARTICLE_MAX_SPEED;
+		emitter.start_size = ENEMY_DAMAGE_PARTICLE_START_SIZE;
+		emitter.end_size = ENEMY_DAMAGE_PARTICLE_END_SIZE;
+		emitter.start_color = ENEMY_DAMAGE_PARTICLE_COLOR_START;
+		emitter.end_color = ENEMY_DAMAGE_PARTICLE_COLOR_END;
+		emitter.start_alpha = ENEMY_DAMAGE_PARTICLE_START_ALPHA;
+		emitter.end_alpha = ENEMY_DAMAGE_PARTICLE_END_ALPHA;
+		emitter.align_to_owner_angle = false;
+		emitter.align_to_owner_velocity = false;
+		emitter.base_direction = vec2(-1.f, 0.f);
+		emitter.direction_spread_deg = ENEMY_DAMAGE_PARTICLE_SPREAD_DEG;
+		emitter.spawn_radius = ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS;
+		emitter.drag = ENEMY_DAMAGE_PARTICLE_DRAG;
+		emitter.radial_pull = 0.f;
+		emitter.swirl_strength = 0.f;
+		emitter.orbit_mode = false;
+		emitter.auto_destroy_when_empty = false;
 		break;
 	default:
 		break;

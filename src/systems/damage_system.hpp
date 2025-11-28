@@ -46,6 +46,8 @@ private:
 	// Helper function to kill enemy entity
 	void kill_enemy(Entity enemy, ScoreSystem* score_system, AudioSystem* audio_system);
 
+	void spawn_enemy_hit_particles(Entity target_entity, const vec2& hit_position, const vec2& bullet_velocity);
+
 	RenderSystem* renderer = nullptr;
 	TutorialSystem* tutorial_system = nullptr;
 	
