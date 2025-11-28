@@ -135,20 +135,20 @@ namespace GameConfig {
     const float SNIPER_TRAIL_PARTICLE_SPAWN_RADIUS = 4.f;
     const float SNIPER_TRAIL_PARTICLE_DRAG = 3.0f;
 
-    const size_t ENEMY_DAMAGE_PARTICLE_MAX_COUNT = 96;
-    const float ENEMY_DAMAGE_PARTICLE_RATE = 200.f;
+    const size_t ENEMY_DAMAGE_PARTICLE_MAX_COUNT = 30;
+    const float ENEMY_DAMAGE_PARTICLE_RATE = 90.f;
     const float ENEMY_DAMAGE_PARTICLE_MIN_LIFE_MS = 140.f;
     const float ENEMY_DAMAGE_PARTICLE_MAX_LIFE_MS = 260.f;
-    const float ENEMY_DAMAGE_PARTICLE_MIN_SPEED = 160.f;
-    const float ENEMY_DAMAGE_PARTICLE_MAX_SPEED = 360.f;
+    const float ENEMY_DAMAGE_PARTICLE_MIN_SPEED = 150.f;
+    const float ENEMY_DAMAGE_PARTICLE_MAX_SPEED = 420.f;
     const float ENEMY_DAMAGE_PARTICLE_START_SIZE = 26.f;
     const float ENEMY_DAMAGE_PARTICLE_END_SIZE = 8.f;
-    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_START = { 1.1f, 0.95f, 0.25f };
-    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_END = { 1.0f, 0.75f, 0.1f };
+    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_START = { 0.95f, 0.85f, 0.35f };
+    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_END = { 0.8f, 0.6f, 0.2f };
     const float ENEMY_DAMAGE_PARTICLE_START_ALPHA = 0.95f;
     const float ENEMY_DAMAGE_PARTICLE_END_ALPHA = 0.0f;
-    const float ENEMY_DAMAGE_PARTICLE_SPREAD_DEG = 16.f;
-    const float ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS = 6.f;
+    const float ENEMY_DAMAGE_PARTICLE_SPREAD_DEG = 42.f;
+    const float ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS = 14.f;
     const float ENEMY_DAMAGE_PARTICLE_DRAG = 1.6f;
     const float ENEMY_DAMAGE_PARTICLE_BURST = 20.f;
 
