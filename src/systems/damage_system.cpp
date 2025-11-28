@@ -168,6 +168,83 @@ float DamageSystem::calc_shell_damage(const Shell& shell, bool penetrated)
 	
 	return effective_dmg_base * damage_multiplier;
 }
+void DamageSystem::spawn_enemy_hit_particles(Entity target_entity, const vec2& hit_position, const vec2& bullet_velocity)
+{
+	if (renderer == nullptr)
+		return;
+	if (!registry.enemies.has(target_entity))
+		return;
+	if (!registry.motions.has(target_entity))
+		return;
+
+	vec2 emission_dir = bullet_velocity;
+	float speed_sq = glm::dot(emission_dir, emission_dir);
+	if (speed_sq > 0.0001f) {
+		emission_dir = -emission_dir * glm::inversesqrt(speed_sq);
+		float bias_deg = GameConfig::ENEMY_DAMAGE_PARTICLE_BIAS_DEG;
+		if (bias_deg > 0.f && rng != nullptr) {
+			float bias_sign = (uniform_dist(*rng) > 0.5f) ? 1.f : -1.f;
+			constexpr float DEG2RAD = 3.14159265358979323846f / 180.f;
+			float rad = bias_sign * bias_deg * DEG2RAD;
+			float c = cosf(rad);
+			float s = sinf(rad);
+			emission_dir = vec2(
+				emission_dir.x * c - emission_dir.y * s,
+				emission_dir.x * s + emission_dir.y * c);
+		}
+	}
+	else {
+		emission_dir = vec2(-1.f, 0.f);
+	}
+
+	const Motion& target_motion = registry.motions.get(target_entity);
+	vec2 local_offset = { 0.f, 0.f };
+	vec2 world_offset = hit_position - target_motion.position;
+	float cos_angle = cosf(-target_motion.angle);
+	float sin_angle = sinf(-target_motion.angle);
+	local_offset.x = world_offset.x * cos_angle - world_offset.y * sin_angle;
+	local_offset.y = world_offset.x * sin_angle + world_offset.y * cos_angle;
+	if (target_motion.scale.x < 0.f) {
+		local_offset.x = -local_offset.x;
+	}
+
+	Entity emitter = createParticleEmitter(renderer, target_entity, ParticleEmitterPreset::EnemyDamageBurst, local_offset);
+	if (!registry.particleEmitters.has(emitter))
+		return;
+
+	ParticleEmitter& emitter_comp = registry.particleEmitters.get(emitter);
+	emitter_comp.owner = target_entity;
+	emitter_comp.local_offset = local_offset;
+	emitter_comp.enabled = false;
+	emitter_comp.align_to_owner_angle = false;
+	emitter_comp.align_to_owner_velocity = false;
+	emitter_comp.base_direction = emission_dir;
+	emitter_comp.auto_destroy_when_empty = true;
+	emitter_comp.emission_accumulator += GameConfig::ENEMY_DAMAGE_PARTICLE_BURST;
+
+	Entity mirror_entity = createParticleEmitter(renderer, target_entity, ParticleEmitterPreset::EnemyDamageBurst, local_offset);
+	if (registry.particleEmitters.has(mirror_entity)) {
+		ParticleEmitter& mirror_comp = registry.particleEmitters.get(mirror_entity);
+		mirror_comp = emitter_comp;
+		mirror_comp.base_direction = -emission_dir;
+		mirror_comp.auto_destroy_when_empty = true;
+		mirror_comp.emission_accumulator = GameConfig::ENEMY_DAMAGE_PARTICLE_BURST * 0.4f;
+
+		if (registry.motions.has(mirror_entity)) {
+			registry.motions.get(mirror_entity).position = hit_position;
+		}
+		if (registry.attaches.has(mirror_entity)) {
+			registry.attaches.get(mirror_entity).on_parent_missing = Attach::OnParentMissing::DetachKeepWorld;
+		}
+	}
+
+	if (registry.motions.has(emitter)) {
+		registry.motions.get(emitter).position = hit_position;
+	}
+	if (registry.attaches.has(emitter)) {
+		registry.attaches.get(emitter).on_parent_missing = Attach::OnParentMissing::DetachKeepWorld;
+	}
+}
 
 void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSystem* score_system)
 {
@@ -207,9 +284,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 
 				// Only apply damage if player is still alive
 				if (registry.survivables.has(player)) {
-					// Check if the deadly entity is a Boss or BossModule
-					bool is_boss_collision = registry.bosses.has(deadly_entity) || registry.bossmodules.has(deadly_entity);
-					
 					// Invincible check
 					Invincible& inv = registry.invincibles.has(player)
 						? registry.invincibles.get(player)
@@ -222,19 +296,16 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 					
 					Survivable& player_surv = registry.survivables.get(player);
 					
-					// Boss collision with Player: Player instant death
-					if (is_boss_collision) {
-						player_surv.health = 0;
-					} else {
-						// Normal enemy collision: apply damage
-						player_surv.health -= (int)enemy.impact_damage;
-						
-						// Activate invincibility frames
-						Invincible& inv = registry.invincibles.has(player)
+					// Apply damage based on enemy's impact_damage
+					player_surv.health -= (int)enemy.impact_damage;
+					
+					// Activate invincibility frames
+					{
+						Invincible& inv_frames = registry.invincibles.has(player)
 							? registry.invincibles.get(player)
 							: registry.invincibles.emplace(player);
-						inv.enabled = true;
-						inv.timer_ms = inv.duration_ms;
+						inv_frames.enabled = true;
+						inv_frames.timer_ms = inv_frames.duration_ms;
 					}
 
 					// Player death check
@@ -328,7 +399,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 
 		// BOSS's module only hit player (no self hitting)
-		if (registry.bossmodules.has(shell.owner)) {
+		if (registry.enemies.has(shell.owner) && registry.enemies.get(shell.owner).type == EnemyType::BOSS_MODULE) {
 			if (!registry.players.has(target_entity) && !registry.shields.has(target_entity)) {
 				if (registry.motions.has(shell_entity)) {
 					Motion& sm = registry.motions.get(shell_entity);
@@ -344,6 +415,20 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 		
 		float incident_angle_deg = calc_incident_angle(shell_entity, collision_normal);
+		vec2 hit_position = { 0.f, 0.f };
+		vec2 bullet_velocity = { 0.f, 0.f };
+		if (registry.motions.has(shell_entity)) {
+			const Motion& shell_motion = registry.motions.get(shell_entity);
+			hit_position = shell_motion.position;
+			vec2 candidate = shell_motion.prev_velocity;
+			if (glm::dot(candidate, candidate) < 0.0001f) {
+				candidate = shell_motion.velocity;
+			}
+			bullet_velocity = candidate;
+		}
+		else if (registry.motions.has(target_entity)) {
+			hit_position = registry.motions.get(target_entity).position;
+		}
 		
 		// Try ricochet if target has armor
 		if (handle_ricochet(shell_entity, target_entity, collision_normal, colliding_edge_index, incident_angle_deg)) {
@@ -362,7 +447,8 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 		}
 
 		// handle Boss damage
-		if (damage > 0.0f && registry.bosses.has(target_entity)) {
+		if (damage > 0.0f && registry.enemies.has(target_entity) && registry.enemies.get(target_entity).type == EnemyType::BOSS)
+		 {
 			// hit Boss main body
 			int dmg_boss = (int)(damage * GameConfig::DMG_TO_BOSS_WHEN_HIT_BOSS);
 			if (dmg_boss > 0 && registry.survivables.has(target_entity)) {
@@ -378,10 +464,11 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				}
 				if (s.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
-				}
-				else {
-					if (audio_system) audio_system->play_sound("hit_shell");
-				}
+					}
+					else {
+						spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+						if (audio_system) audio_system->play_sound("hit_shell");
+					}
 			}
 			else {
 				if (audio_system) audio_system->play_sound("block_shell", 1.2f);
@@ -390,7 +477,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			continue; 
 		}
 
-		if (damage > 0.0f && registry.bossmodules.has(target_entity)) {
+		if (damage > 0.0f && registry.enemies.has(target_entity) && 
+			registry.enemies.get(target_entity).type == EnemyType::BOSS_MODULE &&
+			registry.bossmodules.has(target_entity)) {
 			// hit Boss's module
 			const BossModule& bm = registry.bossmodules.get(target_entity);
 
@@ -411,10 +500,10 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (ms.health <= 0) {
 					handle_entity_death(target_entity, audio_system, score_system);
 					module_died_now = true;
-				}
-				else {
-					if (audio_system) audio_system->play_sound("hit_shell");
-				}
+					}else {
+						spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+						if (audio_system) audio_system->play_sound("hit_shell");
+					}
 			}
 
 			// BOSS's main body get dmg_forward_ratio% hurt
@@ -435,6 +524,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 						handle_entity_death(bm.boss, audio_system, score_system);
 					}
 					else {
+						spawn_enemy_hit_particles(bm.boss, hit_position, bullet_velocity);
 						if (audio_system && !module_died_now) audio_system->play_sound("hit_shell");
 					}
 				}
@@ -460,7 +550,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			}
 			Survivable& survivable = registry.survivables.get(target_entity);
 			survivable.health -= (int)damage;
-						
 			bool prevent_death_in_tutorial = tutorial_system != nullptr &&
 				tutorial_system->shouldPreventEnemyDeath(target_entity, survivable);
 
@@ -471,7 +560,6 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				if (registry.motions.has(target_entity)) damage_event.position = registry.motions.get(target_entity).position;
 				damage_event.amount = (int)damage;
 			}
-			
 			// Check if entity died
 			if (survivable.health <= 0 && !prevent_death_in_tutorial) {
 				if (registry.shields.has(target_entity)) {
@@ -484,6 +572,9 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 				}
 			}
 			else {
+				if (registry.enemies.has(target_entity)) {
+					spawn_enemy_hit_particles(target_entity, hit_position, bullet_velocity);
+				}
 				// Optional: play hit by shell sound / feedback when not dead
 				if (audio_system != nullptr)
 					audio_system->play_sound("hit_shell");

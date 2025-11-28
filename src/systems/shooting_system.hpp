@@ -14,7 +14,8 @@ public:
     ShootingSystem(std::default_random_engine* rng);
     
     void update_player_shooting(float elapsed_ms, Entity player, vec2 mouse_pos,
-                                bool mouse_button_held, RenderSystem* renderer, AudioSystem* audio_system);
+                                bool mouse_button_held, RenderSystem* renderer, AudioSystem* audio_system,
+                                float spread_override = -1.f);
     
     void update_enemy_shooting(float elapsed_ms, Entity player, RenderSystem* renderer);
 

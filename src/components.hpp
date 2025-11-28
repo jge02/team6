@@ -127,6 +127,7 @@ struct Shell
 	float ricochet_angle_deg = 30.f;       // (incident angle > this) -> ricochet
 	float ricochet_pen_factor = 0.9f;      // Penetration reduce ratio after a ricochet
 	bool can_ricochet = true;
+	vec2 shell_size = { 15.f, 15.f };
 };
 
 struct Weapon
@@ -488,7 +489,10 @@ struct SpawnedExplosion {};
 enum class ParticleEmitterPreset {
 	Custom = 0,
 	DriftThruster,
-	BlackHoleSingularity
+	BlackHoleSingularity,
+	SniperMuzzleFlash,
+	SniperTrail,
+	EnemyDamageBurst
 };
 
 struct ParticleState {
@@ -523,6 +527,7 @@ struct ParticleEmitter {
 	float direction_spread_deg = 12.f;
 	float spawn_radius = 8.f;
 	bool orbit_mode = false;
+	bool auto_destroy_when_empty = false;
 
 	size_t max_particles = 128;
 	float emission_rate = 60.f; // particles per second
@@ -554,6 +559,31 @@ struct BlackHole {
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
 	std::unordered_set<unsigned int> damaged_entities;
+};
+
+struct SniperAimingMode {
+	bool active = false;
+	float transition_timer_ms = 0.f;
+	bool transitioning_in = false;
+	bool transitioning_out = false;
+	
+	// Cache original weapon stats to restore when exiting sniper mode
+	float original_spread_deg = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
+	float original_shell_speed = GameConfig::HE_SHELL_SPEED;
+	float original_damage_base = GameConfig::HE_DAMAGE_BASE;
+	float original_firing_cooldown_ms = GameConfig::HE_FIRING_COOLDOWN_MS;
+	float original_penetration = GameConfig::HE_PENETRATION;
+	vec2 original_shell_size = GameConfig::SHELL_SIZE;
+	
+	// Raycast hit info for aiming line visualization
+	struct RaycastHit {
+		bool hit = false;
+		vec2 hit_point = { 0.f, 0.f };
+		Entity hit_entity = Entity();
+	};
+	std::vector<RaycastHit> raycast_hits; // One per gunpoint
+	float fired_color_timer_ms = 0.f;
+	std::vector<Entity> muzzle_flash_emitters;
 };
 
 

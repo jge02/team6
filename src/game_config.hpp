@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include <string>
 #include <array>
+#include <cmath>
 
 enum class ShellType {
     AP,	// Armor Piercing
@@ -17,16 +18,21 @@ namespace GameConfig {
     
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
-    const int LAYER_POWERUP = 0;
-    const int LAYER_GAME_ENTITIES = 1;
-    const int LAYER_BOSS_MODULES = 2;
-    const int LAYER_BOSS_TURRET_FRONT = 2;
-    const int LAYER_BOSS_BODY = 5;
-    const int LAYER_BOSS_TURRET_REAR = 3;
-    const int LAYER_BOSS_MAIN_GUN = 4;
-    const int LAYER_EFFECTS = 50;
+    const int LAYER_POWERUP = 5;
+    const int LAYER_SHELLS = 10;
+    const int LAYER_ENEMIES = 15;
+    const int LAYER_GAME_ENTITIES = 15;
+    const int LAYER_BOSS_TURRET_REAR = 18;
+    const int LAYER_BOSS_MAIN_GUN = 19;
+    const int LAYER_BOSS_SPAWNER = 19;
+    const int LAYER_BOSS_BODY = 20;
+    const int LAYER_BOSS_TURRET_FRONT = 22;
+    const int LAYER_BOSS_MODULES = 22;        
+    const int LAYER_PLAYER = 30;              
+    const int LAYER_SHIELD = 32;              
+    const int LAYER_EFFECTS = 50;             
+    const int LAYER_ENEMY_HP_LABELS = 90;     
     const int LAYER_HUD = 100;
-    const int LAYER_ENEMY_HP_LABELS = 90;
     
     //========== AUDIO Config ==========
 	const int BACKGROUND_MUSIC_VOLUME = 50; // 0 - 128
@@ -100,6 +106,53 @@ namespace GameConfig {
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
 
+    const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
+    const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
+    const float SNIPER_FLASH_PARTICLE_MAX_LIFE_MS = 180.f;
+    const float SNIPER_FLASH_PARTICLE_MIN_SPEED = 400.f;
+    const float SNIPER_FLASH_PARTICLE_MAX_SPEED = 900.f;
+    const float SNIPER_FLASH_PARTICLE_START_SIZE = 30.f;
+    const float SNIPER_FLASH_PARTICLE_END_SIZE = 6.f;
+    const vec3 SNIPER_FLASH_PARTICLE_COLOR_START = { 1.0f, 0.6f, 0.2f };
+    const vec3 SNIPER_FLASH_PARTICLE_COLOR_END = { 0.2f, 0.6f, 1.0f };
+    const float SNIPER_FLASH_PARTICLE_START_ALPHA = 0.95f;
+    const float SNIPER_FLASH_PARTICLE_END_ALPHA = 0.0f;
+    const float SNIPER_FLASH_PARTICLE_SPREAD_DEG = 25.f;
+    const float SNIPER_FLASH_PARTICLE_SPAWN_RADIUS = 6.f;
+    const float SNIPER_FLASH_PARTICLE_DRAG = 2.5f;
+    const float SNIPER_TRAIL_PARTICLE_RATE = 300.f;
+    const float SNIPER_TRAIL_PARTICLE_MIN_LIFE_MS = 200.f;
+    const float SNIPER_TRAIL_PARTICLE_MAX_LIFE_MS = 400.f;
+    const float SNIPER_TRAIL_PARTICLE_MIN_SPEED = 50.f;
+    const float SNIPER_TRAIL_PARTICLE_MAX_SPEED = 150.f;
+    const float SNIPER_TRAIL_PARTICLE_START_SIZE = 20.f;
+    const float SNIPER_TRAIL_PARTICLE_END_SIZE = 6.f;
+    const vec3 SNIPER_TRAIL_PARTICLE_COLOR_START = { 0.7f, 0.9f, 1.0f };
+    const vec3 SNIPER_TRAIL_PARTICLE_COLOR_END = { 0.1f, 0.3f, 0.8f };
+    const float SNIPER_TRAIL_PARTICLE_START_ALPHA = 0.8f;
+    const float SNIPER_TRAIL_PARTICLE_END_ALPHA = 0.0f;
+    const float SNIPER_TRAIL_PARTICLE_SPREAD_DEG = 12.f;
+    const float SNIPER_TRAIL_PARTICLE_SPAWN_RADIUS = 4.f;
+    const float SNIPER_TRAIL_PARTICLE_DRAG = 3.0f;
+
+    const size_t ENEMY_DAMAGE_PARTICLE_MAX_COUNT = 30;
+    const float ENEMY_DAMAGE_PARTICLE_RATE = 90.f;
+    const float ENEMY_DAMAGE_PARTICLE_MIN_LIFE_MS = 140.f;
+    const float ENEMY_DAMAGE_PARTICLE_MAX_LIFE_MS = 260.f;
+    const float ENEMY_DAMAGE_PARTICLE_MIN_SPEED = 150.f;
+    const float ENEMY_DAMAGE_PARTICLE_MAX_SPEED = 420.f;
+    const float ENEMY_DAMAGE_PARTICLE_START_SIZE = 26.f;
+    const float ENEMY_DAMAGE_PARTICLE_END_SIZE = 8.f;
+    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_START = { 0.95f, 0.85f, 0.35f };
+    const vec3 ENEMY_DAMAGE_PARTICLE_COLOR_END = { 0.8f, 0.6f, 0.2f };
+    const float ENEMY_DAMAGE_PARTICLE_START_ALPHA = 0.95f;
+    const float ENEMY_DAMAGE_PARTICLE_END_ALPHA = 0.0f;
+    const float ENEMY_DAMAGE_PARTICLE_SPREAD_DEG = 42.f;
+    const float ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS = 14.f;
+    const float ENEMY_DAMAGE_PARTICLE_DRAG = 1.6f;
+    const float ENEMY_DAMAGE_PARTICLE_BURST = 20.f;
+    const float ENEMY_DAMAGE_PARTICLE_BIAS_DEG = 12.f;
+
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
     const ShellType PLAYER_DEFAULT_SHELL_TYPE = ShellType::AP;
@@ -154,7 +207,7 @@ namespace GameConfig {
         {  170.f,  30.f },
     };
 
-    const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 120 };
+    const vec2 BOSS_2_SPAWNER_OFFSET = { 0.f, 130 };
 
     const float BOSS_2_SPAWNER_COOLDOWN_MS = 5000.f; 
     const int   BOSS_2_SPAWNER_BURST_COUNT = 5;  
@@ -326,6 +379,9 @@ namespace GameConfig {
     const float RETICLE_HEIGHT = 15.0f;
 	const float RETICLE_WIDTH = 7.5f;
 	const float DISTANCE_FROM_CENTER = 5.0f; // Distance from the mouse position to the nearest vertex
+    const float RETICLE_SPREAD_SHOT_INCREASE = 6.0f; // Additional distance applied per shot
+    const float RETICLE_SPREAD_MAX_DISTANCE = 30.0f; // Clamp so the reticle cannot drift too far
+    const float RETICLE_SPREAD_RECOVER_RATE = 55.0f; // Pixels per second returned towards the base distance
 
     // === Shell HUD Icons config ===
     static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 350.f, WINDOW_HEIGHT_PX - 80.f }; 
@@ -486,6 +542,40 @@ namespace GameConfig {
     const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity.";
     const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells.";
     const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
+    }
+
+    // ========== Sniper Aiming Mode Config ==========
+    namespace SniperMode {
+        // Activation conditions
+        const ShellType REQUIRED_SHELL_TYPE = ShellType::HE;
+        
+        // Shell stats when in sniper mode
+        const float SPREAD_ANGLE_DEG = 0.0f;
+        const float SHELL_SPEED = 7500.f;
+        const float DAMAGE_BASE = 10.0f;
+        const float FIRING_COOLDOWN_MS = 1000.f;
+        const float PENETRATION = 999999.f;
+        const vec2 SHELL_SIZE = vec2(20.f, 20.f);
+        
+        // Aiming line visual
+        const vec3 AIMING_LINE_COLOR_FIRED = vec3(1.0f, 0.0f, 0.0f); // Red
+        const vec3 AIMING_LINE_COLOR = vec3(0.7f, 0.9f, 1.0f); // Pale blue
+        const float AIMING_LINE_ALPHA = 0.15f;
+        const float AIMING_LINE_WIDTH = 1.5f;
+        const float MAX_RAYCAST_DISTANCE = (float) std::sqrt(WINDOW_WIDTH_PX * WINDOW_WIDTH_PX + WINDOW_HEIGHT_PX * WINDOW_HEIGHT_PX);
+        const float AIMING_LINE_FIRED_DURATION_MS = FIRING_COOLDOWN_MS;
+        const float MUZZLE_FLASH_PARTICLE_BURST = 8.f;
+        
+        // Slow motion effect
+        const float TIME_SCALE = 0.33f;
+        const float TRANSITION_DURATION_MS = 250.f; // Color transition effect duration
+        
+        // Screen color tint for slow motion
+        const vec3 COLOR_TINT_TARGET = vec3(0.7f, 0.85f, 1.0f);
+        const vec3 COLOR_TINT_NORMAL = vec3(1.0f, 1.0f, 1.0f);
+        
+        // Audio effects
+        const float AUDIO_VOLUME_SCALE = 0.66f;
     }
 
 }
