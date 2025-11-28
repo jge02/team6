@@ -1373,6 +1373,7 @@ void WorldSystem::enter_sniper_mode() {
 	sniper.transitioning_in = true;
 	sniper.transitioning_out = false;
 	sniper.transition_timer_ms = 0.f;
+	create_sniper_muzzle_emitters(sniper);
 	
 	// Enable slow motion audio
 	audio_system->set_slow_motion_mode(true, GameConfig::SniperMode::AUDIO_VOLUME_SCALE);
@@ -1391,6 +1392,7 @@ void WorldSystem::exit_sniper_mode() {
 	sniper.transitioning_out = true;
 	sniper.transitioning_in = false;
 	sniper.transition_timer_ms = 0.f;
+	destroy_sniper_muzzle_emitters(sniper);
 	
 	// Restore original weapon stats
 	if (registry.weapons.has(player)) {
@@ -1415,6 +1417,10 @@ void WorldSystem::update_sniper_aiming_mode(float elapsed_ms) {
 	bool is_frozen = freeze_timer > 0.f;
 	
 	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+
+	if (sniper.fired_color_timer_ms > 0.f) {
+		sniper.fired_color_timer_ms = std::max(0.f, sniper.fired_color_timer_ms - elapsed_ms);
+	}
 	
 	// Handle transition effects
 	if (sniper.transitioning_in || sniper.transitioning_out) {
@@ -1446,6 +1452,7 @@ void WorldSystem::update_sniper_aiming_mode(float elapsed_ms) {
 				if (!is_frozen && !registry.screenStates.components.empty()) {
 					registry.screenStates.components[0].color_tint = GameConfig::SniperMode::COLOR_TINT_NORMAL;
 				}
+				destroy_sniper_muzzle_emitters(sniper);
 				registry.sniperAimingModes.remove(player);
 				return;
 			}
@@ -1632,6 +1639,40 @@ void WorldSystem::update_sniper_raycast() {
 			hit.hit_point = gun_world_pos + direction * GameConfig::SniperMode::MAX_RAYCAST_DISTANCE;
 			hit.hit_entity = Entity();
 		}
+	}
+}
+
+void WorldSystem::destroy_sniper_muzzle_emitters(SniperAimingMode& sniper) {
+	for (Entity emitter : sniper.muzzle_flash_emitters) {
+		if (emitter == Entity())
+			continue;
+		if (registry.motions.has(emitter) || registry.particleEmitters.has(emitter) || registry.renderRequests.has(emitter)) {
+			registry.remove_all_components_of(emitter);
+		}
+	}
+	sniper.muzzle_flash_emitters.clear();
+}
+
+void WorldSystem::create_sniper_muzzle_emitters(SniperAimingMode& sniper) {
+	destroy_sniper_muzzle_emitters(sniper);
+	if (!renderer)
+		return;
+	if (!registry.gunPoints.has(player))
+		return;
+
+	const GunPoint& gunPoint = registry.gunPoints.get(player);
+	auto add_emitter = [&](const vec2& offset) {
+		Entity emitter = createParticleEmitter(renderer, player, ParticleEmitterPreset::SniperMuzzleFlash, offset);
+		if (registry.particleEmitters.has(emitter)) {
+			ParticleEmitter& emitter_comp = registry.particleEmitters.get(emitter);
+			emitter_comp.enabled = false;
+		}
+		sniper.muzzle_flash_emitters.push_back(emitter);
+	};
+
+	add_emitter(gunPoint.position);
+	for (const GunPointSlot& slot : gunPoint.additional_offsets) {
+		add_emitter(slot.offset);
 	}
 }
 

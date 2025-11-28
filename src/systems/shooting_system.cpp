@@ -132,15 +132,27 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
         fired = true;
     }
     
-    if (fired) {
-        player_shoot_timer_ms = weapon.firing_cooldown_ms;
-        if (audio_system != nullptr) {
-            audio_system->play_sound("shoot",0.2f);
-        }
-        if (tutorial_system != nullptr) {
-            tutorial_system->onPlayerShot(weapon.shell_proto.type);
-        }
-    }
+	if (fired) {
+		player_shoot_timer_ms = weapon.firing_cooldown_ms;
+		if (audio_system != nullptr) {
+			audio_system->play_sound("shoot",0.2f);
+		}
+			if (registry.sniperAimingModes.has(player)) {
+				SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+				if (sniper.active) {
+					sniper.fired_color_timer_ms = GameConfig::SniperMode::AIMING_LINE_FIRED_DURATION_MS;
+					for (Entity emitter_entity : sniper.muzzle_flash_emitters) {
+						if (!registry.particleEmitters.has(emitter_entity))
+							continue;
+						ParticleEmitter& muzzle = registry.particleEmitters.get(emitter_entity);
+						muzzle.emission_accumulator += GameConfig::SniperMode::MUZZLE_FLASH_PARTICLE_BURST;
+					}
+				}
+			}
+			if (tutorial_system != nullptr) {
+				tutorial_system->onPlayerShot(weapon.shell_proto.type);
+			}
+	}
 }
 
 void ShootingSystem::update_enemy_shooting(float elapsed_ms, Entity player, RenderSystem* renderer) {

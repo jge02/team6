@@ -624,7 +624,9 @@ void RenderSystem::drawSniperAimingLines(const mat3& projection) {
 		glUseProgram(program);
 		gl_has_errors();
 		
-		vec3 line_color = SniperMode::AIMING_LINE_COLOR;
+		vec3 line_color = sniper.fired_color_timer_ms > 0.f
+			? SniperMode::AIMING_LINE_COLOR_FIRED
+			: SniperMode::AIMING_LINE_COLOR;
 		GLint fcolor_loc = glGetUniformLocation(program, "fcolor");
 		if (fcolor_loc >= 0) {
 			glUniform3fv(fcolor_loc, 1, (float*)&line_color);

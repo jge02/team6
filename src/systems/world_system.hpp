@@ -92,6 +92,8 @@ private:
 	void enter_sniper_mode();
 	void exit_sniper_mode();
 	void update_sniper_raycast();
+	void create_sniper_muzzle_emitters(SniperAimingMode& sniper);
+	void destroy_sniper_muzzle_emitters(SniperAimingMode& sniper);
 
 	// OpenGL window handle
 	GLFWwindow* window;

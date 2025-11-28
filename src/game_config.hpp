@@ -106,6 +106,21 @@ namespace GameConfig {
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
 
+    const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
+    const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
+    const float SNIPER_FLASH_PARTICLE_MAX_LIFE_MS = 180.f;
+    const float SNIPER_FLASH_PARTICLE_MIN_SPEED = 400.f;
+    const float SNIPER_FLASH_PARTICLE_MAX_SPEED = 900.f;
+    const float SNIPER_FLASH_PARTICLE_START_SIZE = 30.f;
+    const float SNIPER_FLASH_PARTICLE_END_SIZE = 6.f;
+    const vec3 SNIPER_FLASH_PARTICLE_COLOR_START = { 1.0f, 0.6f, 0.2f };
+    const vec3 SNIPER_FLASH_PARTICLE_COLOR_END = { 0.2f, 0.6f, 1.0f };
+    const float SNIPER_FLASH_PARTICLE_START_ALPHA = 0.95f;
+    const float SNIPER_FLASH_PARTICLE_END_ALPHA = 0.0f;
+    const float SNIPER_FLASH_PARTICLE_SPREAD_DEG = 25.f;
+    const float SNIPER_FLASH_PARTICLE_SPAWN_RADIUS = 6.f;
+    const float SNIPER_FLASH_PARTICLE_DRAG = 2.5f;
+
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
     const ShellType PLAYER_DEFAULT_SHELL_TYPE = ShellType::AP;
@@ -509,8 +524,12 @@ namespace GameConfig {
         
         // Aiming line visual
         const vec3 AIMING_LINE_COLOR = vec3(1.0f, 0.0f, 0.0f); // Red
+        const vec3 AIMING_LINE_COLOR_FIRED = vec3(0.7f, 0.9f, 1.0f); // Pale blue
+        const float AIMING_LINE_ALPHA = 0.15f;
         const float AIMING_LINE_WIDTH = 1.5f;
         const float MAX_RAYCAST_DISTANCE = (float) std::sqrt(WINDOW_WIDTH_PX * WINDOW_WIDTH_PX + WINDOW_HEIGHT_PX * WINDOW_HEIGHT_PX);
+        const float AIMING_LINE_FIRED_DURATION_MS = FIRING_COOLDOWN_MS;
+        const float MUZZLE_FLASH_PARTICLE_BURST = 8.f;
         
         // Slow motion effect
         const float TIME_SCALE = 0.33f;

@@ -489,7 +489,8 @@ struct SpawnedExplosion {};
 enum class ParticleEmitterPreset {
 	Custom = 0,
 	DriftThruster,
-	BlackHoleSingularity
+	BlackHoleSingularity,
+	SniperMuzzleFlash
 };
 
 struct ParticleState {
@@ -578,6 +579,8 @@ struct SniperAimingMode {
 		Entity hit_entity = Entity();
 	};
 	std::vector<RaycastHit> raycast_hits; // One per gunpoint
+	float fired_color_timer_ms = 0.f;
+	std::vector<Entity> muzzle_flash_emitters;
 };
 
 
