@@ -151,6 +151,7 @@ namespace GameConfig {
     const float ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS = 14.f;
     const float ENEMY_DAMAGE_PARTICLE_DRAG = 1.6f;
     const float ENEMY_DAMAGE_PARTICLE_BURST = 20.f;
+    const float ENEMY_DAMAGE_PARTICLE_BIAS_DEG = 12.f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;

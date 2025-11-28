@@ -181,6 +181,17 @@ void DamageSystem::spawn_enemy_hit_particles(Entity target_entity, const vec2& h
 	float speed_sq = glm::dot(emission_dir, emission_dir);
 	if (speed_sq > 0.0001f) {
 		emission_dir = -emission_dir * glm::inversesqrt(speed_sq);
+		float bias_deg = GameConfig::ENEMY_DAMAGE_PARTICLE_BIAS_DEG;
+		if (bias_deg > 0.f && rng != nullptr) {
+			float bias_sign = (uniform_dist(*rng) > 0.5f) ? 1.f : -1.f;
+			constexpr float DEG2RAD = 3.14159265358979323846f / 180.f;
+			float rad = bias_sign * bias_deg * DEG2RAD;
+			float c = cosf(rad);
+			float s = sinf(rad);
+			emission_dir = vec2(
+				emission_dir.x * c - emission_dir.y * s,
+				emission_dir.x * s + emission_dir.y * c);
+		}
 	}
 	else {
 		emission_dir = vec2(-1.f, 0.f);
@@ -210,6 +221,22 @@ void DamageSystem::spawn_enemy_hit_particles(Entity target_entity, const vec2& h
 	emitter_comp.base_direction = emission_dir;
 	emitter_comp.auto_destroy_when_empty = true;
 	emitter_comp.emission_accumulator += GameConfig::ENEMY_DAMAGE_PARTICLE_BURST;
+
+	Entity mirror_entity = createParticleEmitter(renderer, target_entity, ParticleEmitterPreset::EnemyDamageBurst, local_offset);
+	if (registry.particleEmitters.has(mirror_entity)) {
+		ParticleEmitter& mirror_comp = registry.particleEmitters.get(mirror_entity);
+		mirror_comp = emitter_comp;
+		mirror_comp.base_direction = -emission_dir;
+		mirror_comp.auto_destroy_when_empty = true;
+		mirror_comp.emission_accumulator = GameConfig::ENEMY_DAMAGE_PARTICLE_BURST * 0.4f;
+
+		if (registry.motions.has(mirror_entity)) {
+			registry.motions.get(mirror_entity).position = hit_position;
+		}
+		if (registry.attaches.has(mirror_entity)) {
+			registry.attaches.get(mirror_entity).on_parent_missing = Attach::OnParentMissing::DetachKeepWorld;
+		}
+	}
 
 	if (registry.motions.has(emitter)) {
 		registry.motions.get(emitter).position = hit_position;
