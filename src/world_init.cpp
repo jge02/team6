@@ -1518,7 +1518,7 @@ Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmit
 
 	return entity;
 }
-
+                         
 Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 {
 	Entity entity;
@@ -1528,7 +1528,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = position;
-	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS * 0.5f, GameConfig::BLACK_HOLE_RADIUS * 0.5f });
+	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS });
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
 
@@ -1539,7 +1539,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	});
 
 	RenderLayer layer;
-	layer.layer = GameConfig::LAYER_EFFECTS;
+	layer.layer = GameConfig::LAYER_BLACKHOLE    ;                
 	registry.renderLayers.insert(entity, layer);
 
 	BlackHole& black_hole = registry.blackHoles.emplace(entity);
@@ -1556,7 +1556,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 		emitter_comp.owner = entity;
 	}
 	black_hole.particle_emitter = emitter;
-
+	
 	return entity;
 }
 

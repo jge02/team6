@@ -27,7 +27,8 @@ namespace GameConfig {
     const int LAYER_BOSS_SPAWNER = 19;
     const int LAYER_BOSS_BODY = 20;
     const int LAYER_BOSS_TURRET_FRONT = 22;
-    const int LAYER_BOSS_MODULES = 22;        
+    const int LAYER_BOSS_MODULES = 22;  
+	const int LAYER_BLACKHOLE = 25;
     const int LAYER_PLAYER = 30;              
     const int LAYER_SHIELD = 32;              
     const int LAYER_EFFECTS = 50;             
@@ -228,9 +229,9 @@ namespace GameConfig {
     };
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 4000.f;  
-    const float BOSS_3_BLACK_HOLE_STRENGTH = 900.f;   
+    const float BOSS_3_BLACK_HOLE_STRENGTH = 3000.f;   
     const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 1;      
-    const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 350.f;   
+    const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 2500.f;   
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;
