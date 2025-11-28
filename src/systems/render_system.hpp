@@ -136,7 +136,8 @@ public:
 
 	mat3 createProjectionMatrix();
 
-	void update_time(float elapsed_ms) { game_time += elapsed_ms / 1000.f; }
+	void update_time(float elapsed_ms);
+	void notifyReticleShot();
 
 private:
 	// Internal drawing functions for each entity type
@@ -158,6 +159,7 @@ private:
 	GLuint particle_instance_vbo = 0;
 
 	Entity screen_state_entity;
+	float reticle_distance_from_center = GameConfig::DISTANCE_FROM_CENTER;
 };
 
 bool loadEffectFromFile(

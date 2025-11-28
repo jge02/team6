@@ -378,6 +378,9 @@ namespace GameConfig {
     const float RETICLE_HEIGHT = 15.0f;
 	const float RETICLE_WIDTH = 7.5f;
 	const float DISTANCE_FROM_CENTER = 5.0f; // Distance from the mouse position to the nearest vertex
+    const float RETICLE_SPREAD_SHOT_INCREASE = 6.0f; // Additional distance applied per shot
+    const float RETICLE_SPREAD_MAX_DISTANCE = 30.0f; // Clamp so the reticle cannot drift too far
+    const float RETICLE_SPREAD_RECOVER_RATE = 55.0f; // Pixels per second returned towards the base distance
 
     // === Shell HUD Icons config ===
     static const vec2 SHELL_ICON_BASE_POS = { WINDOW_WIDTH_PX - 350.f, WINDOW_HEIGHT_PX - 80.f }; 

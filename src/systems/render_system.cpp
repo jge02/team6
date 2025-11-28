@@ -548,27 +548,29 @@ inline void RenderSystem::drawReticle(vec2 mouse_pos, const mat3& projection) {
 		glUniform3fv(fcolor_loc, 1, (float*)&color);
 	}
 	vec3 color = RETICLE_COLOR;
+	const float distance_from_center = reticle_distance_from_center;
+	const float base_offset = distance_from_center + (RETICLE_HEIGHT - DISTANCE_FROM_CENTER);
 	std::vector<ColoredVertex> vertices;
 	std::vector<uint16_t> indices;
 	vertices.reserve(12);
 	indices.reserve(12);
 
 	// top
-	vertices.push_back({{mouse_pos.x, mouse_pos.y - DISTANCE_FROM_CENTER, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y - RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x, mouse_pos.y - distance_from_center, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y - base_offset, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y - base_offset, 0.f}, color});
 	// bottom
-	vertices.push_back({{mouse_pos.x, mouse_pos.y + DISTANCE_FROM_CENTER, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y + RETICLE_HEIGHT, 0.f}, color});
+	vertices.push_back({{mouse_pos.x, mouse_pos.y + distance_from_center, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - RETICLE_WIDTH / 2.0f, mouse_pos.y + base_offset, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + RETICLE_WIDTH / 2.0f, mouse_pos.y + base_offset, 0.f}, color});
 	// left
-	vertices.push_back({{mouse_pos.x - DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
-	vertices.push_back({{mouse_pos.x - RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - distance_from_center, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - base_offset, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x - base_offset, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
 	// right
-	vertices.push_back({{mouse_pos.x + DISTANCE_FROM_CENTER, mouse_pos.y, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
-	vertices.push_back({{mouse_pos.x + RETICLE_HEIGHT, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + distance_from_center, mouse_pos.y, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + base_offset, mouse_pos.y - RETICLE_WIDTH / 2.0f, 0.f}, color});
+	vertices.push_back({{mouse_pos.x + base_offset, mouse_pos.y + RETICLE_WIDTH / 2.0f, 0.f}, color});
 
 	for (uint16_t i = 0; i < 12; i++){
 		indices.push_back(i);
@@ -618,12 +620,10 @@ void RenderSystem::drawSniperAimingLines(const mat3& projection) {
 		for (const GunPointSlot& extra : gunPoint.additional_offsets) {
 			gun_offsets.push_back(extra.offset);
 		}
-		
 		// Draw aiming line for each gun point
 		GLint program = effects[(GLuint)EFFECT_ASSET_ID::SALMON];
 		glUseProgram(program);
 		gl_has_errors();
-		
 		vec3 line_color = sniper.fired_color_timer_ms > 0.f
 			? SniperMode::AIMING_LINE_COLOR_FIRED
 			: SniperMode::AIMING_LINE_COLOR;
@@ -794,6 +794,23 @@ void RenderSystem::draw()
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
+}
+
+void RenderSystem::update_time(float elapsed_ms)
+{
+	game_time += elapsed_ms / 1000.f;
+
+	const float recover_distance = GameConfig::RETICLE_SPREAD_RECOVER_RATE * (elapsed_ms / 1000.f);
+	reticle_distance_from_center = std::max(
+		GameConfig::DISTANCE_FROM_CENTER,
+		reticle_distance_from_center - recover_distance);
+}
+
+void RenderSystem::notifyReticleShot()
+{
+	reticle_distance_from_center = std::min(
+		GameConfig::RETICLE_SPREAD_MAX_DISTANCE,
+		reticle_distance_from_center + GameConfig::RETICLE_SPREAD_SHOT_INCREASE);
 }
 
 mat3 RenderSystem::createProjectionMatrix()

@@ -137,6 +137,9 @@ void ShootingSystem::update_player_shooting(float elapsed_ms, Entity player, vec
 		if (audio_system != nullptr) {
 			audio_system->play_sound("shoot",0.2f);
 		}
+		if (renderer != nullptr) {
+			renderer->notifyReticleShot();
+		}
 			if (registry.sniperAimingModes.has(player)) {
 				SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
 				if (sniper.active) {
