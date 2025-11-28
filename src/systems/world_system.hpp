@@ -94,6 +94,7 @@ private:
 	void update_sniper_raycast();
 	void create_sniper_muzzle_emitters(SniperAimingMode& sniper);
 	void destroy_sniper_muzzle_emitters(SniperAimingMode& sniper);
+	void cache_sniper_weapon_stats(const Weapon& weapon);
 
 	// OpenGL window handle
 	GLFWwindow* window;

@@ -1018,6 +1018,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		
 		if (shell_changed) {
+			if (registry.weapons.has(player)) {
+				cache_sniper_weapon_stats(registry.weapons.get(player));
+			}
 			hud_system->update_shell_type_display(new_shell_type);
 			// Exit sniper mode if switching away from HE
 			if (new_shell_type != GameConfig::SniperMode::REQUIRED_SHELL_TYPE) {
@@ -1147,6 +1150,7 @@ void WorldSystem::on_mouse_scroll(double xoffset, double yoffset) {
 		} else {
 			registry.weapons.emplace(player, new_weapon);
 		}
+		cache_sniper_weapon_stats(registry.weapons.get(player));
 
 		// Update HUD display
 		hud_system->update_shell_type_display(new_shell_type);
@@ -1674,6 +1678,17 @@ void WorldSystem::create_sniper_muzzle_emitters(SniperAimingMode& sniper) {
 	for (const GunPointSlot& slot : gunPoint.additional_offsets) {
 		add_emitter(slot.offset);
 	}
+}
+void WorldSystem::cache_sniper_weapon_stats(const Weapon& weapon) {
+	if (!registry.sniperAimingModes.has(player))
+		return;
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	sniper.original_spread_deg = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
+	sniper.original_shell_speed = weapon.shell_proto.shell_speed;
+	sniper.original_damage_base = weapon.shell_proto.dmg_base;
+	sniper.original_firing_cooldown_ms = weapon.firing_cooldown_ms;
+	sniper.original_penetration = weapon.shell_proto.penetration;
+	sniper.original_shell_size = weapon.shell_proto.shell_size;
 }
 
 float WorldSystem::get_time_scale() const {

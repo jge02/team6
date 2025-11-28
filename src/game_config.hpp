@@ -120,6 +120,20 @@ namespace GameConfig {
     const float SNIPER_FLASH_PARTICLE_SPREAD_DEG = 25.f;
     const float SNIPER_FLASH_PARTICLE_SPAWN_RADIUS = 6.f;
     const float SNIPER_FLASH_PARTICLE_DRAG = 2.5f;
+    const float SNIPER_TRAIL_PARTICLE_RATE = 300.f;
+    const float SNIPER_TRAIL_PARTICLE_MIN_LIFE_MS = 200.f;
+    const float SNIPER_TRAIL_PARTICLE_MAX_LIFE_MS = 400.f;
+    const float SNIPER_TRAIL_PARTICLE_MIN_SPEED = 50.f;
+    const float SNIPER_TRAIL_PARTICLE_MAX_SPEED = 150.f;
+    const float SNIPER_TRAIL_PARTICLE_START_SIZE = 20.f;
+    const float SNIPER_TRAIL_PARTICLE_END_SIZE = 6.f;
+    const vec3 SNIPER_TRAIL_PARTICLE_COLOR_START = { 0.7f, 0.9f, 1.0f };
+    const vec3 SNIPER_TRAIL_PARTICLE_COLOR_END = { 0.1f, 0.3f, 0.8f };
+    const float SNIPER_TRAIL_PARTICLE_START_ALPHA = 0.8f;
+    const float SNIPER_TRAIL_PARTICLE_END_ALPHA = 0.0f;
+    const float SNIPER_TRAIL_PARTICLE_SPREAD_DEG = 12.f;
+    const float SNIPER_TRAIL_PARTICLE_SPAWN_RADIUS = 4.f;
+    const float SNIPER_TRAIL_PARTICLE_DRAG = 3.0f;
 
     // ========== Player Shooting Config ==========
     const float PLAYER_SHOOT_SPREAD_DEG = 5.0f;
@@ -523,8 +537,8 @@ namespace GameConfig {
         const vec2 SHELL_SIZE = vec2(20.f, 20.f);
         
         // Aiming line visual
-        const vec3 AIMING_LINE_COLOR = vec3(1.0f, 0.0f, 0.0f); // Red
-        const vec3 AIMING_LINE_COLOR_FIRED = vec3(0.7f, 0.9f, 1.0f); // Pale blue
+        const vec3 AIMING_LINE_COLOR_FIRED = vec3(1.0f, 0.0f, 0.0f); // Red
+        const vec3 AIMING_LINE_COLOR = vec3(0.7f, 0.9f, 1.0f); // Pale blue
         const float AIMING_LINE_ALPHA = 0.15f;
         const float AIMING_LINE_WIDTH = 1.5f;
         const float MAX_RAYCAST_DISTANCE = (float) std::sqrt(WINDOW_WIDTH_PX * WINDOW_WIDTH_PX + WINDOW_HEIGHT_PX * WINDOW_HEIGHT_PX);

@@ -490,7 +490,8 @@ enum class ParticleEmitterPreset {
 	Custom = 0,
 	DriftThruster,
 	BlackHoleSingularity,
-	SniperMuzzleFlash
+	SniperMuzzleFlash,
+	SniperTrail
 };
 
 struct ParticleState {
