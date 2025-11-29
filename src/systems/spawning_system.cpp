@@ -219,7 +219,7 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
     // Spawn boss above the screen for entering animation
     if (boss_round == 0) {
-        current_boss = createBoss3(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
+        current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
     }
     
     if (boss_round == 1){
@@ -330,7 +330,7 @@ void SpawningSystem::spawn_from_boss_generators(float elapsed_ms, RenderSystem* 
         for (int k = 0; k < burst; ++k) {
       
             float offset_x = (-20.f + 40.f * uniform_dist(*rng));
-            vec2 spawn_pos = module_motion.position + vec2(offset_x, 40.f);
+            vec2 spawn_pos = module_motion.position + vec2(offset_x, 100.f);
 
             Entity enemy;
             if (bm.spawn_enemy_type == EnemyType::HELLDOG) {

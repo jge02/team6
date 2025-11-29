@@ -23,6 +23,7 @@ struct Enemy {
 	bool has_weapon = true;               // if the enemy has a Weapon component
 
 	bool award_score_on_death = true;
+	bool display_health = true;
 };
 
 // Boss component
@@ -49,7 +50,7 @@ struct BossModule {
 	EnemyType spawn_enemy_type = EnemyType::HELLDOG; 
 	float spawn_cooldown_ms = 0.f;                  
 	float spawn_timer_ms = 0.f;                  
-	int   spawn_burst_count = 1;                   
+	int   spawn_burst_count = 1;             
 };
 
 

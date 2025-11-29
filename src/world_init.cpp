@@ -236,11 +236,12 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(weapon);
 	Enemy& weaponEnemy = registry.enemies.emplace(weapon);
 	weaponEnemy.type = EnemyType::BOSS_MODULE;
+	weaponEnemy.display_health = false;
 	weaponEnemy.impact_damage = 2.f;
 
 	Survivable& mhp = registry.survivables.emplace(weapon);
-	mhp.max_health = 999.f;
-	mhp.health = 999.f;
+	mhp.max_health = BOSS_MAX_HP;
+	mhp.health = BOSS_MAX_HP;
 	registry.armors.emplace(weapon).thickness = BOSS_MODULE_ARMOR;
 
 	Motion& mm = registry.motions.emplace(weapon);
@@ -269,7 +270,6 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	at.base_scale = mm.scale;
 	at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
 	registry.attaches.emplace(weapon, at);
-
 
 	Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
 	w.firing_cooldown_ms = 20.f;

@@ -482,7 +482,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			registry.bossmodules.has(target_entity)) {
 			// hit Boss's module
 			const BossModule& bm = registry.bossmodules.get(target_entity);
-
+	
 			// BOSS's module get 100% hurt
 			int dmg_module = (int)(damage * GameConfig::DMG_TO_MODULE_WHEN_HIT_MODULE);
 			bool module_died_now = false;
@@ -555,11 +555,11 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 
 			// Display DamageEvent when player damages enemy
 			if (registry.players.has(shell.owner) && registry.deadlys.has(target_entity)) {
-				Entity damage_event_entity;
-				DamageEvent& damage_event = registry.damageEvents.emplace(damage_event_entity);
-				if (registry.motions.has(target_entity)) damage_event.position = registry.motions.get(target_entity).position;
-				damage_event.amount = (int)damage;
-			}
+					Entity damage_event_entity;
+					DamageEvent& damage_event = registry.damageEvents.emplace(damage_event_entity);
+					if (registry.motions.has(target_entity)) damage_event.position = registry.motions.get(target_entity).position;
+					damage_event.amount = (int)damage;
+				}
 			// Check if entity died
 			if (survivable.health <= 0 && !prevent_death_in_tutorial) {
 				if (registry.shields.has(target_entity)) {
