@@ -227,7 +227,7 @@ void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     }
 
     if (boss_round == 2) {
-        current_boss = createBoss3(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f)); 
+        current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f)); 
         next_blackhole_spawn_ms = 0.f;
     }
 

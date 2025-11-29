@@ -239,8 +239,8 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	weaponEnemy.impact_damage = 2.f;
 
 	Survivable& mhp = registry.survivables.emplace(weapon);
-	mhp.max_health = BOSS_MODULE_MAX_HP * 3;
-	mhp.health = BOSS_MODULE_MAX_HP * 3;
+	mhp.max_health = 999.f;
+	mhp.health = 999.f;
 	registry.armors.emplace(weapon).thickness = BOSS_MODULE_ARMOR;
 
 	Motion& mm = registry.motions.emplace(weapon);
@@ -255,6 +255,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	BossModule bm;
 	bm.boss = entity;
+	bm.dmg_forward_ratio = 1.0f;
 	registry.bossmodules.emplace(weapon, bm);
 
 	// Attach module on boss
@@ -269,13 +270,6 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
 	registry.attaches.emplace(weapon, at);
 
-	// Module flicker (breathing glow) 
-	FlickerOpacity& flk = registry.flickerOpacities.emplace(weapon);
-	flk.period_ms = 900.f + 80.f;
-	flk.minimum_alpha = 0.5f;
-	flk.maximum_alpha = 1.0f;
-	flk.enabled = true;
-	flk.alpha = flk.maximum_alpha;
 
 	Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
 	w.firing_cooldown_ms = 20.f;
@@ -283,12 +277,6 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	GunPoint& gp = registry.gunPoints.emplace(weapon);
 	gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
-
-	HealthBar& hb_1 = registry.healthBars.emplace(weapon);
-	hb_1.size = vec2({ 50.f, 6.f });
-	hb_1.offset = vec2({ 0.f, -70 });
-	hb_1.full_color = { 1.0f, 0.1f, 0.1f };
-	hb_1.empty_color = { 1.0f, 0.1f, 0.1f };
 
 	attachMeshBoundingBox(weapon, modMesh, BOSS_MODULE_MASS);
 	
