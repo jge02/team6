@@ -12,9 +12,12 @@ public:
     
     // Music management
     bool load_music(const std::string& name, const std::string& path);
-    void play_music();
+    void play_music(const std::string& name);
+    void play_music();  // Play current music
     void stop_music();
     void set_music_volume(int volume); // 0-128
+    void switch_music(const std::string& name, int fade_ms = 500);  // Smooth transition
+    std::string get_current_music() const;
     
     // Sound effect management
     bool load_sound(const std::string& name, const std::string& path);
@@ -32,6 +35,10 @@ private:
     std::map<std::string, Mix_Chunk*> sounds;
     int music_volume;
     int sound_volume;
+    std::map<std::string, Mix_Music*> music_tracks;
+    std::string current_music_name;
+    Mix_Music* current_music;
+    
     
     // Slow motion state
     bool slow_motion_enabled = false;
