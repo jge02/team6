@@ -1533,7 +1533,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	clamped_pos.x = std::max(half_size, std::min(window_width_px - half_size, clamped_pos.x));
 	clamped_pos.y = std::max(half_size, std::min(window_height_px - half_size, clamped_pos.y));
 	motion.position = clamped_pos;
-	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS });
+	motion.scale = vec2({ -(GameConfig::BLACK_HOLE_RADIUS), GameConfig::BLACK_HOLE_RADIUS });
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
 

@@ -6,6 +6,7 @@
 #include "components.hpp" 
 #include <cmath>
 #include <algorithm>
+#include <vector>
 
 using namespace GameConfig;
 
@@ -384,30 +385,76 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
     float min_x = margin_x;
     float max_x = std::max(min_x + 1.f, window_width - margin_x);
 
-    float min_y = window_height * 0.5f + 40.f;        
-    float max_y = std::max(min_y + 1.f, window_height - 80.f);
+    float min_y = window_height * 0.35f;
+    float max_y = std::max(min_y + 1.f, window_height - 120.f);
 
-    vec2 spawn_pos{ 0.f, 0.f };
-    bool use_player_anchor = false;
-    if (!registry.players.entities.empty()) {
-        Entity player = registry.players.entities[0];
-        if (registry.motions.has(player)) {
-            const Motion& player_motion = registry.motions.get(player);
-            float angle = uniform_dist(*rng) * 2.f * M_PI;
-            vec2 offset = vec2({ std::cos(angle), std::sin(angle) }) * GameConfig::BLACK_HOLE_DRIFT_RADIUS / 1.2f;
-            spawn_pos = player_motion.position + offset;
-            spawn_pos.x = std::max(min_x, std::min(max_x, spawn_pos.x));
-            spawn_pos.y = std::max(min_y, std::min(max_y, spawn_pos.y));
-            use_player_anchor = true;
+    std::vector<vec2> occupied_positions;
+    occupied_positions.reserve(registry.blackHoles.components.size());
+    for (size_t i = 0; i < registry.blackHoles.components.size(); ++i) {
+        Entity hole_entity = registry.blackHoles.entities[i];
+        if (registry.motions.has(hole_entity)) {
+            occupied_positions.push_back(registry.motions.get(hole_entity).position);
         }
     }
 
-    if (!use_player_anchor) {
-        float spawn_x = min_x + uniform_dist(*rng) * (max_x - min_x);
-        float spawn_y = min_y + uniform_dist(*rng) * (max_y - min_y);
-        spawn_pos = { spawn_x, spawn_y };
-    }
+    int holes_to_spawn = std::min(GameConfig::BOSS_3_BLACK_HOLES_PER_SPAWN,
+        (int)GameConfig::BOSS_3_MAX_ACTIVE_BLACK_HOLES - (int)active_blackholes);
 
-    createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
+    const float min_dist_sq = GameConfig::BOSS_3_BLACK_HOLE_MIN_DISTANCE * GameConfig::BOSS_3_BLACK_HOLE_MIN_DISTANCE;
+
+    for (int h = 0; h < holes_to_spawn; ++h) {
+        vec2 spawn_pos = { 0.f, 0.f };
+        bool found = false;
+        const int max_attempts = 10;
+        for (int attempt = 0; attempt < max_attempts; ++attempt) {
+            float spawn_x = min_x + uniform_dist(*rng) * (max_x - min_x);
+            float spawn_y = min_y + uniform_dist(*rng) * (max_y - min_y);
+            vec2 candidate = { spawn_x, spawn_y };
+
+            bool overlaps = false;
+            for (const vec2& existing : occupied_positions) {
+                float dx = candidate.x - existing.x;
+                float dy = candidate.y - existing.y;
+                float dist_sq = dx * dx + dy * dy;
+                if (dist_sq < min_dist_sq) {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            if (!overlaps) {
+                spawn_pos = candidate;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found)
+            continue;
+
+        Entity hole = createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
+        if (registry.blackHoles.has(hole)) {
+            BlackHole& hole_comp = registry.blackHoles.get(hole);
+            hole_comp.strength = GameConfig::BOSS_3_BLACK_HOLE_STRENGTH;
+            hole_comp.radius = GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
+            hole_comp.damage_radius = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS;
+            hole_comp.duration_ms = GameConfig::BOSS_3_BLACK_HOLE_DURATION_MS;
+            hole_comp.elapsed_ms = 0.f;
+
+            if (hole_comp.particle_emitter != Entity() && registry.particleEmitters.has(hole_comp.particle_emitter)) {
+                ParticleEmitter& emitter = registry.particleEmitters.get(hole_comp.particle_emitter);
+                emitter.emission_rate *= GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;
+            }
+        }
+        if (registry.motions.has(hole)) {
+            Motion& hm = registry.motions.get(hole);
+            hm.scale = vec2({ GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS, GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS });
+            occupied_positions.push_back(hm.position);
+        }
+
+        active_blackholes++;
+        if (active_blackholes >= (size_t)GameConfig::BOSS_3_MAX_ACTIVE_BLACK_HOLES)
+            break;
+    }
 }
 

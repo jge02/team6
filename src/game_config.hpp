@@ -230,10 +230,16 @@ namespace GameConfig {
        { -160.f, -9.7 }, { 160.f, -9.7}
     };
 
-    const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 4000.f;  
-    const float BOSS_3_BLACK_HOLE_STRENGTH = BLACK_HOLE_DEFAULT_STRENGTH / 1.2f;   
-    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 1;      
-    const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 2500.f;   
+    const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 3000.f;  
+    const float BOSS_3_BLACK_HOLE_STRENGTH = BLACK_HOLE_DEFAULT_STRENGTH / 1.5f;   
+    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 6;      
+    const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 2;
+    const float BOSS_3_BLACK_HOLE_DURATION_MS = 6000.f;
+    const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * 0.6f;
+    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BLACK_HOLE_RADIUS * 0.5f;
+    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_DAMAGE_RADIUS * 0.7f;
+    const float BOSS_3_BLACK_HOLE_MIN_DISTANCE = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * 1.5f;
+    const float BOSS_3_BLACK_HOLE_PARTICLE_SCALE = 0.4f;
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;

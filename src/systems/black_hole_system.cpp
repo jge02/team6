@@ -67,6 +67,9 @@ void BlackHoleSystem::update(float elapsed_ms)
 
 void BlackHoleSystem::apply_force(BlackHole& hole, const vec2& hole_pos, Entity target, float dt)
 {
+	if (registry.bosses.has(target) || registry.bossmodules.has(target))
+		return;
+
 	if (!registry.motions.has(target))
 		return;
 
