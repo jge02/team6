@@ -437,32 +437,40 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
                 break;
             }
         }
-
         if (!found)
             continue;
+        
+        float scale_min = GameConfig::BOSS_3_BLACK_HOLE_SCALE_MIN;
+		float scale_factor = scale_min;
+		float scale_range = GameConfig::BOSS_3_BLACK_HOLE_SCALE_MAX - scale_min;
+		if (scale_range > 0.f)
+			scale_factor = scale_min + uniform_dist(*rng) * scale_range;
 
         Entity hole = createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
-		if (registry.blackHoles.has(hole)) {
-			BlackHole& hole_comp = registry.blackHoles.get(hole);
-            hole_comp.strength = GameConfig::BOSS_3_BLACK_HOLE_STRENGTH;
-            hole_comp.radius = GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
-            hole_comp.damage_radius = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS;
-            hole_comp.duration_ms = GameConfig::BOSS_3_BLACK_HOLE_DURATION_MS;
-            hole_comp.elapsed_ms = 0.f;
-            hole_comp.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE * GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;
-            hole_comp.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
-            hole_comp.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
+        BlackHole* hole_comp_ptr = registry.blackHoles.has(hole) ? &registry.blackHoles.get(hole) : nullptr;
+		Motion* hole_motion_ptr = registry.motions.has(hole) ? &registry.motions.get(hole) : nullptr;
+		if (hole_comp_ptr) {
+			BlackHole& hole_comp = *hole_comp_ptr;
+		hole_comp.strength = GameConfig::BOSS_3_BLACK_HOLE_STRENGTH;
+            hole_comp.damage_radius = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS * scale_factor;
+			hole_comp.duration_ms = GameConfig::BOSS_3_BLACK_HOLE_DURATION_MS;
+			hole_comp.elapsed_ms = 0.f;
+			hole_comp.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE * GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;
+			hole_comp.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+			hole_comp.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 
             if (hole_comp.particle_emitter != Entity() && registry.particleEmitters.has(hole_comp.particle_emitter)) {
                 ParticleEmitter& emitter = registry.particleEmitters.get(hole_comp.particle_emitter);
                 emitter.emission_rate = hole_comp.base_particle_rate;
             }
         }
-		if (registry.motions.has(hole)) {
-			Motion& hm = registry.motions.get(hole);
-			hm.scale = vec2({ GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS, GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS });
-			if (registry.blackHoles.has(hole)) {
-				registry.blackHoles.get(hole).base_scale = hm.scale;
+		if (hole_motion_ptr) {
+			Motion& hm = *hole_motion_ptr;
+			float visual_radius = GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS * scale_factor;
+			hm.scale = vec2({ visual_radius, visual_radius });
+			if (hole_comp_ptr) {
+				hole_comp_ptr->base_scale = hm.scale;
+				hole_comp_ptr->radius = visual_radius;
 			}
 			occupied_positions.push_back(hm.position);
 		}

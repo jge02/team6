@@ -47,7 +47,7 @@ namespace GameConfig {
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
     const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 1.0f;
-    const float PLAYER_BLACK_HOLE_ESCAPE_SPEED = 650.f;
+    const float PLAYER_BLACK_HOLE_ESCAPE_SPEED = 400.f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
 	const std::array<vec2, 2> PLAYER_EXTRA_GUNPOINT_OFFSETS = {
 	    vec2({ -10.f, -30.f }),
@@ -107,7 +107,7 @@ namespace GameConfig {
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_SHELL_FORCE_SCALE = 0.1f;
     const float BLACK_HOLE_SHELL_TURN_RATE = 0.4f;
-    const float BLACK_HOLE_SHELL_SPEED_CAP = 800.f;
+    const float BLACK_HOLE_SHELL_SPEED_CAP = 99999.f;
     const float BLACK_HOLE_SHELL_MIN_SPEED = 0.f;
     const float BLACK_HOLE_SHELL_SPIN_RATE = 0.f;
     const float BLACK_HOLE_SHELL_CURVE_FACTOR = 0.f;
@@ -118,6 +118,8 @@ namespace GameConfig {
     const float BLACK_HOLE_ACTIVE_PULSE_SCALE = 0.25f;
     const float BLACK_HOLE_COLLAPSE_FORCE_MULT = 1.8f;
     const float BLACK_HOLE_COLLAPSE_SHELL_SPEED = 900.f;
+    const float BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR = 0.3f;
+    const float BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS = 12.f;
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
@@ -272,6 +274,8 @@ namespace GameConfig {
     const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_DAMAGE_RADIUS * 0.7f;
     const float BOSS_3_BLACK_HOLE_MIN_DISTANCE = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * 1.5f;
     const float BOSS_3_BLACK_HOLE_PARTICLE_SCALE = 0.4f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MIN = 0.5f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MAX = 1.5f;
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;
@@ -338,7 +342,7 @@ namespace GameConfig {
     const float AP_PENETRATION = 5.0f;
     const float AP_DAMAGE_BASE = 2.0f;
     const float AP_DAMAGE_BONUS_RANGE = 0.25f;
-    const float AP_SHELL_SPEED = 600.f;
+    const float AP_SHELL_SPEED = 800.f;
     const float AP_FIRING_COOLDOWN_MS = 250.f;
     const vec3 AP_SHELL_COLOR = vec3({ 0.7f, 0.85f, 1.0f }); // Light blue
     

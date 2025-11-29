@@ -49,12 +49,18 @@ void BlackHoleSystem::update(float elapsed_ms)
 
 		float remaining_ms = std::max(0.f, hole.duration_ms - hole.elapsed_ms);
 	if (hole.collapsing && remaining_ms <= 0.f) {
+			float current_radius = std::max(std::abs(hole_motion.scale.x), std::abs(hole_motion.scale.y));
+			float cleanup_radius = current_radius * BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR;
+			if (cleanup_radius < BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS)
+				cleanup_radius = BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS;
+			float cleanup_radius_sq = cleanup_radius * cleanup_radius;
+			// Only clear shells that are effectively touching the last bit of the collapse sprite.
 			for (Entity shell : registry.shells.entities) {
 				if (!registry.motions.has(shell))
 					continue;
 				const Motion& shell_motion = registry.motions.get(shell);
 				vec2 diff = shell_motion.position - hole_motion.position;
-				if (glm::dot(diff, diff) <= hole.radius * hole.radius)
+				if (glm::dot(diff, diff) <= cleanup_radius_sq)
 					registry.remove_all_components_of(shell);
 			}
 
@@ -116,6 +122,9 @@ void BlackHoleSystem::update(float elapsed_ms)
 				emitter.max_speed = hole.base_particle_max_speed;
 			}
 		}
+
+		float visual_radius = std::max(std::abs(hole_motion.scale.x), std::abs(hole_motion.scale.y));
+		hole.radius = visual_radius;
 
 		hole.base_scale = collapse_base;
 		hole_motion.angle += BLACK_HOLE_ROTATION_SPEED * dt;
