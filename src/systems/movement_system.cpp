@@ -329,9 +329,9 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             continue;
         }
         Motion& player_motion = registry.motions.get(player);
-        Motion& boss_motion = registry.motions.get(module.parent);
+        Motion& module_motion = registry.motions.get(e);
 
-        vec2 dir_to_player = player_motion.position - boss_motion.position;
+        vec2 dir_to_player = player_motion.position - module_motion.position;
 
        
         float angle_to_player = atan2f(dir_to_player.y, dir_to_player.x) - M_PI / 2;
