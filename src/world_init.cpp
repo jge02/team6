@@ -221,6 +221,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	//--------------BOSS WEAPON-1----------------
 	auto weapon = Entity();
+	registry.bossMainGuns.emplace(weapon);
 
 	Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_WEAPON_1);
 	registry.meshPtrs.emplace(weapon, &modMesh);

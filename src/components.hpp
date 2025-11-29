@@ -53,6 +53,9 @@ struct BossModule {
 	int   spawn_burst_count = 1;             
 };
 
+struct BossMainGun {
+};
+
 
 enum class PowerUpType { NUKE, HEALTH_UP, DAMAGE_UP, SHIELD, FREEZE, GUNPOINT };
 

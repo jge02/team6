@@ -482,10 +482,14 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 			registry.bossmodules.has(target_entity)) {
 			// hit Boss's module
 			const BossModule& bm = registry.bossmodules.get(target_entity);
-	
+			bool module_died_now = false;
+			
+			if (registry.bossMainGuns.has(target_entity)) {
+				goto SKIP_BOSS_MODULE_DAMAGE;
+			}
+
 			// BOSS's module get 100% hurt
 			int dmg_module = (int)(damage * GameConfig::DMG_TO_MODULE_WHEN_HIT_MODULE);
-			bool module_died_now = false;
 			if (dmg_module > 0 && registry.survivables.has(target_entity)) {
 				Survivable& ms = registry.survivables.get(target_entity);
 				ms.health -= dmg_module;
@@ -506,6 +510,7 @@ void DamageSystem::handle_damage_collisions(AudioSystem* audio_system, ScoreSyst
 					}
 			}
 
+SKIP_BOSS_MODULE_DAMAGE:
 			// BOSS's main body get dmg_forward_ratio% hurt
 			if (bm.boss && registry.survivables.has(bm.boss)) {
 				int dmg_boss = (int)(damage * glm::max(0.f, bm.dmg_forward_ratio));
