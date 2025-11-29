@@ -442,24 +442,30 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
             continue;
 
         Entity hole = createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
-        if (registry.blackHoles.has(hole)) {
-            BlackHole& hole_comp = registry.blackHoles.get(hole);
+		if (registry.blackHoles.has(hole)) {
+			BlackHole& hole_comp = registry.blackHoles.get(hole);
             hole_comp.strength = GameConfig::BOSS_3_BLACK_HOLE_STRENGTH;
             hole_comp.radius = GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
             hole_comp.damage_radius = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS;
             hole_comp.duration_ms = GameConfig::BOSS_3_BLACK_HOLE_DURATION_MS;
             hole_comp.elapsed_ms = 0.f;
+            hole_comp.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE * GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;
+            hole_comp.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+            hole_comp.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 
             if (hole_comp.particle_emitter != Entity() && registry.particleEmitters.has(hole_comp.particle_emitter)) {
                 ParticleEmitter& emitter = registry.particleEmitters.get(hole_comp.particle_emitter);
-                emitter.emission_rate *= GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;
+                emitter.emission_rate = hole_comp.base_particle_rate;
             }
         }
-        if (registry.motions.has(hole)) {
-            Motion& hm = registry.motions.get(hole);
-            hm.scale = vec2({ GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS, GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS });
-            occupied_positions.push_back(hm.position);
-        }
+		if (registry.motions.has(hole)) {
+			Motion& hm = registry.motions.get(hole);
+			hm.scale = vec2({ GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS, GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS });
+			if (registry.blackHoles.has(hole)) {
+				registry.blackHoles.get(hole).base_scale = hm.scale;
+			}
+			occupied_positions.push_back(hm.position);
+		}
 
         active_blackholes++;
         if (active_blackholes >= (size_t)GameConfig::BOSS_3_MAX_ACTIVE_BLACK_HOLES)

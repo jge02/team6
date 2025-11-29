@@ -96,7 +96,7 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_END_ALPHA = 0.0f;
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
-    const float BLACK_HOLE_DURATION_MS = 10000.f;
+    const float BLACK_HOLE_DURATION_MS = 8000.f;
     const float BLACK_HOLE_RADIUS = 600.f;
     const float BLACK_HOLE_DRIFT_RADIUS = 600.f;
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
@@ -105,9 +105,19 @@ namespace GameConfig {
     const float BLACK_HOLE_DAMAGE_RADIUS = 90.f;
     const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
+    const float BLACK_HOLE_SHELL_FORCE_SCALE = 0.1f;
+    const float BLACK_HOLE_SHELL_TURN_RATE = 0.4f;
+    const float BLACK_HOLE_SHELL_SPEED_CAP = 800.f;
+    const float BLACK_HOLE_SHELL_MIN_SPEED = 0.f;
+    const float BLACK_HOLE_SHELL_SPIN_RATE = 0.f;
+    const float BLACK_HOLE_SHELL_CURVE_FACTOR = 0.f;
     const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
     const float BLACK_HOLE_DAMAGE_INTERVAL_MS = 400.f;
     const float BLACK_HOLE_ROTATION_SPEED = 1.f; // radians per second
+    const float BLACK_HOLE_COLLAPSE_DURATION_MS = 1200.f;
+    const float BLACK_HOLE_ACTIVE_PULSE_SCALE = 0.25f;
+    const float BLACK_HOLE_COLLAPSE_FORCE_MULT = 1.8f;
+    const float BLACK_HOLE_COLLAPSE_SHELL_SPEED = 900.f;
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;

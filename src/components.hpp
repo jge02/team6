@@ -564,6 +564,15 @@ struct BlackHole {
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
 	std::unordered_map<unsigned int, float> damage_cooldowns;
+	vec2 base_scale = { GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS };
+	bool collapsing = false;
+	float base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	float base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	float base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	float base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	float base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	float base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	float base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 };
 
 struct SniperAimingMode {

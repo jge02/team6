@@ -93,9 +93,10 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.direction_spread_deg = 8.f;
 		emitter.spawn_radius = 260.f;
 		emitter.drag = 0.05f;
-		emitter.radial_pull = 0.f;
-		emitter.swirl_strength = 0.f;
+		emitter.radial_pull = BLACK_HOLE_PARTICLE_PULL;
+		emitter.swirl_strength = BLACK_HOLE_PARTICLE_SWIRL;
 		emitter.orbit_mode = true;
+		emitter.auto_destroy_when_empty = true;
 		break;
 	case ParticleEmitterPreset::SniperMuzzleFlash:
 		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;

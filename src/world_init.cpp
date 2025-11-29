@@ -1545,6 +1545,14 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	black_hole.drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
 	black_hole.duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
 	black_hole.damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+	black_hole.base_scale = motion.scale;
+	black_hole.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	black_hole.base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	black_hole.base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	black_hole.base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	black_hole.base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	black_hole.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	black_hole.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 
 	Entity emitter = createParticleEmitter(renderer, entity, ParticleEmitterPreset::BlackHoleSingularity);
 	if (registry.particleEmitters.has(emitter)) {
