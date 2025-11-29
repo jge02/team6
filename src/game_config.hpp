@@ -226,8 +226,8 @@ namespace GameConfig {
     const int   BOSS_3_TURRET_COUNT = 4;
 
     const vec2  BOSS_3_MODULE_OFFSETS[BOSS_3_TURRET_COUNT] = {
-       { -120.f,  75.f }, { 120.f,  75.f },
-       { -160.f, -9.7 }, { 160.f, -9.7}
+       { -110.f,  75.f }, { 110.f,  75.f },
+       { -173.f, -6.f }, { 173.f, -6.f}
     };
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 3000.f;  
