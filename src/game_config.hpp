@@ -47,6 +47,7 @@ namespace GameConfig {
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
     const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 1.0f;
+    const float PLAYER_BLACK_HOLE_ESCAPE_SPEED = 650.f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
 	const std::array<vec2, 2> PLAYER_EXTRA_GUNPOINT_OFFSETS = {
 	    vec2({ -10.f, -30.f }),
@@ -96,9 +97,8 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
     const float BLACK_HOLE_DURATION_MS = 10000.f;
-    const float BLACK_HOLE_RADIUS = 600.f;
-    const float BLACK_HOLE_DRIFT_RADIUS = 400.f;
-    const float BLACK_HOLE_DRIFT_OVERRIDE_DURATION_MS = 800.f;
+    const float BLACK_HOLE_RADIUS = 550.f;
+    const float BLACK_HOLE_DRIFT_RADIUS = 550.f;
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
     const float BLACK_HOLE_MIN_DISTANCE = 80.f;
     const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
@@ -229,7 +229,7 @@ namespace GameConfig {
     };
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 4000.f;  
-    const float BOSS_3_BLACK_HOLE_STRENGTH = 3000.f;   
+    const float BOSS_3_BLACK_HOLE_STRENGTH = BLACK_HOLE_DEFAULT_STRENGTH / 1.2f;   
     const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 1;      
     const float BOSS_3_BLACK_HOLE_SPAWN_RADIUS = 2500.f;   
 

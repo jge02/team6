@@ -519,8 +519,6 @@ void WorldSystem::restart_game() {
 		registry.players.get(player).drift_emitter = drift_emitter;
 	}
 	
-	// Temporary: spawn a test black hole near the top-center to validate gameplay feel
-	//createBlackHole(renderer, { window_width_px * 0.5f, window_height_px * 0.35f }, GameConfig::BLACK_HOLE_DEFAULT_STRENGTH);
 
 	// restore player drag_coef
 	if (registry.motions.has(player)) {

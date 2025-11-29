@@ -103,6 +103,10 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         {
             if (player_near_black_hole) {
                 motion.velocity += input_vel_dir * PLAYER_DRIFT_ACCELERATION * elapsed_sec;
+                float speed = length(motion.velocity);
+                if (speed > PLAYER_BLACK_HOLE_ESCAPE_SPEED && speed > 0.f) {
+                    motion.velocity = (motion.velocity / speed) * PLAYER_BLACK_HOLE_ESCAPE_SPEED;
+                }
             } else {
                 motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
             }
