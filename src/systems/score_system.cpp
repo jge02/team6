@@ -1,4 +1,5 @@
 #include "score_system.hpp"
+#include "../ext/project_path.hpp"
 #include <sstream>
 #include <fstream>
 #include <iostream>
@@ -6,11 +7,7 @@
 ScoreSystem::ScoreSystem(GLFWwindow* window)
     : window(window), current_score(0), high_score(0), new_high_score_achieved(false) {
     // Set high score file path in user's home directory
-    #ifdef _WIN32
-    high_score_file = std::string(getenv("USERPROFILE")) + "/.space_defender_highscore.dat";
-    #else
-    high_score_file = std::string(getenv("HOME")) + "/.space_defender_highscore.dat";
-    #endif
+    high_score_file = std::string(PROJECT_SOURCE_DIR) + "data" + "/high_score.txt";
     
     load_high_score();
 }
