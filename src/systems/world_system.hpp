@@ -91,10 +91,12 @@ private:
 	void update_sniper_aiming_mode(float elapsed_ms);
 	void enter_sniper_mode();
 	void exit_sniper_mode();
+	void exit_sniper_mode_for(Entity sniper_player);
 	void update_sniper_raycast();
-	void create_sniper_muzzle_emitters(SniperAimingMode& sniper);
+	void create_sniper_muzzle_emitters(Entity owner, SniperAimingMode& sniper);
 	void destroy_sniper_muzzle_emitters(SniperAimingMode& sniper);
 	void cache_sniper_weapon_stats(const Weapon& weapon);
+	Entity get_sniper_player_entity() const;
 
 	// OpenGL window handle
 	GLFWwindow* window;

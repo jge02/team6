@@ -283,9 +283,11 @@ Entity ShootingSystem::shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 dire
 
     Entity shell = createShell(renderer, gun_world_pos, shell_velocity, shooter, weapon);
 
+    bool fired_from_sniper = false;
     if (registry.players.has(shooter) && registry.sniperAimingModes.has(shooter)) {
         SniperAimingMode& sniper = registry.sniperAimingModes.get(shooter);
         if (sniper.active) {
+            fired_from_sniper = true;
             Entity trail = createParticleEmitter(renderer, shell, ParticleEmitterPreset::SniperTrail, vec2(0.f));
             if (registry.particleEmitters.has(trail)) {
                 ParticleEmitter& emitter = registry.particleEmitters.get(trail);
@@ -293,6 +295,9 @@ Entity ShootingSystem::shoot_shell(Entity shooter, vec2 gun_world_pos, vec2 dire
             }
         }
     }
+    if (registry.shells.has(shell)) {
+        registry.shells.get(shell).is_sniper_shot = fired_from_sniper;
+	}
 
     return shell;
 }

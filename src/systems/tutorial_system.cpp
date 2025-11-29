@@ -14,7 +14,8 @@ TutorialSystem::TutorialSystem()
     , tutorial_state_entity(Entity())
     , player_entity(Entity())
     , progress_text_entity(Entity())
-    , description_text_entity(Entity()) {
+    , description_text_entity(Entity())
+    , sniper_target_entity(Entity()) {
 }
 
 bool TutorialSystem::init(RenderSystem* renderer_ptr, HUDSystem* hud_system_ptr) {
@@ -39,8 +40,11 @@ void TutorialSystem::startTutorial() {
     tutorial_state.he_penetrations = 0;
     tutorial_state.he_splashes = 0;
     tutorial_state.bullet_kills = 0;
+    tutorial_state.sniper_kills = 0;
     tutorial_state.ricochets = 0;
     tutorial_state.heavy_armor_kills = 0;
+    tutorial_state.sniper_last_hit_was_sniper = false;
+    sniper_target_entity = Entity();
 
     // Create player at starting position
     player_entity = createPlayer(renderer, Tutorial::PLAYER_START_POS);
@@ -189,11 +193,14 @@ void TutorialSystem::initStep(TutorialStep step) {
     tutorial_state.he_penetrations = 0;
     tutorial_state.he_splashes = 0;
     tutorial_state.bullet_kills = 0;
+    tutorial_state.sniper_kills = 0;
     tutorial_state.ricochets = 0;
     tutorial_state.heavy_armor_kills = 0;
     tutorial_state.switch_ap_shots = 0;
     tutorial_state.switch_he_shots = 0;
     tutorial_state.switch_bullet_shots = 0;
+    tutorial_state.sniper_last_hit_was_sniper = false;
+    sniper_target_entity = Entity();
 
     // Create step-specific entities
     switch (step) {
@@ -202,6 +209,32 @@ void TutorialSystem::initStep(TutorialStep step) {
             tutorial_state.target_position = target_pos;
             Entity marker = createMovementMarker(target_pos);
             tutorial_entities.push_back(marker);
+            break;
+        }
+        case TutorialStep::SNIPER_TUTORIAL: {
+            equipPlayerWeapon(ShellType::HE);
+            vec2 target_pos = {Tutorial::ENEMY_SPAWN_X, ::window_height_px / 2.f};
+            Entity sniper_target = createCruiser_1(renderer, target_pos);
+            tutorial_entities.push_back(sniper_target);
+            registry.tutorialEntities.emplace(sniper_target);
+
+            if (registry.survivables.has(sniper_target)) {
+                Survivable& survivable = registry.survivables.get(sniper_target);
+                survivable.max_health = Tutorial::SNIPER_TARGET_HEALTH;
+                survivable.health = Tutorial::SNIPER_TARGET_HEALTH;
+            }
+
+            if (registry.motions.has(sniper_target)) {
+                registry.motions.get(sniper_target).velocity = {0.f, 0.f};
+            }
+            if (registry.aiComponents.has(sniper_target)) {
+                registry.aiComponents.remove(sniper_target);
+            }
+            if (registry.curveMotions.has(sniper_target)) {
+                registry.curveMotions.remove(sniper_target);
+            }
+
+            sniper_target_entity = sniper_target;
             break;
         }
         case TutorialStep::SWITCH_AMMO_TUTORIAL: {
@@ -394,6 +427,10 @@ bool TutorialSystem::checkStepCompletion(const TutorialState& state) {
             return state.he_penetrations >= Tutorial::HE_PENETRATIONS_REQUIRED && 
                    state.he_splashes >= Tutorial::HE_SPLASHES_REQUIRED;
         }
+
+        case TutorialStep::SNIPER_TUTORIAL: {
+            return state.sniper_kills >= Tutorial::SNIPER_KILLS_REQUIRED;
+        }
         
         case TutorialStep::BULLET_TUTORIAL: {
             return state.bullet_kills >= Tutorial::BULLET_HELLDOGS_REQUIRED;
@@ -430,6 +467,9 @@ void TutorialSystem::advanceToNextStep(TutorialState& state) {
             next_step = TutorialStep::HE_TUTORIAL;
             break;
         case TutorialStep::HE_TUTORIAL:
+            next_step = TutorialStep::SNIPER_TUTORIAL;
+            break;
+        case TutorialStep::SNIPER_TUTORIAL:
             next_step = TutorialStep::BULLET_TUTORIAL;
             break;
         case TutorialStep::BULLET_TUTORIAL:
@@ -474,6 +514,9 @@ void TutorialSystem::createStepInstructions(TutorialStep step) {
             break;
         case TutorialStep::HE_TUTORIAL:
             instruction = Tutorial::HE_TUTORIAL_INSTRUCTION;
+            break;
+        case TutorialStep::SNIPER_TUTORIAL:
+            instruction = Tutorial::SNIPER_TUTORIAL_INSTRUCTION;
             break;
         case TutorialStep::BULLET_TUTORIAL:
             instruction = Tutorial::BULLET_TUTORIAL_INSTRUCTION;
@@ -531,6 +574,11 @@ void TutorialSystem::updateProgressDisplay(const TutorialState& state) {
             progress_text = "HE Tutorial: Penetrations (" + std::to_string(state.he_penetrations) + "/" + std::to_string(Tutorial::HE_PENETRATIONS_REQUIRED) + ") ";
             progress_text += "Splash (" + std::to_string(state.he_splashes) + "/" + std::to_string(Tutorial::HE_SPLASHES_REQUIRED) + ")";
             break;
+        case TutorialStep::SNIPER_TUTORIAL:
+            progress_text = std::string(Tutorial::SNIPER_PROGRESS_PREFIX) + ": " +
+                          std::to_string(state.sniper_kills) + "/" +
+                          std::to_string(Tutorial::SNIPER_KILLS_REQUIRED);
+            break;
         case TutorialStep::BULLET_TUTORIAL:
             progress_text = std::string("Bullet Tutorial: Kills ") +
                           std::to_string(state.bullet_kills) + "/" +
@@ -586,6 +634,9 @@ void TutorialSystem::updateDescriptionDisplay(TutorialStep step) {
             break;
         case TutorialStep::HE_TUTORIAL:
             description_text = Tutorial::HE_TUTORIAL_DESCRIPTION;
+            break;
+        case TutorialStep::SNIPER_TUTORIAL:
+            description_text = Tutorial::SNIPER_TUTORIAL_DESCRIPTION;
             break;
         case TutorialStep::BULLET_TUTORIAL:
             description_text = Tutorial::BULLET_TUTORIAL_DESCRIPTION;
@@ -646,6 +697,8 @@ void TutorialSystem::clearTutorialEntities() {
     if (registry.tutorialStates.has(tutorial_state_entity)) {
         registry.tutorialStates.remove(tutorial_state_entity);
     }
+
+    sniper_target_entity = Entity();
 }
 
 Entity TutorialSystem::createTutorialTarget(vec2 position, bool require_multiple_hits) {
@@ -761,6 +814,10 @@ void TutorialSystem::onShellDamage(Entity target, const Shell& shell, bool penet
             state.he_splashes++;
         }
     }
+
+    if (state.current_step == TutorialStep::SNIPER_TUTORIAL && target == sniper_target_entity) {
+        state.sniper_last_hit_was_sniper = shell.is_sniper_shot;
+    }
 }
 
 bool TutorialSystem::shouldPreventEnemyDeath(Entity enemy, Survivable& survivable) {
@@ -787,6 +844,14 @@ bool TutorialSystem::shouldPreventEnemyDeath(Entity enemy, Survivable& survivabl
             survivable.health = 1;
             return true;
         }
+    } else if (state.current_step == TutorialStep::SNIPER_TUTORIAL && enemy == sniper_target_entity) {
+        if (survivable.health <= 0) {
+            if (!state.sniper_last_hit_was_sniper) {
+                survivable.health = 1;
+                return true;
+            }
+            state.sniper_last_hit_was_sniper = false;
+        }
     }
 
     return false;
@@ -804,6 +869,13 @@ bool TutorialSystem::onEnemyKilled(Entity enemy) {
         case TutorialStep::AP_TUTORIAL:
             if (enemy_comp.type == EnemyType::CRUISER) {
                 state.targets_destroyed++;
+                return true;
+            }
+            break;
+        case TutorialStep::SNIPER_TUTORIAL:
+            if (enemy_comp.type == EnemyType::CRUISER) {
+                state.sniper_kills++;
+                sniper_target_entity = Entity();
                 return true;
             }
             break;
@@ -907,7 +979,7 @@ void TutorialSystem::handle_key_input(int key, int action, HUDSystem* hud_system
     }
 }
 
-    void TutorialSystem::handle_scroll_input(double yoffset, HUDSystem* hud_system) {
+void TutorialSystem::handle_scroll_input(double yoffset, HUDSystem* hud_system) {
     if (!isActive()) {
         return;
     }
@@ -999,4 +1071,17 @@ void TutorialSystem::handle_key_input(int key, int action, HUDSystem* hud_system
     }
 
 
+}
+
+bool TutorialSystem::isSniperStepActive() const {
+    if (!isActive()) {
+        return false;
+    }
+
+    if (!registry.tutorialStates.has(tutorial_state_entity)) {
+        return false;
+    }
+
+    const TutorialState& tutorial_state = registry.tutorialStates.get(tutorial_state_entity);
+    return tutorial_state.current_step == TutorialStep::SNIPER_TUTORIAL && !tutorial_state.in_step_transition;
 }

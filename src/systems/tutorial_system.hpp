@@ -41,6 +41,9 @@ public:
     // Handle mouse scroll input for tutorial
     void handle_scroll_input(double yoffset, HUDSystem* hud_system);
 
+    // Whether sniper tutorial step is active (used to enable sniper mode input)
+    bool isSniperStepActive() const;
+
     // Event hooks so other systems don't need tutorial-specific logic
     void onPlayerShot(ShellType shell_type);
     void onRicochet();
@@ -56,6 +59,7 @@ private:
     Entity player_entity;
     Entity progress_text_entity;  // Progress display text entity
     Entity description_text_entity; // Description text entity for shell tutorials
+    Entity sniper_target_entity;   // Cached sniper tutorial target
     std::vector<Entity> tutorial_entities;  // All entities created during tutorial
 
     // Initialize a specific tutorial step
