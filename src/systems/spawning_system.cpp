@@ -379,7 +379,12 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
         return;
     }
 
-    next_blackhole_spawn_ms = GameConfig::BOSS_3_BLACK_HOLE_COOLDOWN_MS;
+    float cooldown_base = GameConfig::BOSS_3_BLACK_HOLE_COOLDOWN_MS;
+    float jitter = GameConfig::BOSS_3_BLACK_HOLE_COOLDOWN_JITTER;
+    float min_factor = std::max(0.f, 1.f - jitter);
+    float max_factor = 1.f + jitter;
+    float cooldown_factor = min_factor + uniform_dist(*rng) * (max_factor - min_factor);
+    next_blackhole_spawn_ms = cooldown_base * cooldown_factor;
 
     float margin_x = 80.f;
     float min_x = margin_x;
@@ -397,8 +402,12 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
         }
     }
 
-    int holes_to_spawn = std::min(GameConfig::BOSS_3_BLACK_HOLES_PER_SPAWN,
+    int max_spawnable = std::min(GameConfig::BOSS_3_BLACK_HOLES_PER_SPAWN,
         (int)GameConfig::BOSS_3_MAX_ACTIVE_BLACK_HOLES - (int)active_blackholes);
+    if (max_spawnable <= 0)
+        return;
+    std::uniform_int_distribution<int> holes_dist(1, max_spawnable);
+    int holes_to_spawn = holes_dist(*rng);
 
     const float min_dist_sq = GameConfig::BOSS_3_BLACK_HOLE_MIN_DISTANCE * GameConfig::BOSS_3_BLACK_HOLE_MIN_DISTANCE;
 

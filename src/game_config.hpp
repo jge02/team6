@@ -231,9 +231,10 @@ namespace GameConfig {
     };
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 3000.f;  
+    const float BOSS_3_BLACK_HOLE_COOLDOWN_JITTER = 0.3f; // +/-30% random variation
     const float BOSS_3_BLACK_HOLE_STRENGTH = BLACK_HOLE_DEFAULT_STRENGTH / 1.5f;   
     const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 6;      
-    const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 2;
+    const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 3;
     const float BOSS_3_BLACK_HOLE_DURATION_MS = 6000.f;
     const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * 0.6f;
     const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BLACK_HOLE_RADIUS * 0.5f;
