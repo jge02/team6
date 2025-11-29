@@ -148,6 +148,21 @@ namespace GameConfig {
     const float SNIPER_TRAIL_PARTICLE_SPAWN_RADIUS = 4.f;
     const float SNIPER_TRAIL_PARTICLE_DRAG = 3.0f;
 
+    const float ENEMY_TRAIL_PARTICLE_RATE = 260.f;
+    const float ENEMY_TRAIL_PARTICLE_MIN_LIFE_MS = 160.f;
+    const float ENEMY_TRAIL_PARTICLE_MAX_LIFE_MS = 360.f;
+    const float ENEMY_TRAIL_PARTICLE_MIN_SPEED = 40.f;
+    const float ENEMY_TRAIL_PARTICLE_MAX_SPEED = 120.f;
+    const float ENEMY_TRAIL_PARTICLE_START_SIZE = 10.f;
+    const float ENEMY_TRAIL_PARTICLE_END_SIZE = 4.f;
+    const vec3 ENEMY_TRAIL_PARTICLE_COLOR_START = { 0.4f, 1.0f, 0.5f };
+    const vec3 ENEMY_TRAIL_PARTICLE_COLOR_END = { 0.0f, 0.4f, 0.1f };
+    const float ENEMY_TRAIL_PARTICLE_START_ALPHA = 0.65f;
+    const float ENEMY_TRAIL_PARTICLE_END_ALPHA = 0.0f;
+    const float ENEMY_TRAIL_PARTICLE_SPREAD_DEG = 10.f;
+    const float ENEMY_TRAIL_PARTICLE_SPAWN_RADIUS = 3.f;
+    const float ENEMY_TRAIL_PARTICLE_DRAG = 2.5f;
+
     const size_t ENEMY_DAMAGE_PARTICLE_MAX_COUNT = 30;
     const float ENEMY_DAMAGE_PARTICLE_RATE = 90.f;
     const float ENEMY_DAMAGE_PARTICLE_MIN_LIFE_MS = 140.f;
@@ -194,7 +209,8 @@ namespace GameConfig {
     const float DMG_TO_MODULE_WHEN_HIT_MODULE = 1.00f; 
     const float DMG_TO_BOSS_WHEN_HIT_MODULE = 0.5f; 
 
-    const float BOSS_TURRET_COOLDOWN_MS = 500.f;
+    const float BOSS_1_TURRET_COOLDOWN_MS = 1500.f;
+    const float BOSS_1_TURRET_SHELL_SPEED = 900.f;
 
     // --- Boss 1 Module Config ---
     const int   BOSS_MODULE_COUNT = 4;
@@ -224,6 +240,8 @@ namespace GameConfig {
 
     const float BOSS_2_SPAWNER_COOLDOWN_MS = 5000.f; 
     const int   BOSS_2_SPAWNER_BURST_COUNT = 5;  
+    const float BOSS_2_TURRET_COOLDOWN_MS = 2500.f;
+    const float BOSS_2_TURRET_SHELL_SPEED = 600.f;
 
 
     const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_HEIGHT/2 };
@@ -239,6 +257,9 @@ namespace GameConfig {
        { -110.f,  75.f }, { 110.f,  75.f },
        { -173.f, -6.f }, { 173.f, -6.f}
     };
+
+    const float BOSS_3_TURRET_COOLDOWN_MS = 3500.f;
+    const float BOSS_3_TURRET_SHELL_SPEED = 600.f;
 
     const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 3000.f;  
     const float BOSS_3_BLACK_HOLE_COOLDOWN_JITTER = 0.3f; // +/-30% random variation

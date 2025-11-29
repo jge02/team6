@@ -203,7 +203,8 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_1_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_1_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -411,7 +412,8 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_2_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_2_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -704,7 +706,8 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_3_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_3_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);

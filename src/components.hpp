@@ -497,7 +497,8 @@ enum class ParticleEmitterPreset {
 	BlackHoleSingularity,
 	SniperMuzzleFlash,
 	SniperTrail,
-	EnemyDamageBurst
+	EnemyDamageBurst,
+	EnemyShellTrail
 };
 
 struct ParticleState {
