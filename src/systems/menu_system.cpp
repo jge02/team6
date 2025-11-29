@@ -1,9 +1,11 @@
 #include "menu_system.hpp"
 #include "render_system.hpp"
+#include "score_system.hpp"
+#include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
-MenuSystem::MenuSystem() : renderer(nullptr), menu_state_entity(Entity()) {
+MenuSystem::MenuSystem() : renderer(nullptr), score_system_ptr(nullptr), menu_state_entity(Entity()) {
     mouse_position = {0, 0};
 }
 
@@ -182,30 +184,50 @@ void MenuSystem::createTutorial() {
 void MenuSystem::createScoreList() {
     clearMenuEntities();
     
-    // Create score list title
-    Entity title = createText("SCORE RANKING", {window_width_px / 2.0f, 100.0f}, 2.0f, {1.0f, 1.0f, 0.0f}, true);
+    // Create high score title  
+    Entity title = createText("HIGH SCORE RECORD", {window_width_px / 2.0f, 100.0f}, 2.5f, {1.0f, 0.84f, 0.0f}, true);
     menu_entities.push_back(title);
     
-    // Create placeholder scores (in a real game, load from file)
-    std::vector<std::string> scores = {
-        "1. Player1 - 10000",
-        "2. Player2 - 8500", 
-        "3. Player3 - 7200",
-        "4. Player4 - 6800",
-        "5. Player5 - 5500"
-    };
-    
-    float score_y = 200.0f;
-    float line_spacing = 50.0f;
-    
-    for (const std::string& score : scores) {
-        Entity text = createText(score, {window_width_px / 2.0f, score_y}, 1.2f, {0.8f, 0.8f, 1.0f}, true);
-        menu_entities.push_back(text);
-        score_y += line_spacing;
+    // Get the high score
+    unsigned int high_score = 0;
+    if (score_system_ptr != nullptr) {
+        high_score = score_system_ptr->get_high_score();
     }
     
+    float score_y = 220.0f;
+    
+    // Display the high score with trophy emoji effect
+    Entity trophy = createText("🏆", {window_width_px / 2.0f, score_y}, 3.0f, {1.0f, 0.84f, 0.0f}, true);
+    menu_entities.push_back(trophy);
+    score_y += 100.0f;
+    
+    std::string score_text = "HIGHEST SCORE: " + std::to_string(high_score);
+    Entity score_entity = createText(score_text, {window_width_px / 2.0f, score_y}, 2.0f, {0.3f, 1.0f, 0.3f}, true);
+    menu_entities.push_back(score_entity);
+    score_y += 80.0f;
+    
+    //励志文本
+    if (high_score == 0) {
+        Entity encouragement = createText("No high score yet! Start playing to set a record!", 
+                                         {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
+        menu_entities.push_back(encouragement);
+    } else if (high_score < 10) {
+        Entity encouragement = createText("Good start! Keep practicing to improve your score!", 
+                                         {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
+        menu_entities.push_back(encouragement);
+    } else if (high_score < 50) {
+        Entity encouragement = createText("Nice! You're getting better! Aim higher!", 
+                                         {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
+        menu_entities.push_back(encouragement);
+    } else {
+        Entity encouragement = createText("Impressive! You are a Space Defender Master!", 
+                                         {window_width_px / 2.0f, score_y}, 1.0f, {1.0f, 0.84f, 0.0f}, true);
+        menu_entities.push_back(encouragement);
+    }
+    score_y += 60.0f;
+    
     // Back button
-    Entity back_button = createButton("BACK TO MENU", {window_width_px / 2.0f, score_y + 100.0f}, MenuButton::BACK_TO_MENU);
+    Entity back_button = createButton("BACK TO MENU", {window_width_px / 2.0f, score_y + 60.0f}, MenuButton::BACK_TO_MENU);
     menu_entities.push_back(back_button);
     
     createBackground();
@@ -273,6 +295,10 @@ Entity MenuSystem::createText(const std::string& content, vec2 position, float s
     render_request.used_effect = EFFECT_ASSET_ID::TEXT;
     render_request.used_geometry = GEOMETRY_BUFFER_ID::TEXT_QUAD;
     
+    // Add render layer to ensure text renders on top of background
+    RenderLayer& layer = registry.renderLayers.emplace(text_entity);
+    layer.layer = LAYER_HUD;  // Render text at HUD level (100)
+    
     return text_entity;
 }
 
@@ -304,6 +330,10 @@ Entity MenuSystem::createButton(const std::string& text, vec2 position, MenuButt
     render_request.used_texture = TEXTURE_ASSET_ID::FONT_ATLAS;
     render_request.used_effect = EFFECT_ASSET_ID::TEXT;
     render_request.used_geometry = GEOMETRY_BUFFER_ID::TEXT_QUAD;
+    
+    // Add render layer to ensure button renders on top of background
+    RenderLayer& layer = registry.renderLayers.emplace(button_entity);
+    layer.layer = LAYER_HUD;  // Render buttons at HUD level (100)
     
     return button_entity;
 }
@@ -364,7 +394,17 @@ void MenuSystem::handleButtonClick(MenuButton button_id) {
 }
 
 void MenuSystem::createBackground() {
-    // Create a simple background color or texture
-    // For now, just set the screen state to darken the background
-    // In a real implementation, you might add background sprites here
+    std::cout << "[MenuSystem] Creating bright starfield menu background..." << std::endl;
+    
+    // Bright static starfield with water effect
+    Entity bg1 = ::createBackground(renderer,
+                                    {window_width_px / 2.0f, window_height_px / 2.0f},
+                                    TEXTURE_ASSET_ID::DARKSTARTS,
+                                    0.f);  // Static
+    RenderLayer& layer1 = registry.renderLayers.emplace(bg1);
+    layer1.layer = LAYER_BACKGROUND - 50;
+    registry.colors.insert(bg1, {1.0f, 1.0f, 1.0f});  // BRIGHT WHITE - stars visible!
+    menu_entities.push_back(bg1);
+    
+    std::cout << "[MenuSystem] Bright menu background created!" << std::endl;
 }
