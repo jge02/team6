@@ -238,9 +238,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (!registry.screenStates.components.empty()) {
 			ScreenState& screen = registry.screenStates.components[0];
 			// Create dramatic color cycle with larger range
-			float r = 0.5f + 0.5f * sin(menu_time * 0.8f);   // 0.0 ~ 1.0 (full range)
-			float g = 0.4f + 0.5f * sin(menu_time * 1.2f);   // 0.0 ~ 0.9
-			float b = 0.7f + 0.3f * sin(menu_time * 0.6f);   // 0.4 ~ 1.0
+			// Keep the menu bright by biasing the tint towards lighter values
+			float r = 0.7f + 0.3f * sin(menu_time * 0.8f);   // 0.4 ~ 1.0
+			float g = 0.65f + 0.25f * sin(menu_time * 1.2f); // 0.4 ~ 0.9
+			float b = 0.8f + 0.2f * sin(menu_time * 0.6f);   // 0.6 ~ 1.0
 			screen.color_tint = { r, g, b };
 		}
 	}
@@ -656,6 +657,8 @@ void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
 		return;
+	// Return to menu music when leaving gameplay
+	audio_system->switch_music("menu", 1000);
 	// Ensure the menu renders at full brightness (death fade can leave it dim)
 	if (!registry.screenStates.components.empty()) {
 		registry.screenStates.components[0].darken_screen_factor = 0.f;

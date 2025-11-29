@@ -240,6 +240,15 @@ void MenuSystem::switchToState(GameState new_state) {
     menu_state.previous_state = menu_state.current_state;
     menu_state.current_state = new_state;
     
+    // Reset global tinting when leaving flashy menu states so tutorial/info screens look normal
+    if (!registry.screenStates.components.empty() &&
+        new_state != GameState::MAIN_MENU &&
+        new_state != GameState::PAUSED) {
+        ScreenState& screen_state = registry.screenStates.components[0];
+        screen_state.color_tint = { 1.f, 1.f, 1.f };
+        screen_state.darken_screen_factor = 0.f;
+    }
+    
     // Create appropriate UI for new state
     switch (new_state) {
         case GameState::MAIN_MENU:
@@ -401,7 +410,7 @@ void MenuSystem::createBackground() {
                                     {window_width_px / 2.0f, window_height_px / 2.0f},
                                     TEXTURE_ASSET_ID::DARKSTARTS,
                                     0.f);  // Static
-    RenderLayer& layer1 = registry.renderLayers.emplace(bg1);
+    RenderLayer& layer1 = registry.renderLayers.get(bg1);
     layer1.layer = LAYER_BACKGROUND - 50;
     registry.colors.insert(bg1, {1.0f, 1.0f, 1.0f});  // BRIGHT WHITE - stars visible!
     menu_entities.push_back(bg1);
