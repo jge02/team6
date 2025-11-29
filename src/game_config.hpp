@@ -28,7 +28,7 @@ namespace GameConfig {
     const int LAYER_BOSS_BODY = 20;
     const int LAYER_BOSS_TURRET_FRONT = 22;
     const int LAYER_BOSS_MODULES = 22;  
-	const int LAYER_BLACKHOLE = 25;
+    const int LAYER_BLACKHOLE = LAYER_BACKGROUND + 1;
     const int LAYER_PLAYER = 30;              
     const int LAYER_SHIELD = 32;              
     const int LAYER_EFFECTS = 50;             
@@ -97,15 +97,17 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
     const float BLACK_HOLE_DURATION_MS = 10000.f;
-    const float BLACK_HOLE_RADIUS = 550.f;
-    const float BLACK_HOLE_DRIFT_RADIUS = 550.f;
+    const float BLACK_HOLE_RADIUS = 600.f;
+    const float BLACK_HOLE_DRIFT_RADIUS = 600.f;
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
     const float BLACK_HOLE_MIN_DISTANCE = 80.f;
     const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
-    const float BLACK_HOLE_DAMAGE_RADIUS = 120.f;
+    const float BLACK_HOLE_DAMAGE_RADIUS = 90.f;
     const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
+    const float BLACK_HOLE_DAMAGE_INTERVAL_MS = 400.f;
+    const float BLACK_HOLE_ROTATION_SPEED = 1.f; // radians per second
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;

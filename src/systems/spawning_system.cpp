@@ -5,6 +5,7 @@
 #include "game_config.hpp"
 #include "components.hpp" 
 #include <cmath>
+#include <algorithm>
 
 using namespace GameConfig;
 
@@ -386,12 +387,27 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
     float min_y = window_height * 0.5f + 40.f;        
     float max_y = std::max(min_y + 1.f, window_height - 80.f);
 
-    float spawn_x = min_x + uniform_dist(*rng) * (max_x - min_x);
-    float spawn_y = min_y + uniform_dist(*rng) * (max_y - min_y);
+    vec2 spawn_pos{ 0.f, 0.f };
+    bool use_player_anchor = false;
+    if (!registry.players.entities.empty()) {
+        Entity player = registry.players.entities[0];
+        if (registry.motions.has(player)) {
+            const Motion& player_motion = registry.motions.get(player);
+            float angle = uniform_dist(*rng) * 2.f * M_PI;
+            vec2 offset = vec2({ std::cos(angle), std::sin(angle) }) * GameConfig::BLACK_HOLE_DRIFT_RADIUS / 1.2f;
+            spawn_pos = player_motion.position + offset;
+            spawn_pos.x = std::max(min_x, std::min(max_x, spawn_pos.x));
+            spawn_pos.y = std::max(min_y, std::min(max_y, spawn_pos.y));
+            use_player_anchor = true;
+        }
+    }
 
-    vec2 spawn_pos = { spawn_x, spawn_y };
+    if (!use_player_anchor) {
+        float spawn_x = min_x + uniform_dist(*rng) * (max_x - min_x);
+        float spawn_y = min_y + uniform_dist(*rng) * (max_y - min_y);
+        spawn_pos = { spawn_x, spawn_y };
+    }
 
-  
     createBlackHole(renderer, spawn_pos, GameConfig::BOSS_3_BLACK_HOLE_STRENGTH);
 }
 

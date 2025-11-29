@@ -2,6 +2,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include "systems/particle_system.hpp"
+#include <algorithm>
 
 
 using namespace GameConfig;
@@ -1527,7 +1528,11 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	Motion& motion = registry.motions.emplace(entity);
-	motion.position = position;
+	float half_size = GameConfig::BLACK_HOLE_RADIUS * 0.5f;
+	vec2 clamped_pos = position;
+	clamped_pos.x = std::max(half_size, std::min(window_width_px - half_size, clamped_pos.x));
+	clamped_pos.y = std::max(half_size, std::min(window_height_px - half_size, clamped_pos.y));
+	motion.position = clamped_pos;
 	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS });
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };

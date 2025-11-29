@@ -559,7 +559,7 @@ struct BlackHole {
 	float elapsed_ms = 0.f;
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
-	std::unordered_set<unsigned int> damaged_entities;
+	std::unordered_map<unsigned int, float> damage_cooldowns;
 };
 
 struct SniperAimingMode {

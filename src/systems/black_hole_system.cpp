@@ -47,7 +47,8 @@ void BlackHoleSystem::update(float elapsed_ms)
 			continue;
 		}
 
-		const Motion& hole_motion = registry.motions.get(hole_entity);
+		Motion& hole_motion = registry.motions.get(hole_entity);
+		hole_motion.angle += BLACK_HOLE_ROTATION_SPEED * dt;
 		const vec2 hole_pos = hole_motion.position;
 
 		for (Entity player : registry.players.entities) {
@@ -105,14 +106,22 @@ void BlackHoleSystem::apply_force(BlackHole& hole, const vec2& hole_pos, Entity 
 
 void BlackHoleSystem::apply_damage(BlackHole& hole, Entity target)
 {
-	if (hole.damaged_entities.count((unsigned int)target) > 0)
+	unsigned int id = (unsigned int)target;
+	const float current_time = hole.elapsed_ms;
+	if (hole.damage_cooldowns.count(id) > 0 && hole.damage_cooldowns[id] > current_time)
 		return;
+
+	if (registry.invincibles.has(target)) {
+		const Invincible& inv = registry.invincibles.get(target);
+		if (inv.enabled)
+			return;
+	}
 
 	bool can_damage = registry.players.has(target) || registry.enemies.has(target);
 	if (!can_damage)
 		return;
 
-	hole.damaged_entities.insert((unsigned int)target);
+	hole.damage_cooldowns[id] = current_time + BLACK_HOLE_DAMAGE_INTERVAL_MS;
 
 	if (damage_system != nullptr)
 		damage_system->apply_direct_damage(target, 1, audio_system, score_system);
