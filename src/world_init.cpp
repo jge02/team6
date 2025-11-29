@@ -658,7 +658,10 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 		mm.scale = vec2({ 60.f, 130.f });
 
 		registry.deadlys.emplace(mod);
-		registry.enemies.emplace(mod);
+
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
 
 		Survivable& mhp = registry.survivables.emplace(mod);
 		mhp.max_health = 3 * BOSS_MODULE_MAX_HP;
