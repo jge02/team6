@@ -546,7 +546,7 @@ namespace GameConfig {
     // Description text position (place just below instruction text for visibility)
     const vec2 DESCRIPTION_TEXT_POS = { width_ratio(0.5f), height_ratio(0.16f) };
     // Slightly smaller scale to prevent long strings from clipping
-    const float DESCRIPTION_TEXT_SCALE = 0.75f;
+    const float DESCRIPTION_TEXT_SCALE = 0.7f;
         const vec3 DESCRIPTION_TEXT_COLOR = { 0.8f, 0.8f, 1.0f };
 
     // Step text strings
@@ -570,11 +570,11 @@ namespace GameConfig {
 
     // New tutorial descriptions
     const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
-    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage.";
-    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates.";
+    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage. AP and HE shells penetrate if they're almost orthogonal to a enemy.";
+    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates, low damage if not";
     const char* const SNIPER_TUTORIAL_DESCRIPTION = "Hold right mouse with HE (2) for Sniper mode. Shots fly fast, hit hard, but cooldown is long.";
-    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity.";
-    const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells.";
+    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity, low penetration, low damage";
+    const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells. AP shell and Bullets Ricochet if the incident angle > 45 degrees.";
     const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
     }
 
