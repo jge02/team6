@@ -55,7 +55,10 @@ void BlackHoleSystem::update(float elapsed_ms)
 				cleanup_radius = BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS;
 			float cleanup_radius_sq = cleanup_radius * cleanup_radius;
 			// Only clear shells that are effectively touching the last bit of the collapse sprite.
-			for (Entity shell : registry.shells.entities) {
+			auto shells_to_clear = registry.shells.entities;
+			for (Entity shell : shells_to_clear) {
+				if (!registry.shells.has(shell))
+					continue;
 				if (!registry.motions.has(shell))
 					continue;
 				const Motion& shell_motion = registry.motions.get(shell);

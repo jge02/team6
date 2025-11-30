@@ -3,7 +3,6 @@
 #include "world_init.hpp"
 
 // stlib
-#include <cassert>
 #include <sstream>
 #include <cmath>
 #include <iostream>
@@ -37,6 +36,7 @@
 #include "black_hole_system.hpp"
 
 using namespace GameConfig;
+
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 
@@ -1328,8 +1328,13 @@ void WorldSystem::handle_tutorial_collisions() {
 
 void WorldSystem::initialize_tutorial() {
 	// Clear all shells before starting tutorial
-	for (auto& entity : registry.shells.entities) {
-		registry.remove_all_components_of(entity);
+	while (!registry.shells.entities.empty()) {
+		Entity shell_entity = registry.shells.entities.back();
+		if (registry.shells.has(shell_entity)) {
+			registry.remove_all_components_of(shell_entity);
+		} else {
+			registry.shells.entities.pop_back();
+		}
 	}
 	
 	// Start tutorial system
@@ -1357,8 +1362,13 @@ void WorldSystem::handle_tutorial_input(int key, int action, int mod) {
 		hud_system->clear_all();
 		
 		// Clear all shells before switching to menu
-		for (auto& entity : registry.shells.entities) {
-			registry.remove_all_components_of(entity);
+		while (!registry.shells.entities.empty()) {
+			Entity shell_entity = registry.shells.entities.back();
+			if (registry.shells.has(shell_entity)) {
+				registry.remove_all_components_of(shell_entity);
+			} else {
+				registry.shells.entities.pop_back();
+			}
 		}
 		
 		menu_system->switchToState(GameState::MAIN_MENU);
@@ -1769,3 +1779,4 @@ float WorldSystem::get_time_scale() const {
 }
 
 /* End Sniper Aiming Mode Functions */
+#include <cassert>

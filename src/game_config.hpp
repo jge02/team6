@@ -523,10 +523,11 @@ namespace GameConfig {
         // Step completion conditions
         const float MOVEMENT_COMPLETION_DISTANCE = 50.f;
         const float MOVEMENT_COMPLETION_DISTANCE_SQ = MOVEMENT_COMPLETION_DISTANCE * MOVEMENT_COMPLETION_DISTANCE;
+        const float DRIFT_HOLD_REQUIRED_MS = 5000.f;
     const int SHOOTING_TARGETS_REQUIRED = 3;
         
         // AP Tutorial conditions
-        const int AP_CRUISERS_REQUIRED = 2;
+        const int AP_CRUISERS_REQUIRED = 1;
     // Switch-ammo tutorial: number of shots required per shell type
     const int SWITCH_AMMO_REQUIRED_SHOTS = 10;
         
@@ -593,12 +594,13 @@ namespace GameConfig {
 
     // Step text strings
     const char* const MOVEMENT_INSTRUCTION = "Move to the target marker.";
+    const char* const DRIFT_INSTRUCTION = "Hold Space + WASD to drift continuously for 5 seconds.";
     const char* const SWITCH_AMMO_INSTRUCTION = "Fire 10 shots with each ammo type (AP, HE, Bullet).";
     const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu.";
         
     // New tutorial instructions
     // Shorter instruction strings to avoid wrapping/off-screen
-    const char* const AP_TUTORIAL_INSTRUCTION = "AP: Destroy 2 Cruisers";
+    const char* const AP_TUTORIAL_INSTRUCTION = "AP: Destroy 1 Cruiser";
     const char* const HE_TUTORIAL_INSTRUCTION = "HE: Cause penetration and splash";
     const char* const SNIPER_TUTORIAL_INSTRUCTION = "Sniper: Hold RMB with HE to eliminate";
     const char* const BULLET_TUTORIAL_INSTRUCTION = "Bullet: Destroy 4 Helldogs";
@@ -606,12 +608,14 @@ namespace GameConfig {
     const char* const PENETRATION_TUTORIAL_INSTRUCTION = "Penetration: Destroy Heavy Armored Cruiser";
 
     const char* const MOVEMENT_PROGRESS = "Use WASD to move.";
+    const char* const DRIFT_PROGRESS_PREFIX = "Drift Tutorial";
     const char* const SWITCH_AMMO_PROGRESS_PREFIX = "Switch Ammo Progress";
     const char* const SNIPER_PROGRESS_PREFIX = "Sniper Tutorial";
     const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
 
     // New tutorial descriptions
     const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
+    const char* const DRIFT_TUTORIAL_DESCRIPTION = "Hold Space together with any movement key (W/A/S/D) to drift for 5 seconds.";
     const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage. AP and HE shells penetrate if they're almost orthogonal to a enemy.";
     const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates, low damage if not.";
     const char* const SNIPER_TUTORIAL_DESCRIPTION = "Hold right mouse with HE (2) for Sniper mode. Shots fly fast, hit hard, but cooldown is long.";
