@@ -450,15 +450,14 @@ void SpawningSystem::spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem*
 		BlackHole* hole_comp_ptr = registry.blackHoles.has(hole) ? &registry.blackHoles.get(hole) : nullptr;
 		Motion* hole_motion_ptr = registry.motions.has(hole) ? &registry.motions.get(hole) : nullptr;
 		float base_radius = GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * scale_factor;
-		float visual_factor = GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS / GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
-		float visual_radius = base_radius * visual_factor;
+		float visual_radius = base_radius * GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO;
 		if (hole_comp_ptr) {
 			BlackHole& hole_comp = *hole_comp_ptr;
 			hole_comp.strength = GameConfig::BOSS_3_BLACK_HOLE_STRENGTH;
-				hole_comp.radius = base_radius;
-				hole_comp.damage_radius_factor = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS / GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
-				hole_comp.damage_radius = hole_comp.radius * hole_comp.damage_radius_factor;
-				hole_comp.visual_radius_factor = GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS / GameConfig::BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE;
+			hole_comp.radius = base_radius;
+			hole_comp.damage_radius_factor = GameConfig::BOSS_3_BLACK_HOLE_DAMAGE_RADIUS_RATIO;
+			hole_comp.damage_radius = hole_comp.radius * hole_comp.damage_radius_factor;
+			hole_comp.visual_radius_factor = GameConfig::BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO;
 			hole_comp.duration_ms = GameConfig::BOSS_3_BLACK_HOLE_DURATION_MS;
 			hole_comp.elapsed_ms = 0.f;
 			hole_comp.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE * GameConfig::BOSS_3_BLACK_HOLE_PARTICLE_SCALE;

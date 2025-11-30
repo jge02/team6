@@ -97,12 +97,13 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
     const float BLACK_HOLE_DURATION_MS = 8000.f;
-    const float BLACK_HOLE_RADIUS = 600.f;
+    const float BLACK_HOLE_RADIUS = 600.f;                  // Main pull size: bigger grabs things from farther away
     const float BLACK_HOLE_DRIFT_RADIUS = 600.f;
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
     const float BLACK_HOLE_MIN_DISTANCE = 80.f;
     const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
-    const float BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_RADIUS * 0.15f;
+    const float BLACK_HOLE_DAMAGE_RADIUS_RATIO = 0.15f;     // Portion of the pull zone that hurts on contact
+    const float BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_RADIUS * BLACK_HOLE_DAMAGE_RADIUS_RATIO;
     const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_SHELL_FORCE_SCALE = 0.1f;
@@ -118,9 +119,10 @@ namespace GameConfig {
     const float BLACK_HOLE_ACTIVE_PULSE_SCALE = 0.25f;
     const float BLACK_HOLE_COLLAPSE_FORCE_MULT = 1.8f;
     const float BLACK_HOLE_COLLAPSE_SHELL_SPEED = 900.f;
-    const float BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR = 0.3f;
+    const float BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR = 0.3f; // How big the final cleanup bubble is
     const float BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS = 12.f;
-    const float BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS = BLACK_HOLE_RADIUS * (260.f / 600.f);
+    const float BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO = (260.f / 600.f); // Size of the swirling particle ring
+    const float BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS = BLACK_HOLE_RADIUS * BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO;
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
@@ -270,10 +272,12 @@ namespace GameConfig {
     const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 6;      
     const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 3;
     const float BOSS_3_BLACK_HOLE_DURATION_MS = 6000.f;
-    const float BOSS_3_BLACK_HOLE_RADIUS_SCALE = 0.6f;
+    const float BOSS_3_BLACK_HOLE_RADIUS_SCALE = 0.6f;                                      // Boss 3 pull size compared to normal holes
     const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * BOSS_3_BLACK_HOLE_RADIUS_SCALE;
-    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BLACK_HOLE_RADIUS * 0.5f;
-    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_DAMAGE_RADIUS * 0.7f;
+    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO = 0.5f / BOSS_3_BLACK_HOLE_RADIUS_SCALE; // Boss 3 sprite size relative to pull size
+    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO;
+    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS_RATIO = (BLACK_HOLE_DAMAGE_RADIUS_RATIO * 0.7f) / BOSS_3_BLACK_HOLE_RADIUS_SCALE; // Boss 3 damage zone relative to pull size
+    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * BOSS_3_BLACK_HOLE_DAMAGE_RADIUS_RATIO;
     const float BOSS_3_BLACK_HOLE_MIN_DISTANCE = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * 1.5f;
     const float BOSS_3_BLACK_HOLE_PARTICLE_SCALE = 0.4f;
     const float BOSS_3_BLACK_HOLE_SCALE_MIN = 0.8f;

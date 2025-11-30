@@ -564,8 +564,8 @@ struct BlackHole {
 	float elapsed_ms = 0.f;
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
-	float damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS / GameConfig::BLACK_HOLE_RADIUS;
-	float particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS / GameConfig::BLACK_HOLE_RADIUS;
+	float damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO;
+	float particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO;
 	float visual_radius_factor = 1.f;
 	std::unordered_map<unsigned int, float> damage_cooldowns;
 	vec2 base_scale = { GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS };

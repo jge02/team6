@@ -1544,10 +1544,10 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 
 	BlackHole& black_hole = registry.blackHoles.emplace(entity);
 	black_hole.strength = strength;
-	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS; // Main pull size
 	black_hole.drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
 	black_hole.duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
-	black_hole.damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS / GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO; // Portion of the pull zone that deals damage
 	black_hole.damage_radius = black_hole.radius * black_hole.damage_radius_factor;
 	black_hole.base_scale = motion.scale;
 	black_hole.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
@@ -1557,7 +1557,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	black_hole.base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
 	black_hole.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
 	black_hole.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
-	black_hole.particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS / GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO; // Controls the size of the particle ring
 	black_hole.visual_radius_factor = 1.f;
 
 	Entity emitter = createParticleEmitter(renderer, entity, ParticleEmitterPreset::BlackHoleSingularity);
