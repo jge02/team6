@@ -444,7 +444,7 @@ namespace GameConfig {
 	const float SMART_PLAYER_HP_LOW_HP_ABSOLUTE_THRESHOLD = 1.0f; // Absolute threshold to consider low HP
 
     // ========== Reticle Config ==========
-	const vec3 RETICLE_COLOR = vec3({ 0.0f, 1.0f, 0.0f }); // White color
+	const vec3 RETICLE_COLOR = vec3({ 0.0f, 1.0f, 0.0f }); // Green color
     const float RETICLE_HEIGHT = 15.0f;
 	const float RETICLE_WIDTH = 7.5f;
 	const float DISTANCE_FROM_CENTER = 5.0f; // Distance from the mouse position to the nearest vertex
@@ -523,26 +523,31 @@ namespace GameConfig {
         // Step completion conditions
         const float MOVEMENT_COMPLETION_DISTANCE = 50.f;
         const float MOVEMENT_COMPLETION_DISTANCE_SQ = MOVEMENT_COMPLETION_DISTANCE * MOVEMENT_COMPLETION_DISTANCE;
+        const float DRIFT_HOLD_REQUIRED_MS = 5000.f;
     const int SHOOTING_TARGETS_REQUIRED = 3;
         
         // AP Tutorial conditions
-        const int AP_CRUISERS_REQUIRED = 2;
+        const int AP_CRUISERS_REQUIRED = 1;
     // Switch-ammo tutorial: number of shots required per shell type
     const int SWITCH_AMMO_REQUIRED_SHOTS = 10;
         
         // HE Tutorial conditions
-        const int HE_PENETRATIONS_REQUIRED = 3;
-        const int HE_SPLASHES_REQUIRED = 3;
+        const int HE_PENETRATIONS_REQUIRED = 10;
+        const int HE_SPLASHES_REQUIRED = 10;
         
         // Bullet Tutorial conditions
         const int BULLET_HELLDOGS_REQUIRED = 4;
         
         // Ricochet Tutorial conditions
-        const int RICOCHET_REQUIRED = 3;
+        const int RICOCHET_REQUIRED = 20;
         
         // Penetration Tutorial conditions
         const int HEAVY_ARMOR_KILLS_REQUIRED = 1;
         const float HEAVY_ARMOR_THICKNESS = 3.0f;
+
+        // Sniper Tutorial conditions
+        const int SNIPER_KILLS_REQUIRED = 1;
+        const float SNIPER_TARGET_HEALTH = 40.f;
 
         // Entity position
         const float TARGET_SPAWN_X = width_ratio(0.7f);
@@ -581,35 +586,41 @@ namespace GameConfig {
     const float PROGRESS_TEXT_SCALE = 0.8f;
         const vec3 PROGRESS_TEXT_COLOR = { 1.0f, 1.0f, 0.0f };
         
-    // Description text position
-        const vec2 DESCRIPTION_TEXT_POS = { width_ratio(0.5f), height_ratio(0.0f) };
-    // Increase description text size slightly for readability
-    const float DESCRIPTION_TEXT_SCALE = 0.9f;
+    // Description text position (place just below instruction text for visibility)
+    const vec2 DESCRIPTION_TEXT_POS = { width_ratio(0.5f), height_ratio(0.16f) };
+    // Slightly smaller scale to prevent long strings from clipping
+    const float DESCRIPTION_TEXT_SCALE = 0.7f;
         const vec3 DESCRIPTION_TEXT_COLOR = { 0.8f, 0.8f, 1.0f };
 
     // Step text strings
-    const char* const MOVEMENT_INSTRUCTION = "Step 1: Use WASD to move to the target marker";
+    const char* const MOVEMENT_INSTRUCTION = "Move to the target marker.";
+    const char* const DRIFT_INSTRUCTION = "Hold Space + WASD to drift continuously for 5 seconds.";
     const char* const SWITCH_AMMO_INSTRUCTION = "Fire 10 shots with each ammo type (AP, HE, Bullet).";
-    const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu";
+    const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu.";
         
     // New tutorial instructions
     // Shorter instruction strings to avoid wrapping/off-screen
-    const char* const AP_TUTORIAL_INSTRUCTION = "AP: Destroy 2 Cruisers";
+    const char* const AP_TUTORIAL_INSTRUCTION = "AP: Destroy 1 Cruiser";
     const char* const HE_TUTORIAL_INSTRUCTION = "HE: Cause penetration and splash";
+    const char* const SNIPER_TUTORIAL_INSTRUCTION = "Sniper: Hold RMB with HE to eliminate";
     const char* const BULLET_TUTORIAL_INSTRUCTION = "Bullet: Destroy 4 Helldogs";
-    const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 3";
+    const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 20";
     const char* const PENETRATION_TUTORIAL_INSTRUCTION = "Penetration: Destroy Heavy Armored Cruiser";
 
-    const char* const MOVEMENT_PROGRESS = "Tutorial Step 1 - Movement";
+    const char* const MOVEMENT_PROGRESS = "Use WASD to move.";
+    const char* const DRIFT_PROGRESS_PREFIX = "Drift Tutorial";
     const char* const SWITCH_AMMO_PROGRESS_PREFIX = "Switch Ammo Progress";
+    const char* const SNIPER_PROGRESS_PREFIX = "Sniper Tutorial";
     const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
 
     // New tutorial descriptions
     const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
-    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage.";
-    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates.";
-    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity.";
-    const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells.";
+    const char* const DRIFT_TUTORIAL_DESCRIPTION = "Hold Space together with any movement key (W/A/S/D) to drift for 5 seconds.";
+    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage, can ricochet, normal firing frequency, normal shell speed.";
+    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if penetrated / low damage if not, cannot ricochet.";
+    const char* const SNIPER_TUTORIAL_DESCRIPTION = "Hold right mouse with HE (2) for Sniper mode. Shots fly fast, hit hard, but cooldown is long.";
+    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullet: Low penetration, low damage, can ricochet, super rapid firing, fast shell speed.";
+    const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells. AP shell and Bullets Ricochet if the incident angle > 45 degrees.";
     const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
     }
 

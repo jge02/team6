@@ -3,7 +3,6 @@
 #include "world_init.hpp"
 
 // stlib
-#include <cassert>
 #include <sstream>
 #include <cmath>
 #include <iostream>
@@ -37,6 +36,7 @@
 #include "black_hole_system.hpp"
 
 using namespace GameConfig;
+
 
 float player_drag_coef = PLAYER_DRAG_COEF_BASIC;
 
@@ -471,6 +471,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	} else if (is_in_tutorial()) {
 		// Handle tutorial-specific updates
+		update_sniper_aiming_mode(elapsed_ms_since_last_update);
 		update_tutorial_systems(elapsed_ms_since_last_update);
 	}
 
@@ -1101,12 +1102,13 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 	if (is_in_game() || is_in_tutorial()) {
 		input_system->handle_mouse_button(button, action, mods);
 		
-		// Handle sniper aiming mode with right mouse button (only in game, not tutorial)
-		if (is_in_game() && button == GLFW_MOUSE_BUTTON_RIGHT) {
+		bool allow_sniper_input = is_in_game() || (is_in_tutorial() && tutorial_system->isSniperStepActive());
+		if (allow_sniper_input && button == GLFW_MOUSE_BUTTON_RIGHT) {
+			Entity sniper_player = get_sniper_player_entity();
 			if (action == GLFW_PRESS) {
 				// Check if player has HE shells equipped
-				if (registry.players.has(player) && registry.weapons.has(player)) {
-					Weapon& weapon = registry.weapons.get(player);
+				if (registry.players.has(sniper_player) && registry.weapons.has(sniper_player)) {
+					Weapon& weapon = registry.weapons.get(sniper_player);
 					if (weapon.shell_proto.type == GameConfig::SniperMode::REQUIRED_SHELL_TYPE) {
 						enter_sniper_mode();
 					}
@@ -1114,7 +1116,7 @@ void WorldSystem::on_mouse_button(int button, int action, int mods) {
 			}
 			else if (action == GLFW_RELEASE) {
 				// Exit sniper mode when right mouse button is released
-				if (registry.sniperAimingModes.has(player)) {
+				if (registry.sniperAimingModes.has(sniper_player)) {
 					exit_sniper_mode();
 				}
 			}
@@ -1258,14 +1260,24 @@ void WorldSystem::update_tutorial_step(float elapsed_ms) {
 	// Find player entity in tutorial
 	for (Entity player_entity : registry.players.entities) {
 		// Update player movement
-		movement_system->update_player_movement(player_entity, input_system, elapsed_ms,
-		                                        window_width_px, window_height_px);
+		movement_system->update_player_movement(player_entity, input_system, elapsed_ms,window_width_px, window_height_px);
 
 		// Update player shooting
 		vec2 mouse_pos = input_system->get_mouse_position();
 		bool mouse_held = input_system->is_mouse_button_held(GLFW_MOUSE_BUTTON_LEFT);
-		shooting_system->update_player_shooting(elapsed_ms, player_entity, mouse_pos,
-		                                        mouse_held, renderer, audio_system);
+		float shooting_spread = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
+		if (registry.sniperAimingModes.has(player_entity)) {
+			SniperAimingMode& sniper = registry.sniperAimingModes.get(player_entity);
+			if (sniper.active) {
+				shooting_spread = GameConfig::SniperMode::SPREAD_ANGLE_DEG;
+			}
+		}
+
+		bool tutorial_sniper_step = tutorial_system != nullptr && tutorial_system->isSniperStepActive();
+		if (!tutorial_sniper_step && registry.sniperAimingModes.has(player_entity)) {
+			exit_sniper_mode_for(player_entity);
+		}
+		shooting_system->update_player_shooting(elapsed_ms, player_entity, mouse_pos,mouse_held, renderer, audio_system, shooting_spread);
 
 		// Update enemy shooting (tutorial may have enemies)
 		shooting_system->update_enemy_shooting(elapsed_ms, player_entity, renderer);
@@ -1316,8 +1328,13 @@ void WorldSystem::handle_tutorial_collisions() {
 
 void WorldSystem::initialize_tutorial() {
 	// Clear all shells before starting tutorial
-	for (auto& entity : registry.shells.entities) {
-		registry.remove_all_components_of(entity);
+	while (!registry.shells.entities.empty()) {
+		Entity shell_entity = registry.shells.entities.back();
+		if (registry.shells.has(shell_entity)) {
+			registry.remove_all_components_of(shell_entity);
+		} else {
+			registry.shells.entities.pop_back();
+		}
 	}
 	
 	// Start tutorial system
@@ -1345,8 +1362,13 @@ void WorldSystem::handle_tutorial_input(int key, int action, int mod) {
 		hud_system->clear_all();
 		
 		// Clear all shells before switching to menu
-		for (auto& entity : registry.shells.entities) {
-			registry.remove_all_components_of(entity);
+		while (!registry.shells.entities.empty()) {
+			Entity shell_entity = registry.shells.entities.back();
+			if (registry.shells.has(shell_entity)) {
+				registry.remove_all_components_of(shell_entity);
+			} else {
+				registry.shells.entities.pop_back();
+			}
 		}
 		
 		menu_system->switchToState(GameState::MAIN_MENU);
@@ -1387,19 +1409,20 @@ void WorldSystem::update_tutorial_systems(float elapsed_ms) {
 /* Sniper Aiming Mode Functions */
 
 void WorldSystem::enter_sniper_mode() {
-	if (!registry.players.has(player)) return;
-	if (registry.deathTimers.has(player)) return;
-	
+	Entity sniper_player = get_sniper_player_entity();
+	if (!registry.players.has(sniper_player)) return;
+	if (registry.deathTimers.has(sniper_player)) return;
+
 	// Create or get sniper aiming mode component
-	SniperAimingMode& sniper = registry.sniperAimingModes.has(player) 
-		? registry.sniperAimingModes.get(player)
-		: registry.sniperAimingModes.emplace(player);
-	
+	SniperAimingMode& sniper = registry.sniperAimingModes.has(sniper_player) 
+		? registry.sniperAimingModes.get(sniper_player)
+		: registry.sniperAimingModes.emplace(sniper_player);
+
 	if (sniper.active) return; // Already in sniper mode
-	
+
 	// Cache original weapon stats
-	if (registry.weapons.has(player)) {
-		Weapon& weapon = registry.weapons.get(player);
+	if (registry.weapons.has(sniper_player)) {
+		Weapon& weapon = registry.weapons.get(sniper_player);
 		sniper.original_spread_deg = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
 		sniper.original_shell_speed = weapon.shell_proto.shell_speed;
 		sniper.original_damage_base = weapon.shell_proto.dmg_base;
@@ -1407,12 +1430,12 @@ void WorldSystem::enter_sniper_mode() {
 		sniper.original_penetration = weapon.shell_proto.penetration;
 		sniper.original_shell_size = weapon.shell_proto.shell_size;
 	}
-	
+
 	sniper.active = true;
 	sniper.transitioning_in = true;
 	sniper.transitioning_out = false;
 	sniper.transition_timer_ms = 0.f;
-	create_sniper_muzzle_emitters(sniper);
+	create_sniper_muzzle_emitters(sniper_player, sniper);
 	
 	// Enable slow motion audio
 	audio_system->set_slow_motion_mode(true, GameConfig::SniperMode::AUDIO_VOLUME_SCALE);
@@ -1421,41 +1444,43 @@ void WorldSystem::enter_sniper_mode() {
 }
 
 void WorldSystem::exit_sniper_mode() {
-	if (!registry.sniperAimingModes.has(player)) return;
-	
-	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
-	
+	exit_sniper_mode_for(get_sniper_player_entity());
+}
+
+void WorldSystem::exit_sniper_mode_for(Entity sniper_player) {
+	if (!registry.sniperAimingModes.has(sniper_player)) return;
+
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(sniper_player);
 	if (!sniper.active) return; // Not in sniper mode
-	
 	sniper.active = false;
 	sniper.transitioning_out = true;
 	sniper.transitioning_in = false;
 	sniper.transition_timer_ms = 0.f;
 	destroy_sniper_muzzle_emitters(sniper);
-	
+
 	// Restore original weapon stats
-	if (registry.weapons.has(player)) {
-		Weapon& weapon = registry.weapons.get(player);
+	if (registry.weapons.has(sniper_player)) {
+		Weapon& weapon = registry.weapons.get(sniper_player);
 		weapon.shell_proto.shell_speed = sniper.original_shell_speed;
 		weapon.shell_proto.dmg_base = sniper.original_damage_base;
 		weapon.firing_cooldown_ms = sniper.original_firing_cooldown_ms;
 		weapon.shell_proto.penetration = sniper.original_penetration;
 		weapon.shell_proto.shell_size = sniper.original_shell_size;
 	}
-	
+
 	// Disable slow motion audio
 	audio_system->set_slow_motion_mode(false);
-	
+
 	printf("[Sniper Mode] Deactivated\n");
 }
 
 void WorldSystem::update_sniper_aiming_mode(float elapsed_ms) {
-	if (!registry.sniperAimingModes.has(player)) return;
-	
+	Entity sniper_player = get_sniper_player_entity();
+	if (!registry.sniperAimingModes.has(sniper_player)) return;
+
 	// Don't update sniper mode color effects while frozen (freeze takes priority)
 	bool is_frozen = freeze_timer > 0.f;
-	
-	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(sniper_player);
 
 	if (sniper.fired_color_timer_ms > 0.f) {
 		sniper.fired_color_timer_ms = std::max(0.f, sniper.fired_color_timer_ms - elapsed_ms);
@@ -1492,22 +1517,21 @@ void WorldSystem::update_sniper_aiming_mode(float elapsed_ms) {
 					registry.screenStates.components[0].color_tint = GameConfig::SniperMode::COLOR_TINT_NORMAL;
 				}
 				destroy_sniper_muzzle_emitters(sniper);
-				registry.sniperAimingModes.remove(player);
+				registry.sniperAimingModes.remove(sniper_player);
 				return;
 			}
 		}
 	}
-	
+
 	// While sniper mode is active, apply weapon modifications
-	if (sniper.active && registry.weapons.has(player)) {
-		Weapon& weapon = registry.weapons.get(player);
+	if (sniper.active && registry.weapons.has(sniper_player)) {
+		Weapon& weapon = registry.weapons.get(sniper_player);
 		weapon.shell_proto.shell_speed = GameConfig::SniperMode::SHELL_SPEED;
 		weapon.shell_proto.dmg_base = GameConfig::SniperMode::DAMAGE_BASE;
 		weapon.firing_cooldown_ms = GameConfig::SniperMode::FIRING_COOLDOWN_MS;
 		weapon.shell_proto.penetration = GameConfig::SniperMode::PENETRATION;
 		weapon.shell_proto.shell_size = GameConfig::SniperMode::SHELL_SIZE;
 	}
-	
 	// Update raycast for aiming lines
 	if (sniper.active) {
 		update_sniper_raycast();
@@ -1583,13 +1607,13 @@ static float ray_mesh_intersection(vec2 ray_origin, vec2 ray_dir, Entity entity,
 }
 
 void WorldSystem::update_sniper_raycast() {
-	if (!registry.sniperAimingModes.has(player)) return;
-	if (!registry.motions.has(player)) return;
-	if (!registry.gunPoints.has(player)) return;
-	
-	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
-	Motion& player_motion = registry.motions.get(player);
-	GunPoint& gunPoint = registry.gunPoints.get(player);
+	Entity sniper_player = get_sniper_player_entity();
+	if (!registry.sniperAimingModes.has(sniper_player)) return;
+	if (!registry.motions.has(sniper_player)) return;
+	if (!registry.gunPoints.has(sniper_player)) return;
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(sniper_player);
+	Motion& player_motion = registry.motions.get(sniper_player);
+	GunPoint& gunPoint = registry.gunPoints.get(sniper_player);
 	
 	vec2 mouse_pos = input_system->get_mouse_position();
 	
@@ -1692,16 +1716,16 @@ void WorldSystem::destroy_sniper_muzzle_emitters(SniperAimingMode& sniper) {
 	sniper.muzzle_flash_emitters.clear();
 }
 
-void WorldSystem::create_sniper_muzzle_emitters(SniperAimingMode& sniper) {
+void WorldSystem::create_sniper_muzzle_emitters(Entity owner, SniperAimingMode& sniper) {
 	destroy_sniper_muzzle_emitters(sniper);
 	if (!renderer)
 		return;
-	if (!registry.gunPoints.has(player))
+	if (!registry.gunPoints.has(owner))
 		return;
 
-	const GunPoint& gunPoint = registry.gunPoints.get(player);
+	const GunPoint& gunPoint = registry.gunPoints.get(owner);
 	auto add_emitter = [&](const vec2& offset) {
-		Entity emitter = createParticleEmitter(renderer, player, ParticleEmitterPreset::SniperMuzzleFlash, offset);
+		Entity emitter = createParticleEmitter(renderer, owner, ParticleEmitterPreset::SniperMuzzleFlash, offset);
 		if (registry.particleEmitters.has(emitter)) {
 			ParticleEmitter& emitter_comp = registry.particleEmitters.get(emitter);
 			emitter_comp.enabled = false;
@@ -1715,9 +1739,10 @@ void WorldSystem::create_sniper_muzzle_emitters(SniperAimingMode& sniper) {
 	}
 }
 void WorldSystem::cache_sniper_weapon_stats(const Weapon& weapon) {
-	if (!registry.sniperAimingModes.has(player))
+	Entity sniper_player = get_sniper_player_entity();
+	if (!registry.sniperAimingModes.has(sniper_player))
 		return;
-	SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	SniperAimingMode& sniper = registry.sniperAimingModes.get(sniper_player);
 	sniper.original_spread_deg = GameConfig::PLAYER_SHOOT_SPREAD_DEG;
 	sniper.original_shell_speed = weapon.shell_proto.shell_speed;
 	sniper.original_damage_base = weapon.shell_proto.dmg_base;
@@ -1726,9 +1751,17 @@ void WorldSystem::cache_sniper_weapon_stats(const Weapon& weapon) {
 	sniper.original_shell_size = weapon.shell_proto.shell_size;
 }
 
+Entity WorldSystem::get_sniper_player_entity() const {
+	if (is_in_tutorial() && tutorial_system != nullptr) {
+		return tutorial_system->getTutorialPlayerEntity();
+	}
+	return player;
+}
+
 float WorldSystem::get_time_scale() const {
-	if (registry.sniperAimingModes.has(player)) {
-		const SniperAimingMode& sniper = registry.sniperAimingModes.get(player);
+	Entity sniper_player = get_sniper_player_entity();
+	if (registry.sniperAimingModes.has(sniper_player)) {
+		const SniperAimingMode& sniper = registry.sniperAimingModes.get(sniper_player);
 		if (sniper.active) {
 			return GameConfig::SniperMode::TIME_SCALE;
 		}
@@ -1746,3 +1779,4 @@ float WorldSystem::get_time_scale() const {
 }
 
 /* End Sniper Aiming Mode Functions */
+#include <cassert>

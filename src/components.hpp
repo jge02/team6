@@ -133,6 +133,7 @@ struct Shell
 	float ricochet_pen_factor = 0.9f;      // Penetration reduce ratio after a ricochet
 	bool can_ricochet = true;
 	vec2 shell_size = { 15.f, 15.f };
+	bool is_sniper_shot = false;
 };
 
 struct Weapon
@@ -360,13 +361,15 @@ struct MenuState {
 // Tutorial system components
 enum class TutorialStep {
 	MOVEMENT = 0,            // Step 1: Move to target
-	SWITCH_AMMO_TUTORIAL = 1, // Step 2: Switch ammo and fire each type
-	AP_TUTORIAL = 2,         // AP shell tutorial
-	HE_TUTORIAL = 3,         // HE shell tutorial
-	BULLET_TUTORIAL = 4,     // Bullet shell tutorial
-	RICOCHET_TUTORIAL = 5,   // Ricochet tutorial
-	PENETRATION_TUTORIAL = 6,// Block/Penetration tutorial
-	COMPLETED = 7            // All steps done
+	DRIFT_TUTORIAL = 1,      // Step 2: Hold drift
+	SWITCH_AMMO_TUTORIAL = 2, // Switch ammo and fire each type
+	AP_TUTORIAL = 3,         // AP shell tutorial
+	HE_TUTORIAL = 4,         // HE shell tutorial
+	SNIPER_TUTORIAL = 5,      // HE sniper mode tutorial
+	BULLET_TUTORIAL = 6,     // Bullet shell tutorial
+	RICOCHET_TUTORIAL = 7,   // Ricochet tutorial
+	PENETRATION_TUTORIAL = 8,// Block/Penetration tutorial
+	COMPLETED = 9            // All steps done
 };
 
 struct TutorialState {
@@ -389,8 +392,11 @@ struct TutorialState {
 	int he_penetrations = 0;        // Count of HE penetrations
 	int he_splashes = 0;            // Count of HE splash damage (non-penetration)
 	int bullet_kills = 0;           // Count of helldog kills with bullets
+	int sniper_kills = 0;           // Count of sniper tutorial kills
 	int ricochets = 0;              // Count of ricochets triggered
 	int heavy_armor_kills = 0;      // Count of heavy armored cruiser kills
+	bool sniper_last_hit_was_sniper = false; // Track sniper hit validity
+	float drift_hold_time_ms = 0.f;  // Time spent holding drift in drift tutorial
 	// Fields for SWITCH_AMMO_TUTORIAL: shots fired per shell type
 	int switch_ap_shots = 0;
 	int switch_he_shots = 0;
