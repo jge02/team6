@@ -425,7 +425,7 @@ namespace GameConfig {
 
     const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f;
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -8.f, -90.f }); // Offset from enemy position
-	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 0.0f, 1.0f, 1.0f }); // Cyan color
+	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 0.84f, 0.0f }); // gold color
 	const float ENEMY_HP_LABEL_SIZE = 0.9f;
     
 	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
