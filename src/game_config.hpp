@@ -402,7 +402,7 @@ namespace GameConfig {
 	const float SMART_PLAYER_HP_LOW_HP_ABSOLUTE_THRESHOLD = 1.0f; // Absolute threshold to consider low HP
 
     // ========== Reticle Config ==========
-	const vec3 RETICLE_COLOR = vec3({ 0.0f, 1.0f, 0.0f }); // White color
+	const vec3 RETICLE_COLOR = vec3({ 0.0f, 1.0f, 0.0f }); // Green color
     const float RETICLE_HEIGHT = 15.0f;
 	const float RETICLE_WIDTH = 7.5f;
 	const float DISTANCE_FROM_CENTER = 5.0f; // Distance from the mouse position to the nearest vertex
@@ -550,9 +550,9 @@ namespace GameConfig {
         const vec3 DESCRIPTION_TEXT_COLOR = { 0.8f, 0.8f, 1.0f };
 
     // Step text strings
-    const char* const MOVEMENT_INSTRUCTION = "Step 1: Use WASD to move to the target marker";
+    const char* const MOVEMENT_INSTRUCTION = "Move to the target marker.";
     const char* const SWITCH_AMMO_INSTRUCTION = "Fire 10 shots with each ammo type (AP, HE, Bullet).";
-    const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu";
+    const char* const COMPLETED_INSTRUCTION = "Tutorial Complete! Press ESC to return to menu.";
         
     // New tutorial instructions
     // Shorter instruction strings to avoid wrapping/off-screen
@@ -563,7 +563,7 @@ namespace GameConfig {
     const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 3";
     const char* const PENETRATION_TUTORIAL_INSTRUCTION = "Penetration: Destroy Heavy Armored Cruiser";
 
-    const char* const MOVEMENT_PROGRESS = "Tutorial Step 1 - Movement";
+    const char* const MOVEMENT_PROGRESS = "Use WASD to move.";
     const char* const SWITCH_AMMO_PROGRESS_PREFIX = "Switch Ammo Progress";
     const char* const SNIPER_PROGRESS_PREFIX = "Sniper Tutorial";
     const char* const COMPLETED_PROGRESS = "Tutorial Complete!";
@@ -571,7 +571,7 @@ namespace GameConfig {
     // New tutorial descriptions
     const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
     const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage. AP and HE shells penetrate if they're almost orthogonal to a enemy.";
-    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates, low damage if not";
+    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates, low damage if not.";
     const char* const SNIPER_TUTORIAL_DESCRIPTION = "Hold right mouse with HE (2) for Sniper mode. Shots fly fast, hit hard, but cooldown is long.";
     const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity, low penetration, low damage";
     const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells. AP shell and Bullets Ricochet if the incident angle > 45 degrees.";
