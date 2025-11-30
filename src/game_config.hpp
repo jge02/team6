@@ -27,7 +27,8 @@ namespace GameConfig {
     const int LAYER_BOSS_SPAWNER = 19;
     const int LAYER_BOSS_BODY = 20;
     const int LAYER_BOSS_TURRET_FRONT = 22;
-    const int LAYER_BOSS_MODULES = 22;        
+    const int LAYER_BOSS_MODULES = 22;  
+    const int LAYER_BLACKHOLE = LAYER_BACKGROUND + 1;
     const int LAYER_PLAYER = 30;              
     const int LAYER_SHIELD = 32;              
     const int LAYER_EFFECTS = 50;             
@@ -46,6 +47,7 @@ namespace GameConfig {
     const float PLAYER_DRAG_COEF_BASIC = 10000.f;
     const float PLAYER_HIT_INVINCIBLE_TIME_MS = 1000.f;
     const float PLAYER_DRAG_COEF_ADVANCED = 1.0f;
+    const float PLAYER_BLACK_HOLE_ESCAPE_SPEED = 400.f;
     const vec2 PLAYER_GUNPOINT_OFFSET = { 75.f, 0.f };
 	const std::array<vec2, 2> PLAYER_EXTRA_GUNPOINT_OFFSETS = {
 	    vec2({ -10.f, -30.f }),
@@ -94,17 +96,33 @@ namespace GameConfig {
     const float BLACK_HOLE_PARTICLE_END_ALPHA = 0.0f;
     const float BLACK_HOLE_PARTICLE_PULL = 900.f;
     const float BLACK_HOLE_PARTICLE_SWIRL = 8.5f;
-    const float BLACK_HOLE_DURATION_MS = 10000.f;
-    const float BLACK_HOLE_RADIUS = 600.f;
-    const float BLACK_HOLE_DRIFT_RADIUS = 400.f;
-    const float BLACK_HOLE_DRIFT_OVERRIDE_DURATION_MS = 800.f;
+    const float BLACK_HOLE_DURATION_MS = 8000.f;
+    const float BLACK_HOLE_RADIUS = 600.f;                  // Main pull size: bigger grabs things from farther away
+    const float BLACK_HOLE_DRIFT_RADIUS = 600.f;
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
     const float BLACK_HOLE_MIN_DISTANCE = 80.f;
     const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
-    const float BLACK_HOLE_DAMAGE_RADIUS = 120.f;
+    const float BLACK_HOLE_DAMAGE_RADIUS_RATIO = 0.15f;     // Portion of the pull zone that hurts on contact
+    const float BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_RADIUS * BLACK_HOLE_DAMAGE_RADIUS_RATIO;
     const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
+    const float BLACK_HOLE_SHELL_FORCE_SCALE = 0.1f;
+    const float BLACK_HOLE_SHELL_TURN_RATE = 0.4f;
+    const float BLACK_HOLE_SHELL_SPEED_CAP = 99999.f;
+    const float BLACK_HOLE_SHELL_MIN_SPEED = 0.f;
+    const float BLACK_HOLE_SHELL_SPIN_RATE = 0.f;
+    const float BLACK_HOLE_SHELL_CURVE_FACTOR = 0.f;
     const float BLACK_HOLE_RADIAL_DAMPING = 3.0f;
+    const float BLACK_HOLE_DAMAGE_INTERVAL_MS = 400.f;
+    const float BLACK_HOLE_ROTATION_SPEED = 1.f; // radians per second
+    const float BLACK_HOLE_COLLAPSE_DURATION_MS = 1200.f;
+    const float BLACK_HOLE_ACTIVE_PULSE_SCALE = 0.25f;
+    const float BLACK_HOLE_COLLAPSE_FORCE_MULT = 1.8f;
+    const float BLACK_HOLE_COLLAPSE_SHELL_SPEED = 900.f;
+    const float BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR = 0.3f; // How big the final cleanup bubble is
+    const float BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS = 12.f;
+    const float BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO = (260.f / 600.f); // Size of the swirling particle ring
+    const float BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS = BLACK_HOLE_RADIUS * BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO;
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
@@ -134,6 +152,21 @@ namespace GameConfig {
     const float SNIPER_TRAIL_PARTICLE_SPREAD_DEG = 12.f;
     const float SNIPER_TRAIL_PARTICLE_SPAWN_RADIUS = 4.f;
     const float SNIPER_TRAIL_PARTICLE_DRAG = 3.0f;
+
+    const float ENEMY_TRAIL_PARTICLE_RATE = 260.f;
+    const float ENEMY_TRAIL_PARTICLE_MIN_LIFE_MS = 160.f;
+    const float ENEMY_TRAIL_PARTICLE_MAX_LIFE_MS = 360.f;
+    const float ENEMY_TRAIL_PARTICLE_MIN_SPEED = 40.f;
+    const float ENEMY_TRAIL_PARTICLE_MAX_SPEED = 120.f;
+    const float ENEMY_TRAIL_PARTICLE_START_SIZE = 10.f;
+    const float ENEMY_TRAIL_PARTICLE_END_SIZE = 4.f;
+    const vec3 ENEMY_TRAIL_PARTICLE_COLOR_START = { 0.4f, 1.0f, 0.5f };
+    const vec3 ENEMY_TRAIL_PARTICLE_COLOR_END = { 0.0f, 0.4f, 0.1f };
+    const float ENEMY_TRAIL_PARTICLE_START_ALPHA = 0.65f;
+    const float ENEMY_TRAIL_PARTICLE_END_ALPHA = 0.0f;
+    const float ENEMY_TRAIL_PARTICLE_SPREAD_DEG = 10.f;
+    const float ENEMY_TRAIL_PARTICLE_SPAWN_RADIUS = 3.f;
+    const float ENEMY_TRAIL_PARTICLE_DRAG = 2.5f;
 
     const size_t ENEMY_DAMAGE_PARTICLE_MAX_COUNT = 30;
     const float ENEMY_DAMAGE_PARTICLE_RATE = 90.f;
@@ -181,7 +214,8 @@ namespace GameConfig {
     const float DMG_TO_MODULE_WHEN_HIT_MODULE = 1.00f; 
     const float DMG_TO_BOSS_WHEN_HIT_MODULE = 0.5f; 
 
-    const float BOSS_TURRET_COOLDOWN_MS = 500.f;
+    const float BOSS_1_TURRET_COOLDOWN_MS = 1500.f;
+    const float BOSS_1_TURRET_SHELL_SPEED = 900.f;
 
     // --- Boss 1 Module Config ---
     const int   BOSS_MODULE_COUNT = 4;
@@ -211,9 +245,43 @@ namespace GameConfig {
 
     const float BOSS_2_SPAWNER_COOLDOWN_MS = 5000.f; 
     const int   BOSS_2_SPAWNER_BURST_COUNT = 5;  
+    const float BOSS_2_TURRET_COOLDOWN_MS = 2500.f;
+    const float BOSS_2_TURRET_SHELL_SPEED = 600.f;
 
 
     const vec2  BOSS_TURRET_GUNPOINT = { 0, BOSS_1_MODULE_HEIGHT/2 };
+
+
+    // ========== Boss 3 Config ==========
+    const float BOSS_3_WIDTH = 380.f;
+    const float BOSS_3_HEIGHT = 240.f;
+
+    const int   BOSS_3_TURRET_COUNT = 4;
+
+    const vec2  BOSS_3_MODULE_OFFSETS[BOSS_3_TURRET_COUNT] = {
+       { -110.f,  75.f }, { 110.f,  75.f },
+       { -173.f, -6.f }, { 173.f, -6.f}
+    };
+
+    const float BOSS_3_TURRET_COOLDOWN_MS = 3500.f;
+    const float BOSS_3_TURRET_SHELL_SPEED = 600.f;
+
+    const float BOSS_3_BLACK_HOLE_COOLDOWN_MS = 3000.f;  
+    const float BOSS_3_BLACK_HOLE_COOLDOWN_JITTER = 0.3f; // +/-30% random variation
+    const float BOSS_3_BLACK_HOLE_STRENGTH = BLACK_HOLE_DEFAULT_STRENGTH / 2.8f;   
+    const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 6;      
+    const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 3;
+    const float BOSS_3_BLACK_HOLE_DURATION_MS = 6000.f;
+    const float BOSS_3_BLACK_HOLE_RADIUS_SCALE = 0.6f;                                      // Boss 3 pull size compared to normal holes
+    const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * BOSS_3_BLACK_HOLE_RADIUS_SCALE;
+    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO = 0.5f / BOSS_3_BLACK_HOLE_RADIUS_SCALE; // Boss 3 sprite size relative to pull size
+    const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * BOSS_3_BLACK_HOLE_VISUAL_RADIUS_RATIO;
+    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS_RATIO = (BLACK_HOLE_DAMAGE_RADIUS_RATIO * 0.7f) / BOSS_3_BLACK_HOLE_RADIUS_SCALE; // Boss 3 damage zone relative to pull size
+    const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * BOSS_3_BLACK_HOLE_DAMAGE_RADIUS_RATIO;
+    const float BOSS_3_BLACK_HOLE_MIN_DISTANCE = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * 1.5f;
+    const float BOSS_3_BLACK_HOLE_PARTICLE_SCALE = 0.4f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MIN = 0.8f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MAX = 1.3f;
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;
@@ -275,12 +343,13 @@ namespace GameConfig {
     const vec2 SHELL_SIZE = vec2({ 15.f, 15.f });
     const float RICOCHET_PENETRATION_FACTOR = 0.9f; // Penetration deduction ratio after a ricochet
     const float RICOCHET_ANGLE_THRESHOLD_DEG = 45.f; // minimum incident angle to ricochet
+    const float SHELL_CLEANUP_SPEED = 100.f; // Shells slower than this speed are removed
     
     // Armor-Piercing (AP) Shell
     const float AP_PENETRATION = 5.0f;
     const float AP_DAMAGE_BASE = 2.0f;
     const float AP_DAMAGE_BONUS_RANGE = 0.25f;
-    const float AP_SHELL_SPEED = 600.f;
+    const float AP_SHELL_SPEED = 800.f;
     const float AP_FIRING_COOLDOWN_MS = 250.f;
     const vec3 AP_SHELL_COLOR = vec3({ 0.7f, 0.85f, 1.0f }); // Light blue
     
@@ -357,7 +426,7 @@ namespace GameConfig {
 
     const float ENEMY_HP_LABEL_UPDATE_INTERVAL_MS = 33.3f;
 	const vec2 ENEMY_HP_LABEL_OFFSET = vec2({ -8.f, -90.f }); // Offset from enemy position
-	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 0.0f, 1.0f, 1.0f }); // Cyan color
+	const vec3 ENEMY_HP_LABEL_COLOR = vec3({ 1.0f, 0.84f, 0.0f }); // gold color
 	const float ENEMY_HP_LABEL_SIZE = 0.9f;
     
 	const std::string DUMB_PLAYER_HP_LABEL_PREFIX = "HP: ";
@@ -552,7 +621,7 @@ namespace GameConfig {
         // Shell stats when in sniper mode
         const float SPREAD_ANGLE_DEG = 0.0f;
         const float SHELL_SPEED = 7500.f;
-        const float DAMAGE_BASE = 10.0f;
+        const float DAMAGE_BASE = 9.0f;
         const float FIRING_COOLDOWN_MS = 1000.f;
         const float PENETRATION = 999999.f;
         const vec2 SHELL_SIZE = vec2(20.f, 20.f);

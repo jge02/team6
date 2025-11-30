@@ -2,6 +2,7 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include "systems/particle_system.hpp"
+#include <algorithm>
 
 
 using namespace GameConfig;
@@ -202,7 +203,8 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_1_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_1_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -220,6 +222,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	//--------------BOSS WEAPON-1----------------
 	auto weapon = Entity();
+	registry.bossMainGuns.emplace(weapon);
 
 	Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_1_WEAPON_1);
 	registry.meshPtrs.emplace(weapon, &modMesh);
@@ -235,11 +238,12 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(weapon);
 	Enemy& weaponEnemy = registry.enemies.emplace(weapon);
 	weaponEnemy.type = EnemyType::BOSS_MODULE;
+	weaponEnemy.display_health = false;
 	weaponEnemy.impact_damage = 2.f;
 
 	Survivable& mhp = registry.survivables.emplace(weapon);
-	mhp.max_health = BOSS_MODULE_MAX_HP * 3;
-	mhp.health = BOSS_MODULE_MAX_HP * 3;
+	mhp.max_health = BOSS_MAX_HP;
+	mhp.health = BOSS_MAX_HP;
 	registry.armors.emplace(weapon).thickness = BOSS_MODULE_ARMOR;
 
 	Motion& mm = registry.motions.emplace(weapon);
@@ -254,6 +258,7 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 
 	BossModule bm;
 	bm.boss = entity;
+	bm.dmg_forward_ratio = 1.0f;
 	registry.bossmodules.emplace(weapon, bm);
 
 	// Attach module on boss
@@ -268,26 +273,12 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 	at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
 	registry.attaches.emplace(weapon, at);
 
-	// Module flicker (breathing glow) 
-	FlickerOpacity& flk = registry.flickerOpacities.emplace(weapon);
-	flk.period_ms = 900.f + 80.f;
-	flk.minimum_alpha = 0.5f;
-	flk.maximum_alpha = 1.0f;
-	flk.enabled = true;
-	flk.alpha = flk.maximum_alpha;
-
 	Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
 	w.firing_cooldown_ms = 20.f;
 	registry.weapons.emplace(weapon, w);
 
 	GunPoint& gp = registry.gunPoints.emplace(weapon);
 	gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
-
-	HealthBar& hb_1 = registry.healthBars.emplace(weapon);
-	hb_1.size = vec2({ 50.f, 6.f });
-	hb_1.offset = vec2({ 0.f, -70 });
-	hb_1.full_color = { 1.0f, 0.1f, 0.1f };
-	hb_1.empty_color = { 1.0f, 0.1f, 0.1f };
 
 	attachMeshBoundingBox(weapon, modMesh, BOSS_MODULE_MASS);
 	
@@ -421,7 +412,8 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_2_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_2_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -586,6 +578,153 @@ Entity createPowerUp_Health(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createBoss3(RenderSystem* renderer, vec2 pos)
+{
+	// ===== 1. BOSS 3 MAIN BODY =====
+	auto entity = Entity();
+
+	Mesh& bodyMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_3_MAIN_BODY);
+	registry.meshPtrs.emplace(entity, &bodyMesh);
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::BOSS_3_BODY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::BOSS_3_MAIN_BODY
+		}
+	);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = { GameConfig::BOSS_SPEED_X, BOSS_SPEED_Y };
+	motion.scale = vec2({ BOSS_3_WIDTH, BOSS_3_HEIGHT });
+
+	registry.deadlys.emplace(entity);
+	Enemy& e = registry.enemies.emplace(entity);
+	e.type = EnemyType::BOSS;
+	e.impact_damage = 0.f;
+
+	Survivable& hp = registry.survivables.emplace(entity);
+	hp.max_health = GameConfig::BOSS_MAX_HP;  
+	hp.health = GameConfig::BOSS_MAX_HP;
+
+	Armor& ar = registry.armors.emplace(entity);
+	ar.thickness = GameConfig::BOSS_ARMOR;
+
+	Boss& boss_tag = registry.bosses.emplace(entity);
+	boss_tag.can_spawn_black_holes = true; // boss 3 can spawn black holes
+
+	attachMeshBoundingBox(entity, bodyMesh, BOSS_BODY_MASS);
+
+	DamageSkins& skins = registry.damageSkins.emplace(entity);
+	skins.teture_normal = TEXTURE_ASSET_ID::BOSS_3_BODY;
+	skins.texture_1 = TEXTURE_ASSET_ID::BOSS_3_BODY_DAMAGED_1;
+	skins.texture_2 = TEXTURE_ASSET_ID::BOSS_3_BODY_DAMAGED_2;
+	skins.mid_threshold = 0.7f;
+	skins.low_threshold = 0.4f;
+	skins.stage = -1;
+
+	RenderLayer& bossLayer = registry.renderLayers.emplace(entity);
+	bossLayer.layer = GameConfig::LAYER_BOSS_BODY;
+
+	for (int i = 0; i < GameConfig::BOSS_3_TURRET_COUNT; ++i) {
+		auto mod = Entity();
+
+		Mesh& modMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::BOSS_3_MODULE);
+		registry.meshPtrs.emplace(mod, &modMesh);
+		registry.renderRequests.insert(
+			mod,
+			{
+				TEXTURE_ASSET_ID::BOSS_3_MODULE,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::BOSS_3_MODULE
+			}
+		);
+
+		Motion& mm = registry.motions.emplace(mod);
+		mm.position = pos;
+		mm.angle = 0.f;
+		mm.scale = vec2({ 60.f, 130.f });
+
+		registry.deadlys.emplace(mod);
+
+		Enemy& modEnemy = registry.enemies.emplace(mod);
+		modEnemy.type = EnemyType::BOSS_MODULE;
+		modEnemy.impact_damage = 2.f;
+
+		Survivable& mhp = registry.survivables.emplace(mod);
+		mhp.max_health = 3 * BOSS_MODULE_MAX_HP;
+		mhp.health = 3 * BOSS_MODULE_MAX_HP;
+		registry.armors.emplace(mod).thickness = BOSS_MODULE_ARMOR;
+
+		BossModule bm;
+		bm.boss = entity;
+		bm.type = BossModuleType::Turret;
+		bm.slot = i;
+		bm.local_offset = GameConfig::BOSS_3_MODULE_OFFSETS[i];
+		bm.dmg_forward_ratio = GameConfig::DMG_TO_BOSS_WHEN_HIT_MODULE;
+
+		registry.bossmodules.emplace(mod, bm);
+
+		// Module flicker (breathing glow) 
+		FlickerOpacity& flk = registry.flickerOpacities.emplace(mod);
+		flk.period_ms = 900.f + 80.f * (i % 3);
+		flk.minimum_alpha = 0.5f;
+		flk.maximum_alpha = 1.0f;
+		flk.enabled = true;
+		flk.alpha = flk.maximum_alpha;
+
+		DamageSkins& skins = registry.damageSkins.emplace(mod);
+		skins.teture_normal = TEXTURE_ASSET_ID::BOSS_3_MODULE;
+		skins.texture_1 = TEXTURE_ASSET_ID::BOSS_3_MODULE_DAMAGED_1;
+		skins.texture_2 = TEXTURE_ASSET_ID::BOSS_3_MODULE_DAMAGED_2;
+		skins.mid_threshold = 0.7f;
+		skins.low_threshold = 0.4f;
+		skins.stage = -1;
+
+		// Set render layer for boss modules
+		RenderLayer& moduleLayer = registry.renderLayers.emplace(mod);
+		if (i < 2) {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_FRONT;
+		}
+		else {
+			moduleLayer.layer = GameConfig::LAYER_BOSS_TURRET_REAR;
+		}
+
+		// Attach module on boss
+		Attach at;
+		at.parent = entity;
+		at.local_offset = bm.local_offset;
+		at.local_angle = 0.f;
+		at.inherit_position = true;
+		at.inherit_angle = false;
+		at.inherit_scale = Attach::ScaleInherit::None;
+		at.base_scale = mm.scale;
+		at.on_parent_missing = Attach::OnParentMissing::DestroyWithParent;
+		registry.attaches.emplace(mod, at);
+
+		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
+		w.firing_cooldown_ms = GameConfig::BOSS_3_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_3_TURRET_SHELL_SPEED;
+		registry.weapons.emplace(mod, w);
+
+		GunPoint& gp = registry.gunPoints.emplace(mod);
+		gp.position = GameConfig::BOSS_TURRET_GUNPOINT;
+
+		HealthBar& hb = registry.healthBars.emplace(mod);
+		hb.size = vec2({ 50.f, 6.f });
+		hb.offset = vec2({ 0.f, -70 });
+		hb.full_color = { 1.0f, 0.1f, 0.1f };
+		hb.empty_color = { 1.0f, 0.1f, 0.1f };
+
+		attachMeshBoundingBox(mod, modMesh, BOSS_MODULE_MASS);
+	}
+
+	return entity;
+}
+
 
 Entity createPowerUp_Shield(RenderSystem* renderer, vec2 position)
 {
@@ -1375,7 +1514,7 @@ Entity createParticleEmitter(RenderSystem* renderer, Entity parent, ParticleEmit
 
 	return entity;
 }
-
+                         
 Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 {
 	Entity entity;
@@ -1384,8 +1523,12 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	Motion& motion = registry.motions.emplace(entity);
-	motion.position = position;
-	motion.scale = vec2({ GameConfig::BLACK_HOLE_RADIUS * 0.5f, GameConfig::BLACK_HOLE_RADIUS * 0.5f });
+	float half_size = GameConfig::BLACK_HOLE_RADIUS * 0.5f;
+	vec2 clamped_pos = position;
+	clamped_pos.x = std::max(half_size, std::min(window_width_px - half_size, clamped_pos.x));
+	clamped_pos.y = std::max(half_size, std::min(window_height_px - half_size, clamped_pos.y));
+	motion.position = clamped_pos;
+	motion.scale = vec2({ -(GameConfig::BLACK_HOLE_RADIUS), GameConfig::BLACK_HOLE_RADIUS });
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
 
@@ -1396,15 +1539,26 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 	});
 
 	RenderLayer layer;
-	layer.layer = GameConfig::LAYER_EFFECTS;
+	layer.layer = GameConfig::LAYER_BLACKHOLE    ;                
 	registry.renderLayers.insert(entity, layer);
 
 	BlackHole& black_hole = registry.blackHoles.emplace(entity);
 	black_hole.strength = strength;
-	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS; // Main pull size
 	black_hole.drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
 	black_hole.duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
-	black_hole.damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+	black_hole.damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO; // Portion of the pull zone that deals damage
+	black_hole.damage_radius = black_hole.radius * black_hole.damage_radius_factor;
+	black_hole.base_scale = motion.scale;
+	black_hole.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	black_hole.base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	black_hole.base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	black_hole.base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	black_hole.base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	black_hole.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	black_hole.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
+	black_hole.particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO; // Controls the size of the particle ring
+	black_hole.visual_radius_factor = 1.f;
 
 	Entity emitter = createParticleEmitter(renderer, entity, ParticleEmitterPreset::BlackHoleSingularity);
 	if (registry.particleEmitters.has(emitter)) {
@@ -1413,7 +1567,7 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 		emitter_comp.owner = entity;
 	}
 	black_hole.particle_emitter = emitter;
-
+	
 	return entity;
 }
 

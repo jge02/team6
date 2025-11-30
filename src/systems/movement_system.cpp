@@ -103,6 +103,10 @@ void MovementSystem::update_player_movement(Entity player, InputSystem *input_sy
         {
             if (player_near_black_hole) {
                 motion.velocity += input_vel_dir * PLAYER_DRIFT_ACCELERATION * elapsed_sec;
+                float speed = length(motion.velocity);
+                if (speed > PLAYER_BLACK_HOLE_ESCAPE_SPEED && speed > 0.f) {
+                    motion.velocity = (motion.velocity / speed) * PLAYER_BLACK_HOLE_ESCAPE_SPEED;
+                }
             } else {
                 motion.velocity = input_vel_dir * PLAYER_MOVE_SPEED;
             }
@@ -325,9 +329,9 @@ void MovementSystem::update_enemies_movement(float elapsed_ms)
             continue;
         }
         Motion& player_motion = registry.motions.get(player);
-        Motion& boss_motion = registry.motions.get(module.parent);
+        Motion& module_motion = registry.motions.get(e);
 
-        vec2 dir_to_player = player_motion.position - boss_motion.position;
+        vec2 dir_to_player = player_motion.position - module_motion.position;
 
        
         float angle_to_player = atan2f(dir_to_player.y, dir_to_player.x) - M_PI / 2;

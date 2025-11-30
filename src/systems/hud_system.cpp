@@ -312,6 +312,11 @@ void HUDSystem::update_or_create_enemy_labels() {
     for (Entity enemy : registry.deadlys.entities) {
         if (!registry.motions.has(enemy) || !registry.survivables.has(enemy)) continue;
 
+        if (registry.enemies.has(enemy) && registry.enemies.get(enemy).type == EnemyType::BOSS_MODULE
+            && registry.enemies.get(enemy).display_health == false) {
+            continue;
+        }
+
         const Survivable& survivable = registry.survivables.get(enemy);
         std::string hp_text = std::to_string(static_cast<int>(survivable.health)) + "/" +
             std::to_string(static_cast<int>(survivable.max_health));

@@ -23,6 +23,7 @@ struct Enemy {
 	bool has_weapon = true;               // if the enemy has a Weapon component
 
 	bool award_score_on_death = true;
+	bool display_health = true;
 };
 
 // Boss component
@@ -33,6 +34,7 @@ enum class BossState {
 
 struct Boss {
 	BossState state = BossState::ENTERING;
+	bool can_spawn_black_holes = false;
 };
 
 enum class BossModuleType { Turret, Spawner };
@@ -48,7 +50,10 @@ struct BossModule {
 	EnemyType spawn_enemy_type = EnemyType::HELLDOG; 
 	float spawn_cooldown_ms = 0.f;                  
 	float spawn_timer_ms = 0.f;                  
-	int   spawn_burst_count = 1;                   
+	int   spawn_burst_count = 1;             
+};
+
+struct BossMainGun {
 };
 
 
@@ -492,7 +497,8 @@ enum class ParticleEmitterPreset {
 	BlackHoleSingularity,
 	SniperMuzzleFlash,
 	SniperTrail,
-	EnemyDamageBurst
+	EnemyDamageBurst,
+	EnemyShellTrail
 };
 
 struct ParticleState {
@@ -558,7 +564,19 @@ struct BlackHole {
 	float elapsed_ms = 0.f;
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
-	std::unordered_set<unsigned int> damaged_entities;
+	float damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO;
+	float particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO;
+	float visual_radius_factor = 1.f;
+	std::unordered_map<unsigned int, float> damage_cooldowns;
+	vec2 base_scale = { GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS };
+	bool collapsing = false;
+	float base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	float base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	float base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	float base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	float base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	float base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	float base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 };
 
 struct SniperAimingMode {
@@ -646,7 +664,13 @@ enum class TEXTURE_ASSET_ID {
 	BOSS_2_SPAWNER = BOSS_2_MODULE_DAMAGED_2 + 1,
 	BOSS_2_SPAWNER_DAMAGED_1 = BOSS_2_SPAWNER + 1,
 	BOSS_2_SPAWNER_DAMAGED_2 = BOSS_2_SPAWNER_DAMAGED_1 + 1,
-	EXPLOUSURE_1 = BOSS_2_SPAWNER_DAMAGED_2 + 1,
+	BOSS_3_BODY = BOSS_2_SPAWNER_DAMAGED_2 + 1,
+	BOSS_3_BODY_DAMAGED_1 = BOSS_3_BODY + 1,
+	BOSS_3_BODY_DAMAGED_2 = BOSS_3_BODY_DAMAGED_1 + 1,
+	BOSS_3_MODULE = BOSS_3_BODY_DAMAGED_2 + 1,
+	BOSS_3_MODULE_DAMAGED_1 = BOSS_3_MODULE + 1,
+	BOSS_3_MODULE_DAMAGED_2 = BOSS_3_MODULE_DAMAGED_1 + 1,
+	EXPLOUSURE_1 = BOSS_3_MODULE_DAMAGED_2 + 1,
 	EXPLOUSURE_2 = EXPLOUSURE_1 + 1,
 	EXPLOUSURE_3 = EXPLOUSURE_2 + 1,
 	SHIELD = EXPLOUSURE_3 + 1,
@@ -689,7 +713,9 @@ enum class GEOMETRY_BUFFER_ID {
 	BOSS_2_MAIN_BODY = BOSS_1_WEAPON_1 + 1,
 	BOSS_2_SPAWNER = BOSS_2_MAIN_BODY + 1,
 	BOSS_2_MODULE = BOSS_2_SPAWNER + 1,
-	SHIELD = BOSS_2_MODULE + 1,
+	BOSS_3_MAIN_BODY = BOSS_2_MODULE + 1,
+	BOSS_3_MODULE = BOSS_3_MAIN_BODY + 1,
+	SHIELD = BOSS_3_MODULE + 1,
 	GEOMETRY_COUNT = SHIELD + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;

@@ -158,3 +158,22 @@ void CleanupSystem::update_destroy_on_anim_end()
     }
 }
 
+void CleanupSystem::remove_slow_shells()
+{
+    for (int i = (int)registry.shells.entities.size() - 1; i >= 0; --i)
+    {
+        Entity entity = registry.shells.entities[i];
+        
+        if (!registry.motions.has(entity))
+            continue;
+        
+        Motion& motion = registry.motions.get(entity);
+        float speed = glm::length(motion.velocity);
+        
+        if (speed < GameConfig::SHELL_CLEANUP_SPEED)
+        {
+            registry.remove_all_components_of(entity);
+        }
+    }
+}
+
