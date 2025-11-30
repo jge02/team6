@@ -532,14 +532,14 @@ namespace GameConfig {
     const int SWITCH_AMMO_REQUIRED_SHOTS = 10;
         
         // HE Tutorial conditions
-        const int HE_PENETRATIONS_REQUIRED = 3;
-        const int HE_SPLASHES_REQUIRED = 3;
+        const int HE_PENETRATIONS_REQUIRED = 10;
+        const int HE_SPLASHES_REQUIRED = 10;
         
         // Bullet Tutorial conditions
         const int BULLET_HELLDOGS_REQUIRED = 4;
         
         // Ricochet Tutorial conditions
-        const int RICOCHET_REQUIRED = 3;
+        const int RICOCHET_REQUIRED = 20;
         
         // Penetration Tutorial conditions
         const int HEAVY_ARMOR_KILLS_REQUIRED = 1;
@@ -604,7 +604,7 @@ namespace GameConfig {
     const char* const HE_TUTORIAL_INSTRUCTION = "HE: Cause penetration and splash";
     const char* const SNIPER_TUTORIAL_INSTRUCTION = "Sniper: Hold RMB with HE to eliminate";
     const char* const BULLET_TUTORIAL_INSTRUCTION = "Bullet: Destroy 4 Helldogs";
-    const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 3";
+    const char* const RICOCHET_TUTORIAL_INSTRUCTION = "Ricochet: Trigger 20";
     const char* const PENETRATION_TUTORIAL_INSTRUCTION = "Penetration: Destroy Heavy Armored Cruiser";
 
     const char* const MOVEMENT_PROGRESS = "Use WASD to move.";
