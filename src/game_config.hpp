@@ -616,10 +616,10 @@ namespace GameConfig {
     // New tutorial descriptions
     const char* const SWITCH_AMMO_DESCRIPTION = "Switch ammo with mouse wheel or keys 1/2/3.";
     const char* const DRIFT_TUTORIAL_DESCRIPTION = "Hold Space together with any movement key (W/A/S/D) to drift for 5 seconds.";
-    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage. AP and HE shells penetrate if they're almost orthogonal to a enemy.";
-    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if it penetrates, low damage if not.";
+    const char* const AP_TUTORIAL_DESCRIPTION = "AP: High penetration, medium damage, can ricochet, normal firing frequency, normal shell speed.";
+    const char* const HE_TUTORIAL_DESCRIPTION = "HE: Low penetration, high damage if penetrated / low damage if not, cannot ricochet.";
     const char* const SNIPER_TUTORIAL_DESCRIPTION = "Hold right mouse with HE (2) for Sniper mode. Shots fly fast, hit hard, but cooldown is long.";
-    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullets: High fire rate, high velocity, low penetration, low damage";
+    const char* const BULLET_TUTORIAL_DESCRIPTION = "Bullet: Low penetration, low damage, can ricochet, super rapid firing, fast shell speed.";
     const char* const RICOCHET_TUTORIAL_DESCRIPTION = "Trigger Ricochet with AP shells. AP shell and Bullets Ricochet if the incident angle > 45 degrees.";
     const char* const PENETRATION_TUTORIAL_DESCRIPTION = "Use AP shells to penetrate heavy armor.";
     }
