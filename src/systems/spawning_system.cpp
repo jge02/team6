@@ -4,6 +4,8 @@
 #include "tiny_ecs_registry.hpp"
 #include "game_config.hpp"
 #include "components.hpp" 
+#include "audio_system.hpp"
+#include "world_system.hpp"
 #include <cmath>
 #include <algorithm>
 #include <vector>
@@ -78,6 +80,11 @@ void SpawningSystem::update_spawning(float elapsed_ms, RenderSystem* renderer, f
             spawn_black_holes_for_boss3(elapsed_ms, renderer, current_speed, window_width, window_height);
 
             return;
+        }
+        // Boss defeated! Switch back to normal battle music
+        if (audio_system != nullptr) {
+            audio_system->switch_music("battle", 1000);  // 1 second fade back to battle music
+            printf("Boss defeated! Switching back to battle music.\n");
         }
 
         is_boss_fight = false;   
@@ -218,6 +225,11 @@ void SpawningSystem::spawn_helldog(float elapsed_ms, RenderSystem* renderer, flo
 void SpawningSystem::spawn_boss(RenderSystem* renderer, float window_width) {
     if (boss_spawned_this_cycle) return;  // Only 1 BOSS in the same time
     // Spawn boss above the screen for entering animation
+     // Switch to boss battle music
+    if (audio_system != nullptr) {
+        audio_system->switch_music("boss", 1500);  // 1.5 second fade
+    }
+
     if (boss_round == 0) {
         current_boss = createBoss(renderer, vec2(window_width * 0.5f, BOSS_Y_POSITION - 400.f));
     }
