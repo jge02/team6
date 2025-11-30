@@ -2,10 +2,21 @@
 #include <iostream>
 #include <algorithm>
 
-FontSystem::FontSystem() {
+FontSystem::FontSystem() : ft_library(nullptr), ft_face(nullptr) {
 }
 
 FontSystem::~FontSystem() {
+    // Clean up FreeType resources if they were initialized
+    if (ft_face) {
+        FT_Done_Face(ft_face);
+        ft_face = nullptr;
+    }
+    if (ft_library) {
+        FT_Done_FreeType(ft_library);
+        ft_library = nullptr;
+    }
+    // Note: Character texture_ids are not owned by FontSystem
+    // (the atlas handles textures in render_system)
 }
 
 bool FontSystem::init() {

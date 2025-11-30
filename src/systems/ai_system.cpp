@@ -8,7 +8,17 @@
 extern ECSRegistry registry;
 using namespace GameConfig::AI;
 
-AISystem::AISystem() {}
+AISystem::AISystem() : decision_tree_root(nullptr) {
+    decision_tree_root = build_decision_tree();
+}
+
+AISystem::~AISystem() {
+    if (decision_tree_root) {
+        free_decision_tree(decision_tree_root);
+        decision_tree_root = nullptr;
+    }
+}
+
 static const char* intent_name(AIIntent i) {
     switch (i) {
     case AIIntent::ATTACK:  return "ATTACK";
@@ -21,8 +31,7 @@ static const char* intent_name(AIIntent i) {
 
 AIIntent AISystem::rule_based_decision(const AIComponent& ai) const
 {
-    static DecisionNode* root = build_decision_tree(); // only build once
-    return evaluate_tree(root, ai);
+    return evaluate_tree(decision_tree_root, ai);
 }
 
 

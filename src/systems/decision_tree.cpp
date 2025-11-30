@@ -29,6 +29,14 @@ AIIntent evaluate_tree(DecisionNode* node, const AIComponent& ai) {
     }
 }
 
+// Free the decision tree nodes recursively
+void free_decision_tree(DecisionNode* node) {
+    if (node == nullptr) return;
+    free_decision_tree(node->trueBranch);
+    free_decision_tree(node->falseBranch);
+    delete node;
+}
+
 
 // Tree Construction
 DecisionNode* build_decision_tree()

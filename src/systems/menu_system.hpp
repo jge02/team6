@@ -6,6 +6,7 @@
 
 // Forward declarations
 class RenderSystem;
+class WorldSystem;
 
 // System responsible for managing menu states and UI interactions
 class MenuSystem {
@@ -14,6 +15,9 @@ public:
     
     // Initialize the menu system
     bool init(RenderSystem* renderer);
+    
+    // Set the world system for quit handling
+    void set_world_system(WorldSystem* world_system) { this->world_system_ptr = world_system; }
     
     // Update menu state and handle interactions
     void step(float elapsed_ms);
@@ -51,6 +55,7 @@ public:
 private:
     RenderSystem* renderer;
     class ScoreSystem* score_system_ptr;
+    WorldSystem* world_system_ptr;
     Entity menu_state_entity;
     std::vector<Entity> menu_entities;
     vec2 mouse_position;

@@ -33,3 +33,6 @@ AIIntent evaluate_tree(DecisionNode* node, const AIComponent& ai);
 
 // Build the full decision tree for the AI system
 DecisionNode* build_decision_tree();
+
+// Free the decision tree nodes recursively
+void free_decision_tree(DecisionNode* node);

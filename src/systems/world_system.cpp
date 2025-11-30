@@ -100,12 +100,14 @@ WorldSystem::~WorldSystem() {
 	delete black_hole_system;
 
 	Mix_CloseAudio();
+	SDL_Quit();  // Clean up SDL subsystems
 
 	// Destroy all created components
 	registry.clear_all_components();
 
 	// Close the window
 	glfwDestroyWindow(window);
+	glfwTerminate();  // Clean up GLFW
 }
 
 // Debugging
@@ -212,6 +214,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// Initialize menu system
 	menu_system->init(renderer_arg);
 	menu_system->set_score_system(score_system);
+	menu_system->set_world_system(this);
 
 	// Set audio system for spawning system (for boss music)
 	spawning_system->set_audio_system(audio_system);
@@ -959,7 +962,19 @@ void WorldSystem::handle_collisions() {
 
 // Should the game be over ?
 bool WorldSystem::is_over() const {
-	return bool(glfwWindowShouldClose(window));
+	return bool(glfwWindowShouldClose(window)) || quit_requested;
+}
+
+// Request clean exit from the game
+void WorldSystem::request_quit() {
+	// Clear all gameplay entities first
+	clear_gameplay_entities();
+	// Clear menu entities
+	if (menu_system) {
+		menu_system->clearMenuEntities();
+	}
+	// Set flag to exit from main game loop
+	quit_requested = true;
 }
 
 // On key callback
