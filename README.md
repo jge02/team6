@@ -98,8 +98,12 @@ Sniper aiming mode:
 
 #### Bosses
 
-- **(New) Spawner Boss** – Periodically launches minions; destroying modules reduces its spawn rate.
-- **(New) Black Hole Boss** – Plants persistent black holes that reshape the arena; each collapse clears shells and forces repositioning.
+- **(New) Spawner Boss** – This boss is a heeldog mothership equipped with a heeldog incubator (disc-shaped) that spawns 5 heeldogs every 2 seconds,		
+                             and has two boss modules that can fire bullets to attack the player.
+
+- **(New) Black Hole Boss** – This boss can create multiple black holes on the screen. The black holes attract both the player and bullets,
+                                estricting player movement and preventing bullets from hitting the boss as intended.The boss itself is also
+                                equipped with four boss modules that can fire bullets to attack the player.
 
 Boss-related changes:
 
