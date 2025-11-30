@@ -1,5 +1,6 @@
 #include "score_system.hpp"
 #include "../ext/project_path.hpp"
+#include "../game_config.hpp"
 #include <sstream>
 #include <fstream>
 #include <iostream>
@@ -14,6 +15,14 @@ ScoreSystem::ScoreSystem(GLFWwindow* window)
 
 void ScoreSystem::add_points(unsigned int amount) {
     current_score += amount;
+    
+    // Instantly check and update high score
+    if (current_score > high_score) {
+        high_score = current_score;
+        new_high_score_achieved = true;
+        save_high_score();
+    }
+    
     update_window_title();
 }
 
@@ -74,4 +83,8 @@ void ScoreSystem::save_high_score() {
     } else {
         std::cerr << "Failed to save high score!" << std::endl;
     }
+}
+
+void ScoreSystem::reset_window_title() {
+    glfwSetWindowTitle(window, GameConfig::WINDOW_TITLE);
 }

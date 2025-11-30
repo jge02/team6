@@ -23,6 +23,7 @@ public:
     void save_high_score();
     
     void update_window_title();
+    void reset_window_title();
     
 private:
     GLFWwindow* window;
