@@ -203,7 +203,8 @@ Entity createBoss(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_1_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_1_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -411,7 +412,8 @@ Entity createBoss2(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_2_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_2_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -704,7 +706,8 @@ Entity createBoss3(RenderSystem* renderer, vec2 pos)
 		registry.attaches.emplace(mod, at);
 
 		Weapon w = WeaponPrototypes::create_weapon(ShellType::Bullet);
-		w.firing_cooldown_ms = GameConfig::BOSS_TURRET_COOLDOWN_MS;
+		w.firing_cooldown_ms = GameConfig::BOSS_3_TURRET_COOLDOWN_MS;
+		w.shell_proto.shell_speed = GameConfig::BOSS_3_TURRET_SHELL_SPEED;
 		registry.weapons.emplace(mod, w);
 
 		GunPoint& gp = registry.gunPoints.emplace(mod);
@@ -1541,10 +1544,21 @@ Entity createBlackHole(RenderSystem* renderer, vec2 position, float strength)
 
 	BlackHole& black_hole = registry.blackHoles.emplace(entity);
 	black_hole.strength = strength;
-	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS;
+	black_hole.radius = GameConfig::BLACK_HOLE_RADIUS; // Main pull size
 	black_hole.drift_radius = GameConfig::BLACK_HOLE_DRIFT_RADIUS;
 	black_hole.duration_ms = GameConfig::BLACK_HOLE_DURATION_MS;
-	black_hole.damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+	black_hole.damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO; // Portion of the pull zone that deals damage
+	black_hole.damage_radius = black_hole.radius * black_hole.damage_radius_factor;
+	black_hole.base_scale = motion.scale;
+	black_hole.base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	black_hole.base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	black_hole.base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	black_hole.base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	black_hole.base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	black_hole.base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	black_hole.base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
+	black_hole.particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO; // Controls the size of the particle ring
+	black_hole.visual_radius_factor = 1.f;
 
 	Entity emitter = createParticleEmitter(renderer, entity, ParticleEmitterPreset::BlackHoleSingularity);
 	if (registry.particleEmitters.has(emitter)) {

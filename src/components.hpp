@@ -501,7 +501,8 @@ enum class ParticleEmitterPreset {
 	BlackHoleSingularity,
 	SniperMuzzleFlash,
 	SniperTrail,
-	EnemyDamageBurst
+	EnemyDamageBurst,
+	EnemyShellTrail
 };
 
 struct ParticleState {
@@ -567,7 +568,19 @@ struct BlackHole {
 	float elapsed_ms = 0.f;
 	Entity particle_emitter = Entity();
 	float damage_radius = GameConfig::BLACK_HOLE_DAMAGE_RADIUS;
+	float damage_radius_factor = GameConfig::BLACK_HOLE_DAMAGE_RADIUS_RATIO;
+	float particle_spawn_radius_factor = GameConfig::BLACK_HOLE_PARTICLE_SPAWN_RADIUS_RATIO;
+	float visual_radius_factor = 1.f;
 	std::unordered_map<unsigned int, float> damage_cooldowns;
+	vec2 base_scale = { GameConfig::BLACK_HOLE_RADIUS, GameConfig::BLACK_HOLE_RADIUS };
+	bool collapsing = false;
+	float base_particle_rate = GameConfig::BLACK_HOLE_PARTICLE_RATE;
+	float base_particle_start_size = GameConfig::BLACK_HOLE_PARTICLE_START_SIZE;
+	float base_particle_end_size = GameConfig::BLACK_HOLE_PARTICLE_END_SIZE;
+	float base_particle_min_speed = GameConfig::BLACK_HOLE_PARTICLE_MIN_SPEED;
+	float base_particle_max_speed = GameConfig::BLACK_HOLE_PARTICLE_MAX_SPEED;
+	float base_particle_start_alpha = GameConfig::BLACK_HOLE_PARTICLE_START_ALPHA;
+	float base_particle_end_alpha = GameConfig::BLACK_HOLE_PARTICLE_END_ALPHA;
 };
 
 struct SniperAimingMode {

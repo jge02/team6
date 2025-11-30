@@ -91,11 +91,12 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.align_to_owner_velocity = false;
 		emitter.base_direction = vec2(0.f, -1.f);
 		emitter.direction_spread_deg = 8.f;
-		emitter.spawn_radius = 260.f;
+		emitter.spawn_radius = BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS;
 		emitter.drag = 0.05f;
-		emitter.radial_pull = 0.f;
-		emitter.swirl_strength = 0.f;
+		emitter.radial_pull = BLACK_HOLE_PARTICLE_PULL;
+		emitter.swirl_strength = BLACK_HOLE_PARTICLE_SWIRL;
 		emitter.orbit_mode = true;
+		emitter.auto_destroy_when_empty = true;
 		break;
 	case ParticleEmitterPreset::SniperMuzzleFlash:
 		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;
@@ -163,6 +164,30 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.direction_spread_deg = ENEMY_DAMAGE_PARTICLE_SPREAD_DEG;
 		emitter.spawn_radius = ENEMY_DAMAGE_PARTICLE_SPAWN_RADIUS;
 		emitter.drag = ENEMY_DAMAGE_PARTICLE_DRAG;
+		emitter.radial_pull = 0.f;
+		emitter.swirl_strength = 0.f;
+		emitter.orbit_mode = false;
+		emitter.auto_destroy_when_empty = false;
+		break;
+		case ParticleEmitterPreset::EnemyShellTrail:
+		emitter.max_particles = PARTICLE_SYSTEM_MAX_BATCH;
+		emitter.emission_rate = ENEMY_TRAIL_PARTICLE_RATE;
+		emitter.min_lifetime_ms = ENEMY_TRAIL_PARTICLE_MIN_LIFE_MS;
+		emitter.max_lifetime_ms = ENEMY_TRAIL_PARTICLE_MAX_LIFE_MS;
+		emitter.min_speed = ENEMY_TRAIL_PARTICLE_MIN_SPEED;
+		emitter.max_speed = ENEMY_TRAIL_PARTICLE_MAX_SPEED;
+		emitter.start_size = ENEMY_TRAIL_PARTICLE_START_SIZE;
+		emitter.end_size = ENEMY_TRAIL_PARTICLE_END_SIZE;
+		emitter.start_color = ENEMY_TRAIL_PARTICLE_COLOR_START;
+		emitter.end_color = ENEMY_TRAIL_PARTICLE_COLOR_END;
+		emitter.start_alpha = ENEMY_TRAIL_PARTICLE_START_ALPHA;
+		emitter.end_alpha = ENEMY_TRAIL_PARTICLE_END_ALPHA;
+		emitter.align_to_owner_angle = false;
+		emitter.align_to_owner_velocity = true;
+		emitter.base_direction = vec2(-1.f, 0.f);
+		emitter.direction_spread_deg = ENEMY_TRAIL_PARTICLE_SPREAD_DEG;
+		emitter.spawn_radius = ENEMY_TRAIL_PARTICLE_SPAWN_RADIUS;
+		emitter.drag = ENEMY_TRAIL_PARTICLE_DRAG;
 		emitter.radial_pull = 0.f;
 		emitter.swirl_strength = 0.f;
 		emitter.orbit_mode = false;

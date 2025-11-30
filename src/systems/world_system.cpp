@@ -177,7 +177,11 @@ GLFWwindow* WorldSystem::create_window() {
 	Mix_AllocateChannels(MAX_AUDIO_CHANNELS);
 
 	// Load audio using audio system
-	audio_system->load_music("background", audio_path("space_bgm.wav"));
+	audio_system->load_music("menu", audio_path("space_bgm.wav"));  // Menu music
+	audio_system->load_music("battle", audio_path("background_music.wav"));  // Normal battle music
+	// Use menu music for boss (more dramatic than battle music)
+	audio_system->load_music("boss", audio_path("boss.wav"));  // Boss battle - using menu music for now
+
 	
 	audio_system->load_sound("collision_damage", audio_path("collision_damage.wav"));
 	audio_system->load_sound("eat", audio_path("eat_sound.wav"));
@@ -202,12 +206,15 @@ GLFWwindow* WorldSystem::create_window() {
 void WorldSystem::init(RenderSystem* renderer_arg) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	audio_system->play_music();
+	audio_system->play_music("menu");
 	fprintf(stderr, "Loaded music\n");
 
 	// Initialize menu system
 	menu_system->init(renderer_arg);
+	menu_system->set_score_system(score_system);
 
+	// Set audio system for spawning system (for boss music)
+	spawning_system->set_audio_system(audio_system);
 	// Initialize tutorial system
 	tutorial_system->init(renderer_arg, hud_system);
 
@@ -223,7 +230,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Handle state transitions
 	static GameState previous_state = GameState::MAIN_MENU;
 	GameState current_state = menu_system->getCurrentState();
-	
+	// Add dynamic color tint to water shader ONLY in main menu and pause menu
+	static float menu_time = 0.f;
+	if (current_state == GameState::MAIN_MENU || current_state == GameState::PAUSED) {
+		// Only in actual menu screens
+		menu_time += elapsed_ms_since_last_update / 1000.f;
+		if (!registry.screenStates.components.empty()) {
+			ScreenState& screen = registry.screenStates.components[0];
+			// Create dramatic color cycle with larger range
+			// Keep the menu bright by biasing the tint towards lighter values
+			float r = 0.7f + 0.3f * sin(menu_time * 0.8f);   // 0.4 ~ 1.0
+			float g = 0.65f + 0.25f * sin(menu_time * 1.2f); // 0.4 ~ 0.9
+			float b = 0.8f + 0.2f * sin(menu_time * 0.6f);   // 0.6 ~ 1.0
+			screen.color_tint = { r, g, b };
+		}
+	}
+	// NOTE: Don't reset color_tint in game - let other systems (FREEZE, etc.) control it
+
 	if (current_state == GameState::IN_GAME && previous_state != GameState::IN_GAME) {
 		restart_game();
 	} else if (current_state == GameState::TUTORIAL_IN_PROGRESS && previous_state != GameState::TUTORIAL_IN_PROGRESS) {
@@ -387,6 +410,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Cleanup off-screen entities
 		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
+		cleanup_system->remove_slow_shells();
+
 		current_speed = attribute_system->update_spawn_rate(score_system);
 
 		// Spawn entities
@@ -405,6 +430,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				ScreenState& screen = registry.screenStates.components[0];
 				screen.darken_screen_factor = 0;
 			}
+
+			// Check and update high score
+			this->score_system->check_and_update_high_score();
+
+			// Switch back to menu music on game over
+			audio_system->switch_music("menu", 1500);  // 1.5 second fade to menu music
 
 			this->menu_system->switchToState(GameState::PAUSED);
 			this->menu_system->createGameOverMenu(this->score_system->get_score());
@@ -464,6 +495,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
+	// Switch to battle music
+	audio_system->switch_music("battle", 1000);
 	// Reset score
 	score_system->reset_score();
 
@@ -538,6 +571,8 @@ void WorldSystem::restart_game() {
 
 void WorldSystem::clear_gameplay_entities() {
 	// remove all entities 
+	// First, ensure menu entities are cleared to prevent menu backgrounds from interfering
+	menu_system->clearMenuEntities();
 	while (!registry.motions.entities.empty()) {
 	    registry.remove_all_components_of(registry.motions.entities.back());
 	}
@@ -623,6 +658,8 @@ void WorldSystem::update_gunpoint_powerups(float elapsed_ms) {
 void WorldSystem::exit_to_main_menu() {
 	if (!is_in_game())
 		return;
+	// Return to menu music when leaving gameplay
+	audio_system->switch_music("menu", 1000);
 	// Ensure the menu renders at full brightness (death fade can leave it dim)
 	if (!registry.screenStates.components.empty()) {
 		registry.screenStates.components[0].darken_screen_factor = 0.f;

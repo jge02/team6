@@ -37,6 +37,7 @@ public:
     
     // Create score ranking screen  
     void createScoreList();
+    void set_score_system(class ScoreSystem* score_system) { this->score_system_ptr = score_system; }
     
     // Switch between different game states
     void switchToState(GameState new_state);
@@ -49,6 +50,7 @@ public:
     
 private:
     RenderSystem* renderer;
+    class ScoreSystem* score_system_ptr;
     Entity menu_state_entity;
     std::vector<Entity> menu_entities;
     vec2 mouse_position;
