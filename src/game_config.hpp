@@ -621,7 +621,7 @@ namespace GameConfig {
         // Shell stats when in sniper mode
         const float SPREAD_ANGLE_DEG = 0.0f;
         const float SHELL_SPEED = 7500.f;
-        const float DAMAGE_BASE = 10.0f;
+        const float DAMAGE_BASE = 9.0f;
         const float FIRING_COOLDOWN_MS = 1000.f;
         const float PENETRATION = 999999.f;
         const vec2 SHELL_SIZE = vec2(20.f, 20.f);
