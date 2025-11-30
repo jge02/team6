@@ -387,6 +387,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Cleanup off-screen entities
 		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
+		cleanup_system->remove_slow_shells();
+
 		current_speed = attribute_system->update_spawn_rate(score_system);
 
 		// Spawn entities

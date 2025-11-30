@@ -343,6 +343,7 @@ namespace GameConfig {
     const vec2 SHELL_SIZE = vec2({ 15.f, 15.f });
     const float RICOCHET_PENETRATION_FACTOR = 0.9f; // Penetration deduction ratio after a ricochet
     const float RICOCHET_ANGLE_THRESHOLD_DEG = 45.f; // minimum incident angle to ricochet
+    const float SHELL_CLEANUP_SPEED = 100.f; // Shells slower than this speed are removed
     
     // Armor-Piercing (AP) Shell
     const float AP_PENETRATION = 5.0f;
