@@ -1346,6 +1346,16 @@ Entity createExplosion_2(RenderSystem* renderer, vec2 pos)
 	ss.cur = 0;
 	registry.spriteSheets.emplace(e, ss);
 
+	SubtextureUV uv;
+	uv.uvScale = { 1.f / ss.cols, 1.f / ss.rows };
+	int f = ss.cur;
+	int cx = f % ss.cols;
+	int cy = f / ss.cols;
+	int row_gl = (ss.rows - 1) - cy;
+	uv.uvOffset = { cx * uv.uvScale.x, row_gl * uv.uvScale.y };
+
+	registry.subtextureUVs.emplace(e, uv);
+
 	registry.destroyOnAnimEnd.emplace(e);
 
 	return e;
@@ -1386,6 +1396,16 @@ Entity createExplosion_3(RenderSystem* renderer, vec2 pos)
 	ss.pingpong = false;
 	ss.cur = 0;
 	registry.spriteSheets.emplace(e, ss);
+
+	SubtextureUV uv;
+	uv.uvScale = { 1.f / ss.cols, 1.f / ss.rows };
+	int f = ss.cur;
+	int cx = f % ss.cols;
+	int cy = f / ss.cols;
+	int row_gl = (ss.rows - 1) - cy;
+	uv.uvOffset = { cx * uv.uvScale.x, row_gl * uv.uvScale.y };
+
+	registry.subtextureUVs.emplace(e, uv);
 
 	registry.destroyOnAnimEnd.emplace(e);
 
