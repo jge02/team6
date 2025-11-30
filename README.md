@@ -3,6 +3,7 @@
 ### Team 06 - CPSC 427 Video Game Programming (Fall 2025)
 
 **Team Members**
+
 - Ryan Ge (78444452)
 - Zhuo Liu (24514457)
 - Egan Liu (33236720)
@@ -15,8 +16,6 @@
 
 *Space Defender* is a 2D side-scrolling survival shooter built in C++ and OpenGL.
 The player controls a fighter ship using keyboard and mouse to evade enemy cruisers and destroy them before being overrun.
-Enemies spawn periodically with curved or circular motion patterns and fire bullets with &plusmn;30&deg; dispersion.
-The game features smooth movement, collision feedback, audio cues, and layered parallax backgrounds.
 
 ---
 
@@ -25,13 +24,13 @@ The game features smooth movement, collision feedback, audio cues, and layered p
 | Action         | Control                         | Description                     |
 | :------------- | :------------------------------ | :------------------------------ |
 | Move           | **W / A / S / D**               | Move player ship                |
-| Drift          | **Hold Space + WASD**           | Enter drift mode with low drag  |
+| Drift          | **Hold Space + WASD**           | Enter drift mode with inertia |
 | Aim            | **Mouse**                       | Control gun direction           |
 | Shoot          | **Left Mouse Button (hold)**    | Fire continuously               |
 | Sniper Mode    | **Hold Right Mouse Button (HE only)** | Activate HE sniper aiming       |
 | Switch Ammo    | **Mouse Wheel / 1 / 2 / 3**     | Cycle through AP/HE/Bullet      |
 | Restart        | **R**                           | Restart game                    |
-| Exit Game      | **Esc**                         | Quit game                       |
+| Exit Game      | **Esc**                         | Back to Menu / Quit game                       |
 
 
 
@@ -50,12 +49,33 @@ The game features smooth movement, collision feedback, audio cues, and layered p
 
 ### 1. Playability (10+ minutes non-repetitive)
 
-#### Power-ups
-- **Gunpoint Upgrade** – Spawns two auxiliary gunpoints that mirror the current ammo, fire with the main gun, and expire after a timed duration (flicker warning before expiry).
-- **Freeze** – Triggers a battlefield freeze: enemy motion pauses, enemy shells are purged, and the palette/audio shift to a chilled theme.
+#### Power-Ups
 
-#### Drift System
-- Holding Space engages drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, swap to low drag, and spawn thruster trails. Release Space to exit.
+- **(New) Multi-Gunpoint Power-Up** – Spawns two auxiliary gunpoints that use the current ammo, fire with the main gunpoint, and expire after a timed duration (shell flicker warning before expiry).
+
+- **(New) Time-Freeze Power-Up**
+
+When the Player eat a freeze power-up:
+
+1. The screen changes to be in color shading of freezing ice blue, and the screen flashes white once with audio effect.
+2. Disable the timed auto-spawn of entities.
+3. Remove all Shells whose owner is not the Player.
+4. Disable all enemies' shooting.
+5. Disable all entities' movement, except the Player.
+6. Start a freeze timer, a temporary counting-down text label is displayed at the bottom-center of the screen (unit: seconds).
+7. For the last 2 seconds left of the timer: At 2,1 seconds left -> play count-down sound effect; At times-up -> play times-up sound effect.
+8. Disable most surrounding sprite animations and the background rolling.
+Note that the power-ups can still be picked up during the freeze.
+
+- **Healing Power-Up**
+
+New mechanism: +2 health, if the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.)
+
+- **Shield Power-Up**
+
+1. Shrink shield size.
+2. Shield durability bar color.
+
 
 #### HE Sniper Mode
 - With HE ammo selected, holding RMB drops spread to 0°, boosts shell speed/penetration, lengthens cooldown, and enables sniper FX. Releasing RMB exits immediately.
@@ -163,6 +183,12 @@ Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and p
 ---
 
 # **Creative Elements**
+
+### Basic Physics
+
+#### Spacebar Drifting
+
+- Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting.
 
 
 
