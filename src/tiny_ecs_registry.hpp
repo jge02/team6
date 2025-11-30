@@ -62,6 +62,7 @@ public:
 	ComponentContainer<ParticleEmitter> particleEmitters;
 	ComponentContainer<BlackHole> blackHoles;
 	ComponentContainer<SniperAimingMode> sniperAimingModes;
+	ComponentContainer<BossMainGun> bossMainGuns;
 
 
 	// constructor that adds all containers for looping over them
@@ -119,6 +120,7 @@ public:
 		registry_list.push_back(&particleEmitters);
 		registry_list.push_back(&blackHoles);
 		registry_list.push_back(&sniperAimingModes);
+		registry_list.push_back(&bossMainGuns);
 	}
 
 	void clear_all_components() {

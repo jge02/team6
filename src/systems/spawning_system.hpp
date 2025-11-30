@@ -42,6 +42,8 @@ private:
         float window_width, float window_height);
 
     void spawn_from_boss_generators(float elapsed_ms, RenderSystem* renderer, float current_speed);
+    void spawn_black_holes_for_boss3(float elapsed_ms, RenderSystem* renderer,
+        float current_speed, float window_width, float window_height);
 
     // Boss
     void spawn_boss(RenderSystem* renderer, float window_width);
@@ -60,6 +62,8 @@ private:
     float next_gunpoint_spawn;
     float next_helgedog_spawn;
     float powerup_global_cooldown;
+    float next_blackhole_spawn_ms = 0.f;
+
 
     // which boss?
     int boss_round;

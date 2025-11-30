@@ -410,6 +410,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Cleanup off-screen entities
 		cleanup_system->remove_offscreen_entities(window_width_px, window_height_px);
 
+		cleanup_system->remove_slow_shells();
+
 		current_speed = attribute_system->update_spawn_rate(score_system);
 
 		// Spawn entities
@@ -550,8 +552,6 @@ void WorldSystem::restart_game() {
 		registry.players.get(player).drift_emitter = drift_emitter;
 	}
 	
-	// Temporary: spawn a test black hole near the top-center to validate gameplay feel
-	//createBlackHole(renderer, { window_width_px * 0.5f, window_height_px * 0.35f }, GameConfig::BLACK_HOLE_DEFAULT_STRENGTH);
 
 	// restore player drag_coef
 	if (registry.motions.has(player)) {

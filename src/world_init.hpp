@@ -33,6 +33,10 @@ Entity createBoss(RenderSystem* renderer, vec2 pos);
 // the boss 2
 Entity createBoss2(RenderSystem* renderer, vec2 pos);
 
+// the boss 3
+Entity createBoss3(RenderSystem* renderer, vec2 pos);
+
+
 // AABB rectangle for debugging purposes
 void drawAABB(vec2 min_corner, vec2 max_corner, vec3 color);
 
