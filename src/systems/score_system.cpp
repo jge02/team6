@@ -1,6 +1,6 @@
+#include "../common.hpp"
 #include "score_system.hpp"
 #include "../ext/project_path.hpp"
-#include "../game_config.hpp"
 #include <sstream>
 #include <fstream>
 #include <iostream>

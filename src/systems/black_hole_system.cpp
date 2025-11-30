@@ -139,19 +139,29 @@ void BlackHoleSystem::update(float elapsed_ms)
 		hole_motion.angle += BLACK_HOLE_ROTATION_SPEED * dt;
 		const vec2 hole_pos = hole_motion.position;
 
-		for (Entity player : registry.players.entities) {
+		// Copy entity vectors to avoid iterator invalidation when apply_force removes entities
+		auto players_copy = registry.players.entities;
+		for (Entity player : players_copy) {
+			if (!registry.players.has(player))
+				continue;
 			if (registry.deathTimers.has(player))
 				continue;
 			apply_force(hole, hole_pos, player, dt);
 		}
 
-	for (Entity enemy : registry.enemies.entities) {
+		auto enemies_copy = registry.enemies.entities;
+		for (Entity enemy : enemies_copy) {
+			if (!registry.enemies.has(enemy))
+				continue;
 			if (registry.deathTimers.has(enemy))
 				continue;
 			apply_force(hole, hole_pos, enemy, dt);
 		}
 
-		for (Entity shell : registry.shells.entities) {
+		auto shells_copy = registry.shells.entities;
+		for (Entity shell : shells_copy) {
+			if (!registry.shells.has(shell))
+				continue;
 			if (registry.deathTimers.has(shell))
 				continue;
 			apply_force(hole, hole_pos, shell, dt);
