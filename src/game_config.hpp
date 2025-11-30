@@ -102,7 +102,7 @@ namespace GameConfig {
     const float BLACK_HOLE_DEFAULT_STRENGTH = 3e7f;
     const float BLACK_HOLE_MIN_DISTANCE = 80.f;
     const float BLACK_HOLE_MAX_ACCELERATION = 4200.f;
-    const float BLACK_HOLE_DAMAGE_RADIUS = 90.f;
+    const float BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_RADIUS * 0.15f;
     const float BLACK_HOLE_PLAYER_FORCE_SCALE = 1.0f;
     const float BLACK_HOLE_ENEMY_FORCE_SCALE = 1.6f;
     const float BLACK_HOLE_SHELL_FORCE_SCALE = 0.1f;
@@ -120,6 +120,7 @@ namespace GameConfig {
     const float BLACK_HOLE_COLLAPSE_SHELL_SPEED = 900.f;
     const float BLACK_HOLE_COLLAPSE_CLEANUP_RADIUS_FACTOR = 0.3f;
     const float BLACK_HOLE_COLLAPSE_CLEANUP_MIN_RADIUS = 12.f;
+    const float BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS = BLACK_HOLE_RADIUS * (260.f / 600.f);
 
     const float SNIPER_FLASH_PARTICLE_RATE = 240.f;
     const float SNIPER_FLASH_PARTICLE_MIN_LIFE_MS = 90.f;
@@ -269,13 +270,14 @@ namespace GameConfig {
     const int   BOSS_3_MAX_ACTIVE_BLACK_HOLES = 6;      
     const int   BOSS_3_BLACK_HOLES_PER_SPAWN = 3;
     const float BOSS_3_BLACK_HOLE_DURATION_MS = 6000.f;
-    const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * 0.6f;
+    const float BOSS_3_BLACK_HOLE_RADIUS_SCALE = 0.6f;
+    const float BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE = BLACK_HOLE_RADIUS * BOSS_3_BLACK_HOLE_RADIUS_SCALE;
     const float BOSS_3_BLACK_HOLE_VISUAL_RADIUS = BLACK_HOLE_RADIUS * 0.5f;
     const float BOSS_3_BLACK_HOLE_DAMAGE_RADIUS = BLACK_HOLE_DAMAGE_RADIUS * 0.7f;
     const float BOSS_3_BLACK_HOLE_MIN_DISTANCE = BOSS_3_BLACK_HOLE_RADIUS_OVERRIDE * 1.5f;
     const float BOSS_3_BLACK_HOLE_PARTICLE_SCALE = 0.4f;
-    const float BOSS_3_BLACK_HOLE_SCALE_MIN = 0.5f;
-    const float BOSS_3_BLACK_HOLE_SCALE_MAX = 1.5f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MIN = 0.8f;
+    const float BOSS_3_BLACK_HOLE_SCALE_MAX = 1.3f;
 
 	// --- Helldog Config ---
     const int HELLDOG_MAX_HEALTH = 2;

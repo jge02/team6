@@ -91,7 +91,7 @@ void ParticleSystem::applyPreset(ParticleEmitter& emitter, ParticleEmitterPreset
 		emitter.align_to_owner_velocity = false;
 		emitter.base_direction = vec2(0.f, -1.f);
 		emitter.direction_spread_deg = 8.f;
-		emitter.spawn_radius = 260.f;
+		emitter.spawn_radius = BLACK_HOLE_PARTICLE_BASE_SPAWN_RADIUS;
 		emitter.drag = 0.05f;
 		emitter.radial_pull = BLACK_HOLE_PARTICLE_PULL;
 		emitter.swirl_strength = BLACK_HOLE_PARTICLE_SWIRL;

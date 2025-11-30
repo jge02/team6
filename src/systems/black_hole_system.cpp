@@ -124,7 +124,13 @@ void BlackHoleSystem::update(float elapsed_ms)
 		}
 
 		float visual_radius = std::max(std::abs(hole_motion.scale.x), std::abs(hole_motion.scale.y));
-		hole.radius = visual_radius;
+		float visual_factor = (hole.visual_radius_factor > 0.f) ? hole.visual_radius_factor : 1.f;
+		hole.radius = visual_radius / visual_factor;
+		hole.damage_radius = hole.radius * hole.damage_radius_factor;
+		if (hole.particle_emitter != Entity() && registry.particleEmitters.has(hole.particle_emitter)) {
+			ParticleEmitter& emitter = registry.particleEmitters.get(hole.particle_emitter);
+			emitter.spawn_radius = hole.radius * hole.particle_spawn_radius_factor;
+		}
 
 		hole.base_scale = collapse_base;
 		hole_motion.angle += BLACK_HOLE_ROTATION_SPEED * dt;
