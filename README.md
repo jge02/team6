@@ -69,23 +69,43 @@ Note that the power-ups can still be picked up during the freeze.
 
 - **Healing Power-Up**
 
-New mechanism: +2 health, if the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.)
+New mechanic: +2 health, if the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.)
 
 - **Shield Power-Up**
 
 1. Shrink shield size.
 2. Shield durability bar color.
 
+#### HE Sniper Aiming Mode
 
-#### HE Sniper Mode
-- With HE ammo selected, holding RMB drops spread to 0°, boosts shell speed/penetration, lengthens cooldown, and enables sniper FX. Releasing RMB exits immediately.
+When HE shell type is selected:
+Holding right mouse button enables the sniper aiming mode.
+
+Sniper aiming mode:
+
+1. Show red raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box).
+2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).
+3. Super shell speed when shoot during this aiming mode.
+4. High shell damage: floor(base_dmg * rand[1, 1.25]).
+5. Long firing cooldown time = 1s.
+6. Extreme high shell penetration. (penetrate anything, no block or ricochet)
+7. Larger shell size.
+8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit.
+
 
 #### Particle System Upgrades
 - New emitter presets for black holes, enemy shells, drift thrusters, and sniper shells, each tied directly to gameplay states for immediate feedback.
 
-#### Two New Bosses
-- **Spawner Boss** – Periodically launches minions; destroying modules reduces its spawn rate.
-- **Black Hole Boss** – Plants persistent black holes that reshape the arena; each collapse clears shells and forces repositioning.
+#### Bosses
+
+- **(New) Spawner Boss** – Periodically launches minions; destroying modules reduces its spawn rate.
+- **(New) Black Hole Boss** – Plants persistent black holes that reshape the arena; each collapse clears shells and forces repositioning.
+
+Boss-related changes:
+
+1. Now the invincible mode also applies invincibility on the Player when colliding with the Boss.
+2. Player on collide with Boss -> the Player take 2 points of damage.
+3. Boss Modules rendering layer overlapping not jittering each other. (And also have the opacity pulsing to show the destroyable modules as expected)
 
 #### Black Hole Mechanic
 - **Attraction Formula:** `a = (S / d²) × K × C`, where `S` is strength, `d` distance to center, `K` the target multiplier (player < enemy < shell), and `C` spikes during collapse. Direction always points inward.
@@ -190,7 +210,9 @@ Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and p
 
 - Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting.
 
+M4 Notes:
 
+- Shells with extremely slow speed is going to be cleaned up.
 
 ---
 
