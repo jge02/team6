@@ -1,11 +1,12 @@
 #include "menu_system.hpp"
 #include "render_system.hpp"
 #include "score_system.hpp"
+#include "world_system.hpp"
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
-MenuSystem::MenuSystem() : renderer(nullptr), score_system_ptr(nullptr), menu_state_entity(Entity()) {
+MenuSystem::MenuSystem() : renderer(nullptr), score_system_ptr(nullptr), world_system_ptr(nullptr), menu_state_entity(Entity()) {
     mouse_position = {0, 0};
 }
 
@@ -392,9 +393,11 @@ void MenuSystem::handleButtonClick(MenuButton button_id) {
             switchToState(GameState::SCORE_LIST);
             break;
         case MenuButton::QUIT_GAME:
-            // This should trigger game exit - will need to communicate with world system
+            // Request clean exit through world system to ensure proper resource cleanup
             std::cout << "Quit game requested" << std::endl;
-            exit(0); // Simple exit for now
+            if (world_system_ptr) {
+                world_system_ptr->request_quit();
+            }
             break;
         case MenuButton::BACK_TO_MENU:
             switchToState(GameState::MAIN_MENU);

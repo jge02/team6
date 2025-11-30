@@ -60,6 +60,9 @@ public:
 	// Should the game be over ?
 	bool is_over()const;
 
+	// Request game exit (sets flag for main loop to exit)
+	void request_quit();
+
 	// Get the current time scale (for slow motion effect)
 	float get_time_scale() const;
 
@@ -132,6 +135,7 @@ private:
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
 
 	float freeze_timer = 0.f;
+	bool quit_requested = false;  // Flag to signal clean exit from main game loop
 
     void switch_to_advanced_mode();
     void switch_to_basic_mode();
