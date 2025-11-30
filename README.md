@@ -24,14 +24,150 @@ The game features smooth movement, collision feedback, audio cues, and layered p
 
 | Action         | Control                         | Description                     |
 | :------------- | :------------------------------ | :------------------------------ |
-| Move           | **W / A / S / D**  | Move player ship                |
+| Move           | **W / A / S / D**               | Move player ship                |
+| Drift          | **Hold Space + WASD**           | Enter drift mode with low drag  |
 | Aim            | **Mouse**                       | Control gun direction           |
 | Shoot          | **Left Mouse Button (hold)**    | Fire continuously               |
-| Restart        | **R**                           | Restart Game             |
+| Sniper Mode    | **Hold Right Mouse Button (HE only)** | Activate HE sniper aiming       |
+| Switch Ammo    | **Mouse Wheel / 1 / 2 / 3**     | Cycle through AP/HE/Bullet      |
+| Restart        | **R**                           | Restart game                    |
 | Exit Game      | **Esc**                         | Quit game                       |
 
 
+
+
 ---
+
+# **Milestone 4**
+
+## Screenshots (Showcase)
+
+*(Add screenshots here.)*
+
+---
+
+## Required Elements (Milestone 4)
+
+### 1. Playability (10+ minutes non-repetitive)
+
+#### Power-ups
+- **Gunpoint Upgrade** – Spawns two auxiliary gunpoints that mirror the current ammo, fire with the main gun, and expire after a timed duration (flicker warning before expiry).
+- **Freeze** – Triggers a battlefield freeze: enemy motion pauses, enemy shells are purged, and the palette/audio shift to a chilled theme.
+
+#### Drift System
+- Holding Space engages drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, swap to low drag, and spawn thruster trails. Release Space to exit.
+
+#### HE Sniper Mode
+- With HE ammo selected, holding RMB drops spread to 0°, boosts shell speed/penetration, lengthens cooldown, and enables sniper FX. Releasing RMB exits immediately.
+
+#### Particle System Upgrades
+- New emitter presets for black holes, enemy shells, drift thrusters, and sniper shells, each tied directly to gameplay states for immediate feedback.
+
+#### Two New Bosses
+- **Spawner Boss** – Periodically launches minions; destroying modules reduces its spawn rate.
+- **Black Hole Boss** – Plants persistent black holes that reshape the arena; each collapse clears shells and forces repositioning.
+
+#### Black Hole Mechanic
+- **Attraction Formula:** `a = (S / d²) × K × C`, where `S` is strength, `d` distance to center, `K` the target multiplier (player < enemy < shell), and `C` spikes during collapse. Direction always points inward.
+- **Players / Enemies:** After applying acceleration we damp radial velocity (`v -= dir × (dot(v, dir) × damping)`) so they slide straight toward the core; entering the damage radius applies steady ticks.
+- **Shells:** Within ~0.8R we blend velocity toward the center (`v = normalize(v × (1-τ) + dir × τ) × clamp(|v|, speed_cap)`). During collapse we swap to `v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED`, instantly spiraling shells inward.
+- **Collapse Phase:** Visual radius shrinks while `C` spikes, sweeping nearby shells into the core.
+- **Damage Logic:** Crossing the inner radius deletes shells; living targets take continuous damage.
+
+#### Menu Update
+- Main menu now uses an background and  colors change so it feels alive rather than static text.
+
+#### Audio Update
+- Separate BGM tracks for menu, gameplay, and boss battles swap automatically with game state.
+
+#### Tutorial Update
+- Tutorial covers movement, shooting, ammo swapping, ricochet, armor, drift, and sniper mode with guided instructions and checkpoints so newcomers need no outside help.
+
+
+### 2. Stability
+
+
+* All prior M3 features are complete
+* All known P0–P2 bugs fixed
+* Resolution & aspect ratio consistent across devices
+* No crashes during tab-out, minimize, resize
+
+
+
+---
+
+### 3. User Experience (Tutorial)
+
+#### **Tutorial Flow**
+
+The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → bullet mode → ricochet → armor penetration.
+Each step resets the arena, spawns the needed targets, and locks progression until the goal is met.
+
+---
+
+#### **Zero External Instructions**
+
+Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).
+The sniper and drift steps even require holding the correct input to advance, proving the mechanic is learnable with no outside guide.
+
+---
+
+#### **Navigation**
+All tutorial instructions and HUD cues live on screen, eliminating guesswork.
+
+---
+#### **Feedback Loops**
+Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions.
+---
+
+### 4. Robustness
+
+#### **Memory Management**
+
+**Cleanup system:**
+cleanup_system iterates every component pool each frame, removing destroyOnAnimEnd, dead shells, expired power-ups, and orphaned attachments. Tutorial resets now copy shell IDs before removal, preventing iterator corruption.
+
+**No leaks:**
+Every entity creation path has a mirrored remove_all_components_of call (tutorial transitions, menu state changes, boss deaths). Particle emitters and audio sources are destroyed when the owning entity despawns, so long sessions (hour-long soak tests) show stable memory usage.
+
+---
+
+#### **User Input**
+
+Validated that tabbing out, minimizing/restoring the window, and losing mouse focus pause input cleanly and resume without crash.
+Pressing unused/invalid keys is ignored; only the mapped controls are consumed, so random key mashing causes no errors.
+Window events (close, ESC to exit) route through our shutdown path; runtime resizing remains unsupported, but unsupported events are safely ignored.
+After repeated tab-out/minimize cycles there were no crashes or input glitches, confirming all high-risk user input scenarios are handled safely.
+
+---
+
+
+#### **Realtime Performance**
+
+**FPS stability:**
+With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.
+
+**Stress testing:**
+Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops; performance remained stable with no hitches.
+
+---
+
+### 5. Reporting Requirements
+
+#### **README Updated (this document)**
+
+#### **Bug List Updated**
+
+#### **Test Plan Updated**
+
+---
+
+# **Creative Elements**
+
+
+
+---
+
 
 
 # **Milestone 3 – Advanced Game Release**
