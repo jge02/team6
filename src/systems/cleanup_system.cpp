@@ -53,8 +53,11 @@ bool CleanupSystem::process_death_timers(float elapsed_ms, AudioSystem *audio_sy
     ScreenState &screen = registry.screenStates.components[0];
 
     float min_counter_ms = PLAYER_DEATH_TIMER_MS;
-    for (Entity entity : registry.deathTimers.entities)
+    for (int i = (int)registry.deathTimers.entities.size() - 1; i >= 0; --i)
     {
+        Entity entity = registry.deathTimers.entities[i];
+        if (!registry.deathTimers.has(entity))
+            continue;
 
         DeathTimer &counter = registry.deathTimers.get(entity);
         counter.counter_ms -= elapsed_ms;
@@ -107,7 +110,10 @@ void CleanupSystem::update_lightup_effects(float elapsed_ms)
     }
 }
 void CleanupSystem::update_invincible(float elapsed_ms) {
-    for (Entity entity : registry.invincibles.entities) {
+    for (int i = (int)registry.invincibles.entities.size() - 1; i >= 0; --i) {
+        Entity entity = registry.invincibles.entities[i];
+        if (!registry.invincibles.has(entity))
+            continue;
         Invincible& inv = registry.invincibles.get(entity);
         if (!inv.enabled)
             continue;
@@ -129,7 +135,10 @@ void CleanupSystem::update_invincible(float elapsed_ms) {
 }
 
 void CleanupSystem::update_hit_flashes(float elapsed_ms) {
-    for (Entity e : registry.hitFlashes.entities) {
+    for (int i = (int)registry.hitFlashes.entities.size() - 1; i >= 0; --i) {
+        Entity e = registry.hitFlashes.entities[i];
+        if (!registry.hitFlashes.has(e))
+            continue;
         HitFlash& hf = registry.hitFlashes.get(e);
         hf.timer_ms += elapsed_ms;
         if (hf.timer_ms >= hf.duration_ms) {

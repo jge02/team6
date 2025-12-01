@@ -67,7 +67,6 @@ WorldSystem::WorldSystem() {
 	health_bar_system = new HealthBarSystem(); 
 	particle_system = new ParticleSystem();
 	black_hole_system = new BlackHoleSystem();
-	black_hole_system->set_dependencies(damage_system, audio_system, score_system);
 
 	damage_system->set_tutorial_system(tutorial_system);
 	shooting_system->set_tutorial_system(tutorial_system);
@@ -142,7 +141,7 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwWindowHint(GLFW_RESIZABLE, 0);
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(window_width_px, window_height_px, "Player Game Assignment", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, GameConfig::WINDOW_TITLE, nullptr, nullptr);
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -201,6 +200,8 @@ GLFWwindow* WorldSystem::create_window() {
 	audio_system->load_sound("times_up", audio_path("times_up.wav"));
 	
 	score_system = new ScoreSystem(window);
+
+	black_hole_system->set_dependencies(damage_system, audio_system, score_system);
 
 	return window;
 }

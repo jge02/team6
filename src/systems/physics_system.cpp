@@ -578,6 +578,13 @@ void PhysicsSystem::step(float elapsed_ms)
 				}
 			}
 
+			// Skip shell collisions during freeze mode
+			if (!ignore_collision && debugging.in_freeze_mode) {
+				if (registry.shells.has(entity_i) || registry.shells.has(entity_j)) {
+					ignore_collision = true;
+				}
+			}
+
 			if (ignore_collision) continue;
 			
 			Motion& motion_j = registry.motions.get(entity_j);

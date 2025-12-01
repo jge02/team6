@@ -1,7 +1,8 @@
 #pragma once
 
-#include <GLFW/glfw3.h>
 #include <string>
+
+struct GLFWwindow;
 
 // System responsible for score tracking and UI updates
 class ScoreSystem {
@@ -23,6 +24,7 @@ public:
     void save_high_score();
     
     void update_window_title();
+    void reset_window_title();
     
 private:
     GLFWwindow* window;

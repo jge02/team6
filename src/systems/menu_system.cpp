@@ -101,7 +101,7 @@ void MenuSystem::createMainMenu() {
     Entity tutorial_button = createButton("TUTORIAL", {window_width_px / 2.0f, button_y + button_spacing}, MenuButton::TUTORIAL);
     menu_entities.push_back(tutorial_button);
     
-    Entity score_button = createButton("SCORE RANKING", {window_width_px / 2.0f, button_y + 2 * button_spacing}, MenuButton::SCORE_LIST);
+    Entity score_button = createButton("BEST RECORD", {window_width_px / 2.0f, button_y + 2 * button_spacing}, MenuButton::SCORE_LIST);
     menu_entities.push_back(score_button);
     
     Entity quit_button = createButton("QUIT GAME", {window_width_px / 2.0f, button_y + 3 * button_spacing}, MenuButton::QUIT_GAME);
@@ -212,11 +212,11 @@ void MenuSystem::createScoreList() {
         Entity encouragement = createText("No high score yet! Start playing to set a record!", 
                                          {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
         menu_entities.push_back(encouragement);
-    } else if (high_score < 10) {
+    } else if (high_score < 100) {
         Entity encouragement = createText("Good start! Keep practicing to improve your score!", 
                                          {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
         menu_entities.push_back(encouragement);
-    } else if (high_score < 50) {
+    } else if (high_score < 200) {
         Entity encouragement = createText("Nice! You're getting better! Aim higher!", 
                                          {window_width_px / 2.0f, score_y}, 1.0f, {0.8f, 0.8f, 0.8f}, true);
         menu_entities.push_back(encouragement);
@@ -254,6 +254,10 @@ void MenuSystem::switchToState(GameState new_state) {
     switch (new_state) {
         case GameState::MAIN_MENU:
             createMainMenu();
+            // Restore window title
+            if (score_system_ptr != nullptr) {
+                score_system_ptr->reset_window_title();
+            }
             break;
         case GameState::TUTORIAL:
             createTutorial();

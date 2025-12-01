@@ -13,8 +13,9 @@ enum class ShellType {
 
 namespace GameConfig {
     // ========== Window Config ==========
-    const int WINDOW_WIDTH_PX = 1920;
-    const int WINDOW_HEIGHT_PX = 1080;
+    constexpr int WINDOW_WIDTH_PX = 1920;
+    constexpr int WINDOW_HEIGHT_PX = 1080;
+    constexpr const char* WINDOW_TITLE = "Space Defender";
     
     // ========== Render Layer Config ==========
     const int LAYER_BACKGROUND = -100;
