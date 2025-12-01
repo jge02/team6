@@ -43,6 +43,29 @@ The player controls a fighter ship using keyboard and mouse to evade enemy cruis
 
 *(Add screenshots here.)*
 
+### **Screenshot 1: Spawner Boss**
+![M4 Screenshot](doc/screenshots/boss_2.png)
+
+*This is the spawner boss.  
+It carries 2 weapon modules and one spawner each with its own health bar.  
+
+
+### **Screenshot 2: Spawner Boss**
+![M4 Screenshot](doc/screenshots/boss_2_1.png)
+
+*The boss’s spawner spawns 5 helldogs every 2 seconds.
+
+### **Screenshot 3: Black Hole Boss**
+![M4 Screenshot](doc/screenshots/boss_3.png)
+
+*This is the black hole boss.  
+It carries 4 weapon modules and has the ability to generate black hole in the enviroment.  
+
+### **Screenshot 3: Black Hole Boss**
+![M4 Screenshot](doc/screenshots/boss_3_1_.png)
+
+*The black hole boss create blackholes on the battlefield (random spawn time, position, size)
+
 ---
 
 ## Required Elements (Milestone 4)
