@@ -96,14 +96,14 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 | | (New) Time-Freeze Power-Up | When the Player eat a freeze power-up:<br>1. The screen changes to be in color shading of freezing ice blue, and the screen flashes white once with audio effect.<br>2. Disable the timed auto-spawn of entities.<br>3. Remove all Shells whose owner is not the Player.<br>4. Disable all enemies' shooting.<br>5. Disable all entities' movement, except the Player.<br>6. Start a freeze timer, a temporary counting-down text label is displayed at the bottom-center of the screen (unit: seconds).<br>7. For the last 2 seconds left of the timer: At 2,1 seconds left -> play count-down sound effect; At times-up -> play times-up sound effect.<br>8. Disable most surrounding sprite animations and the background rolling.<br>Note that the power-ups can still be picked up during the freeze. |
 | | Healing Power-Up | New mechanic: +2 health. If the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.) |
 | | Shield Power-Up | 1. Shrink shield size.<br>2. Shield durability bar color. |
-| | **HE Sniper Aiming Mode** | When HE shell type is selected:<br>Holding right mouse button enables the sniper aiming mode. |
-| | Sniper Mode Features | 1. Show blue raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box). When the sniper HE is loading, the raycast is red.<br>2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).<br>3. Super shell speed when shoot during this aiming mode.<br>4. High shell damage: floor(base_dmg * rand[1, 1.25]).<br>5. Long firing cooldown time = 1s.<br>6. Extreme high shell penetration. (penetrate anything, no block or ricochet)<br>7. Larger shell size.<br>8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit. |
-| | **Particle System** | New emitter presets for black holes, enemy shells, drift thrusters,damage effect, and sniper shells, each tied directly to gameplay states for immediate feedback. |
+| | **(New) HE Sniper Aiming Mode** | When HE shell type is selected:<br>Holding right mouse button enables the sniper aiming mode. |
+| | (New) Sniper Mode Features | 1. Show blue raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box). When the sniper HE is loading, the raycast is red.<br>2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).<br>3. Super shell speed when shoot during this aiming mode.<br>4. High shell damage: floor(base_dmg * rand[1, 1.25]).<br>5. Long firing cooldown time = 1s.<br>6. Extreme high shell penetration. (penetrate anything, no block or ricochet)<br>7. Larger shell size.<br>8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit. |
+| | **(New) Particle System** | New emitter presets for black holes, enemy shells, drift thrusters, damage effect, and sniper shells, each tied directly to gameplay states for immediate feedback. |
 | | **Bosses** | |
-| | (New) Spawner Boss | This boss is a heeldog mothership equipped with a heeldog incubator (disc-shaped) that spawns 5 heeldogs every 2 seconds, and has two boss modules that can fire bullets to attack the player. |
-| | (New) Black Hole Boss | This boss can create multiple black holes on the screen. The black holes influence both the player and bullets, restricting player movement and preventing bullets from hitting the boss as intended.The boss itself is also equipped with four boss modules that can fire bullets to attack the player. |
+| | (New) Spawner Boss | This boss is a helldog mothership equipped with a helldog incubator (disc-shaped) that spawns 5 helldogs every 2 seconds, and has two boss turrets that can fire shells to attack the player. |
+| | (New) Black Hole Boss | This boss can create multiple black holes on the screen. The black holes influence both the player and bullets, try to restrict player movement and preventing shells from hitting the boss. The boss itself is also equipped with four boss turrets that can fire shells to attack the player. |
 | | Boss Changes | 1. Now the invincible mode also applies invincibility on the Player when colliding with the Boss.<br>2. Player on collide with Boss -> the Player take 2 points of damage.<br>3. Boss Modules rendering layer overlapping not jittering each other. (And also have the opacity pulsing to show the destroyable modules as expected) |
-| | **Black Hole Mechanic** | |
+| | **(New) Black Hole Mechanic** | |
 | | Attraction Formula | a = (S / d²) × K × C, where S is strength, d distance to center, K the target multiplier (player < enemy < shell), and C spikes during collapse. Direction always points inward. |
 | | Players / Enemies | After applying acceleration we damp radial velocity (v -= dir × (dot(v, dir) × damping)) so they slide straight toward the core; entering the damage radius applies damage. |
 | | Shells | Within ~0.8R we blend velocity toward the center (v = normalize(v × (1-τ) + dir × τ) × clamp(\|v\|, speed_cap)). During collapse we swap to v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED, instantly spiraling shells inward. |
@@ -116,13 +116,12 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 | | **Bug Fixes** | All known P0–P2 bugs are fixed |
 | | **Consistency** | Resolution & aspect ratio are consistent across devices |
 | | **Crash Prevention** | No crashes during tab-out, minimize, resize |
-| **3. User Experience** | **Tutorial Flow** | The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → bullet mode → ricochet → armor penetration.<br>Each step resets the arena, spawns the needed targets, and locks progression until the goal is met. |
-| | **Zero External Instructions** | Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).<br>The sniper and drift steps even require holding the correct input to advance, proving the mechanic is learnable with no outside guide. |
+| **3. User Experience** | **Tutorial Flow** | The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → Bullet practice → ricochet → heavy armor penetration.<br>Each step resets the arena, spawns the needed targets, and locks progression until the goal is met. |
+| | **Zero External Instructions** | Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).<br>The steps require the correct behaviour to advance, proving the mechanic is learnable with no outside guide. |
 | | **Navigation** | All tutorial instructions and HUD cues live on screen, eliminating guesswork. |
-| | **Feedback Loops** | Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions.|
 | **4. Robustness** | **Memory Management** | **Cleanup system:** cleanup_system iterates every component pool each frame, removing destroyOnAnimEnd, dead shells, expired power-ups, and orphaned attachments. Tutorial resets now copy shell IDs before removal, preventing iterator corruption.<br>**No leaks:** Every entity creation path has a mirrored remove_all_components_of call (tutorial transitions, menu state changes, boss deaths). Particle emitters and audio sources are destroyed when the owning entity despawns, so long sessions (hour-long soak tests) show stable memory usage. |
 | | **User Input** | Validated that tabbing out, minimizing/restoring the window, and losing mouse focus pause input cleanly and resume without crash.<br>Pressing unused/invalid keys is ignored; only the mapped controls are consumed, so random key mashing causes no errors.<br>Window events (close, ESC to exit) route through our shutdown path; runtime resizing remains unsupported, but unsupported events are safely ignored.<br>After repeated tab-out/minimize cycles there were no crashes or input glitches, confirming all high-risk user input scenarios are handled safely. |
-| | **Realtime Performance** | **FPS stability:** With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.<br>**Stress testing:** During the multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops, performance remained stable with no hitches.|
+| | **Realtime Performance** | **FPS stability:** Stable frames; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.<br>**Stress testing:** During the multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops, performance remained stable with no hitches.|
 | **5. Reporting** | **Documentation** | README Updated (this document)<br>Bug List Updated<br>Test Plan Updated |
 
 
@@ -131,7 +130,7 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 | Category | Element | Description |
 |----------|---------|-------------|
 | **[8] Basic Physics** | **Spacebar Drifting & Black Hole Attraction & Ricochet & Warship Collision** | Holding Space enables drift mode. Instead of instantly setting velocity, it applies continuous acceleration toward the active WASD vector, lowers drag coef, and thruster emits particles. Release Space to disable drifting. Black hole gravity uses the same acceleration idea: a target is pulled inward with `a = (S / d²) × K × C`, so the closer it is, the stronger the pull. Gravity: Blackhole attraction. Friction: Drifting drag. Elastic collision: Ricochet. Inelastic collision: Warship Collisions. |
-| **[5] Particle Systems** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, sparks, tracer lines). |
+| **[5] Particle Systems** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (blackhole swirls, enemy shell tracer, engine flames, damage sparks, sniper shell tracer). |
 
 ### M4 Notes:
 
@@ -141,15 +140,16 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 
 1. Bullet or AP (2nd choice) is effective to kill Hell dog swarm.
 2. AP or Bullet is effective to kill Cruisers.
-3. Try to hit enemy armor at a more perpendicular angle.
-4. Boss & Boss Module Armor is thick, so AP is more effective than Bullet and HE.
+3. Try to hit enemy armor at a more perpendicular angle to increase the chance to penetrate and damage the enemy.
+4. Boss & Boss Module Armor is thick, so HE Sniper mode or AP is more effective than Bullet and HE basic mode.
 5. Player can rotate the plane to try to ricochet enemy's Shell (facing the incoming Shells, if the Shell hit the wing at a big incident angle (> 45 degs), it can ricochet off, thus avoid the damage).
 6. Try combinations of Power-Ups & Shell Types & Sniper Aiming Mode. (e.g., multi-gunpoint power-up + sniper mode shot)
 7. You can hold the left mouse button to shoot continously.
 8. When battle against the blackhole Boss, escape from the blackholes and take advantage of the interaction of the blackhole bend shell's moving direction to curvely hit the Boss. If you feel hard to hit the moving Boss turret, try HE sniper shot.
 9. Before encounter the blackhole Boss, try to accumulate your HP & max HP, you will need them.
-10. Try tutorial first before starting game.
-11. When battle against the spawner Boss, try to survive and clean the spawned Helldogs, wait for the time freeze power-up to come.
+10. Try tutorial first before starting the game.
+11. When battle against the spawner Boss, try to survive and clean the spawned Helldogs first, and wait for the time-freeze power-up / multi-gunpoint power-up to come.
+12. If you are trapped by a blackhole, spiraling out is the key.
 
 ---
 
