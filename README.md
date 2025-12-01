@@ -68,19 +68,22 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 
 ## **Screenshot 4: freeze power up**
 
-![M3 Screenshot](doc/screenshots/m4_freeze.png)
-![M3 Screenshot](doc/screenshots/m4_freeze_1.png)
+![M4 Screenshot](doc/screenshots/m4_freeze.png)
+![M4 Screenshot](doc/screenshots/m4_freeze_1.png)
 *Activating Freeze locks enemy motion,  and shifts the scene into a cold palette.*
 
 ## **Screenshot 5: Sniper**
-![M3 Screenshot](doc/screenshots/m4_sniper.png)
+![M4 Screenshot](doc/screenshots/m4_sniper.png)
 *Holding RMB with HE ammo enters sniper mode: precise shooting, super high shell velocity, and an aiming line.*
 
 ## **Screenshot 6: particle**
-![M3 Screenshot](doc/screenshots/m4_particle_1.png)
-![M3 Screenshot](doc/screenshots/m4_particle_2.png)
-![M3 Screenshot](doc/screenshots/m4_particle_3.png)
+![M4 Screenshot](doc/screenshots/m4_particle_1.png)
+![M4 Screenshot](doc/screenshots/m4_particle_2.png)
+![M4 Screenshot](doc/screenshots/m4_particle_3.png)
 *Contextual emitters (black hole swirls, drift thrusters, enemy shell's trail, enemy hit effect) trigger automatically to reinforce each mechanic with clear visuals.*
+
+## **Screenshot 7: Multi-Gunpoint power up**
+![M4 Screenshot](doc/screenshots/m4_multi-gunpoint.png)
 
 ---
 
