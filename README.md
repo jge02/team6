@@ -80,14 +80,12 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 ![M4 Screenshot](doc/screenshots/m4_particle_1.png)
 ![M4 Screenshot](doc/screenshots/m4_particle_2.png)
 ![M4 Screenshot](doc/screenshots/m4_particle_3.png)
-*Contextual emitters (black hole swirls, drift thrusters, enemy shell's trail, enemy hit effect) trigger automatically to reinforce each mechanic with clear visuals.*
+*Contextual emitters (black hole swirls, drift thrusters, enemy shell's trail, enemy hit effect, and sniper shell tracers) are triggerred automatically to reinforce each mechanic with clear visuals.*
 
 ## **Screenshot 7: Multi-Gunpoint power up**
 ![M4 Screenshot](doc/screenshots/m4_multi-gunpoint.png)
 
----
 
-## Required Elements (Milestone 4)
 
 # Milestone 4 - Required Elements
 
