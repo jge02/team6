@@ -112,16 +112,16 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 | | **Audio Update** | Separate BGM tracks for menu, gameplay, and boss battles swap automatically with game state. |
 | | **Tutorial Update** | Tutorial covers movement, shooting, ammo swapping, ricochet, armor, drift, and sniper mode with guided instructions and checkpoints so newcomers need no outside help. |
 | **2. Stability** | **Completion** | All prior M3 features are complete |
-| | **Bug Fixes** | All known P0–P2 bugs fixed |
-| | **Consistency** | Resolution & aspect ratio consistent across devices |
+| | **Bug Fixes** | All known P0–P2 bugs are fixed |
+| | **Consistency** | Resolution & aspect ratio are consistent across devices |
 | | **Crash Prevention** | No crashes during tab-out, minimize, resize |
 | **3. User Experience** | **Tutorial Flow** | The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → bullet mode → ricochet → armor penetration.<br>Each step resets the arena, spawns the needed targets, and locks progression until the goal is met. |
 | | **Zero External Instructions** | Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).<br>The sniper and drift steps even require holding the correct input to advance, proving the mechanic is learnable with no outside guide. |
 | | **Navigation** | All tutorial instructions and HUD cues live on screen, eliminating guesswork. |
-| | **Feedback Loops** | Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions. |
+| | **Feedback Loops** | Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions.|
 | **4. Robustness** | **Memory Management** | **Cleanup system:** cleanup_system iterates every component pool each frame, removing destroyOnAnimEnd, dead shells, expired power-ups, and orphaned attachments. Tutorial resets now copy shell IDs before removal, preventing iterator corruption.<br>**No leaks:** Every entity creation path has a mirrored remove_all_components_of call (tutorial transitions, menu state changes, boss deaths). Particle emitters and audio sources are destroyed when the owning entity despawns, so long sessions (hour-long soak tests) show stable memory usage. |
 | | **User Input** | Validated that tabbing out, minimizing/restoring the window, and losing mouse focus pause input cleanly and resume without crash.<br>Pressing unused/invalid keys is ignored; only the mapped controls are consumed, so random key mashing causes no errors.<br>Window events (close, ESC to exit) route through our shutdown path; runtime resizing remains unsupported, but unsupported events are safely ignored.<br>After repeated tab-out/minimize cycles there were no crashes or input glitches, confirming all high-risk user input scenarios are handled safely. |
-| | **Realtime Performance** | **FPS stability:** With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.<br>**Stress testing:** Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops; performance remained stable with no hitches. |
+| | **Realtime Performance** | **FPS stability:** With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.<br>**Stress testing:** During the multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops, performance remained stable with no hitches.|
 | **5. Reporting** | **Documentation** | README Updated (this document)<br>Bug List Updated<br>Test Plan Updated |
 
 
@@ -129,8 +129,8 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 # Milestone 4 - Creative Elements
 | Category | Element | Description |
 |----------|---------|-------------|
-| **1. Basic Physics** | **Spacebar Drifting & Black Hole** | Holding Space enables drift mode. Instead of instantly setting velocity, it applys continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting. Black hole gravity uses the same acceleration idea: a target is pulled inward with `a = (S / d²) × K × C`, so the closer it is, the stronger the pull.|
-| **2. Particles** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, tracer lines). |
+| **1. Basic Physics** | **Spacebar Drifting & Black Hole** | Holding Space enables drift mode. Instead of instantly setting velocity, it applies continuous acceleration toward the active WASD vector, lowers drag coef, and thruster emits particles. Release Space to disable drifting. Black hole gravity uses the same acceleration idea: a target is pulled inward with `a = (S / d²) × K × C`, so the closer it is, the stronger the pull.|
+| **2. Particles** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, sparks,tracer lines). |
 
 ### M4 Notes:
 
