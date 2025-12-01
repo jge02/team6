@@ -128,7 +128,7 @@ It carries 4 weapon modules and has the ability to generate black hole in the en
 # Milestone 4 - Creative Elements
 | Category | Element | Description |
 |----------|---------|-------------|
-| **1. Basic Physics** | **Spacebar Drifting &Black Hole** | Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting. Black hole gravity uses the same acceleration idea: a target is pulled inward with `a = (S / d²) × K × C`, so the closer it is, the stronger the pull.|
+| **1. Basic Physics** | **Spacebar Drifting &Black Hole** | Holding Space enables drift mode. Instead of instantly setting velocity, it applys continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting. Black hole gravity uses the same acceleration idea: a target is pulled inward with `a = (S / d²) × K × C`, so the closer it is, the stronger the pull.|
 | **2. Particles** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, tracer lines). |
 
 ### M4 Notes:
