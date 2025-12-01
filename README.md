@@ -62,7 +62,7 @@ It carries 2 weapon modules and one spawner each with its own health bar.
 It carries 4 weapon modules and has the ability to generate black hole in the enviroment.  
 
 ### **Screenshot 3: Black Hole Boss**
-![M4 Screenshot](doc/screenshots/boss_3_1_.png)
+![M4 Screenshot](doc/screenshots/boss_3_1.png)
 
 *The black hole boss create blackholes on the battlefield (random spawn time, position, size)
 
