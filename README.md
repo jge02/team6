@@ -81,6 +81,7 @@ It carries 4 weapon modules and has the ability to generate black hole in the en
 ![M3 Screenshot](doc/screenshots/m4_particle_2.png)
 ![M3 Screenshot](doc/screenshots/m4_particle_3.png)
 *Contextual emitters (black hole swirls, drift thrusters, enemy trails,enemy hit effect) trigger automatically to reinforce each mechanic with clear visuals.*
+
 ---
 
 ## Required Elements (Milestone 4)
