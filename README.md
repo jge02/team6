@@ -47,174 +47,53 @@ The player controls a fighter ship using keyboard and mouse to evade enemy cruis
 
 ## Required Elements (Milestone 4)
 
-### 1. Playability (10+ minutes non-repetitive)
+# Milestone 4 - Required Elements
 
-#### Power-Ups
-
-- **(New) Multi-Gunpoint Power-Up** – Spawns two auxiliary gunpoints that use the current ammo, fire with the main gunpoint, and expire after a timed duration (shell flicker warning before expiry).
-
-- **(New) Time-Freeze Power-Up**
-
-When the Player eat a freeze power-up:
-
-1. The screen changes to be in color shading of freezing ice blue, and the screen flashes white once with audio effect.
-2. Disable the timed auto-spawn of entities.
-3. Remove all Shells whose owner is not the Player.
-4. Disable all enemies' shooting.
-5. Disable all entities' movement, except the Player.
-6. Start a freeze timer, a temporary counting-down text label is displayed at the bottom-center of the screen (unit: seconds).
-7. For the last 2 seconds left of the timer: At 2,1 seconds left -> play count-down sound effect; At times-up -> play times-up sound effect.
-8. Disable most surrounding sprite animations and the background rolling.
-Note that the power-ups can still be picked up during the freeze.
-
-- **Healing Power-Up**
-
-New mechanic: +2 health, if the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.)
-
-- **Shield Power-Up**
-
-1. Shrink shield size.
-2. Shield durability bar color.
-
-#### HE Sniper Aiming Mode
-
-When HE shell type is selected:
-Holding right mouse button enables the sniper aiming mode.
-
-Sniper aiming mode:
-
-1. Show red raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box).
-2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).
-3. Super shell speed when shoot during this aiming mode.
-4. High shell damage: floor(base_dmg * rand[1, 1.25]).
-5. Long firing cooldown time = 1s.
-6. Extreme high shell penetration. (penetrate anything, no block or ricochet)
-7. Larger shell size.
-8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit.
-
-
-#### Particle System Upgrades
-- New emitter presets for black holes, enemy shells, drift thrusters, and sniper shells, each tied directly to gameplay states for immediate feedback.
-
-#### Bosses
-
-- **(New) Spawner Boss** – This boss is a heeldog mothership equipped with a heeldog incubator (disc-shaped) that spawns 5 heeldogs every 2 seconds,		
-                             and has two boss modules that can fire bullets to attack the player.
-
-- **(New) Black Hole Boss** – This boss can create multiple black holes on the screen. The black holes attract both the player and bullets,
-                                estricting player movement and preventing bullets from hitting the boss as intended.The boss itself is also
-                                equipped with four boss modules that can fire bullets to attack the player.
-
-Boss-related changes:
-
-1. Now the invincible mode also applies invincibility on the Player when colliding with the Boss.
-2. Player on collide with Boss -> the Player take 2 points of damage.
-3. Boss Modules rendering layer overlapping not jittering each other. (And also have the opacity pulsing to show the destroyable modules as expected)
-
-#### Black Hole Mechanic
-- **Attraction Formula:** `a = (S / d²) × K × C`, where `S` is strength, `d` distance to center, `K` the target multiplier (player < enemy < shell), and `C` spikes during collapse. Direction always points inward.
-- **Players / Enemies:** After applying acceleration we damp radial velocity (`v -= dir × (dot(v, dir) × damping)`) so they slide straight toward the core; entering the damage radius applies steady ticks.
-- **Shells:** Within ~0.8R we blend velocity toward the center (`v = normalize(v × (1-τ) + dir × τ) × clamp(|v|, speed_cap)`). During collapse we swap to `v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED`, instantly spiraling shells inward.
-- **Collapse Phase:** Visual radius shrinks while `C` spikes, sweeping nearby shells into the core.
-- **Damage Logic:** Crossing the inner radius deletes shells; living targets take continuous damage.
-
-#### Menu Update
-- Main menu now uses an background and  colors change so it feels alive rather than static text.
-
-#### Audio Update
-- Separate BGM tracks for menu, gameplay, and boss battles swap automatically with game state.
-
-#### Tutorial Update
-- Tutorial covers movement, shooting, ammo swapping, ricochet, armor, drift, and sniper mode with guided instructions and checkpoints so newcomers need no outside help.
-
-
-### 2. Stability
-
-
-* All prior M3 features are complete
-* All known P0–P2 bugs fixed
-* Resolution & aspect ratio consistent across devices
-* No crashes during tab-out, minimize, resize
+| Category | Element | Description |
+|----------|---------|-------------|
+| **1. Playability** | **Power-Ups** | |
+| | (New)Multi-Gunpoint Power-Up | Spawns two auxiliary gunpoints that use the current ammo, fire with the main gunpoint, and expire after a timed duration (shell flicker warning before expiry). |
+| | (New)Time-Freeze Power-Up | When the Player eat a freeze power-up:<br>1. The screen changes to be in color shading of freezing ice blue, and the screen flashes white once with audio effect.<br>2. Disable the timed auto-spawn of entities.<br>3. Remove all Shells whose owner is not the Player.<br>4. Disable all enemies' shooting.<br>5. Disable all entities' movement, except the Player.<br>6. Start a freeze timer, a temporary counting-down text label is displayed at the bottom-center of the screen (unit: seconds).<br>7. For the last 2 seconds left of the timer: At 2,1 seconds left -> play count-down sound effect; At times-up -> play times-up sound effect.<br>8. Disable most surrounding sprite animations and the background rolling.<br>Note that the power-ups can still be picked up during the freeze. |
+| | Healing Power-Up | New mechanic: +2 health, if the healing is capped at the max health, then +1 max health. (e.g., 4/6 -> 6/6, 3/6 -> 5/6, 5/6 -> 7/7, 6/6 -> 7/7.) |
+| | Shield Power-Up | 1. Shrink shield size.<br>2. Shield durability bar color. |
+| | **HE Sniper Aiming Mode** | When HE shell type is selected:<br>Holding right mouse button enables the sniper aiming mode. |
+| | Sniper Mode Features | 1. Show red raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box).<br>2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).<br>3. Super shell speed when shoot during this aiming mode.<br>4. High shell damage: floor(base_dmg * rand[1, 1.25]).<br>5. Long firing cooldown time = 1s.<br>6. Extreme high shell penetration. (penetrate anything, no block or ricochet)<br>7. Larger shell size.<br>8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit. |
+| | **Particle System Upgrades** | New emitter presets for black holes, enemy shells, drift thrusters, and sniper shells, each tied directly to gameplay states for immediate feedback. |
+| | **Bosses** | |
+| | (New)Spawner Boss | This boss is a heeldog mothership equipped with a heeldog incubator (disc-shaped) that spawns 5 heeldogs every 2 seconds, and has two boss modules that can fire bullets to attack the player. |
+| | (New)Black Hole Boss | This boss can create multiple black holes on the screen. The black holes attract both the player and bullets, restricting player movement and preventing bullets from hitting the boss as intended.The boss itself is also equipped with four boss modules that can fire bullets to attack the player. |
+| | Boss Changes | 1. Now the invincible mode also applies invincibility on the Player when colliding with the Boss.<br>2. Player on collide with Boss -> the Player take 2 points of damage.<br>3. Boss Modules rendering layer overlapping not jittering each other. (And also have the opacity pulsing to show the destroyable modules as expected) |
+| | **Black Hole Mechanic** | |
+| | Attraction Formula | a = (S / d²) × K × C, where S is strength, d distance to center, K the target multiplier (player < enemy < shell), and C spikes during collapse. Direction always points inward. |
+| | Players / Enemies | After applying acceleration we damp radial velocity (v -= dir × (dot(v, dir) × damping)) so they slide straight toward the core; entering the damage radius applies steady ticks. |
+| | Shells | Within ~0.8R we blend velocity toward the center (v = normalize(v × (1-τ) + dir × τ) × clamp(|v|, speed_cap)). During collapse we swap to v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED, instantly spiraling shells inward. |
+| | Collapse Phase | Visual radius shrinks while C spikes, sweeping nearby shells into the core. |
+| | Damage Logic | Crossing the inner radius deletes shells; living targets take continuous damage. |
+| | **Menu Update** | Main menu now uses an background and colors change so it feels alive rather than static text. |
+| | **Audio Update** | Separate BGM tracks for menu, gameplay, and boss battles swap automatically with game state. |
+| | **Tutorial Update** | Tutorial covers movement, shooting, ammo swapping, ricochet, armor, drift, and sniper mode with guided instructions and checkpoints so newcomers need no outside help. |
+| **2. Stability** | **Completion** | All prior M3 features are complete |
+| | **Bug Fixes** | All known P0–P2 bugs fixed |
+| | **Consistency** | Resolution & aspect ratio consistent across devices |
+| | **Crash Prevention** | No crashes during tab-out, minimize, resize |
+| **3. User Experience** | **Tutorial Flow** | The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → bullet mode → ricochet → armor penetration.<br>Each step resets the arena, spawns the needed targets, and locks progression until the goal is met. |
+| | **Zero External Instructions** | Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).<br>The sniper and drift steps even require holding the correct input to advance, proving the mechanic is learnable with no outside guide. |
+| | **Navigation** | All tutorial instructions and HUD cues live on screen, eliminating guesswork. |
+| | **Feedback Loops** | Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions. |
+| **4. Robustness** | **Memory Management** | **Cleanup system:** cleanup_system iterates every component pool each frame, removing destroyOnAnimEnd, dead shells, expired power-ups, and orphaned attachments. Tutorial resets now copy shell IDs before removal, preventing iterator corruption.<br>**No leaks:** Every entity creation path has a mirrored remove_all_components_of call (tutorial transitions, menu state changes, boss deaths). Particle emitters and audio sources are destroyed when the owning entity despawns, so long sessions (hour-long soak tests) show stable memory usage. |
+| | **User Input** | Validated that tabbing out, minimizing/restoring the window, and losing mouse focus pause input cleanly and resume without crash.<br>Pressing unused/invalid keys is ignored; only the mapped controls are consumed, so random key mashing causes no errors.<br>Window events (close, ESC to exit) route through our shutdown path; runtime resizing remains unsupported, but unsupported events are safely ignored.<br>After repeated tab-out/minimize cycles there were no crashes or input glitches, confirming all high-risk user input scenarios are handled safely. |
+| | **Realtime Performance** | **FPS stability:** With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.<br>**Stress testing:** Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops; performance remained stable with no hitches. |
+| **5. Reporting** | **Documentation** | README Updated (this document)<br>Bug List Updated<br>Test Plan Updated |
 
 
 
----
+# Milestone 4 - Creative Elements
+| Category | Element | Description |
+|----------|---------|-------------|
+| **1. Basic Physics** | **Spacebar Drifting** | Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting|
+| **2. Particles** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, tracer lines). |
 
-### 3. User Experience (Tutorial)
-
-#### **Tutorial Flow**
-
-The onboarding path walks players through movement → drift (hold Space+WASD for 5s) → ammo switching → AP practice → HE splash/penetration → sniper mode (hold RMB) → bullet mode → ricochet → armor penetration.
-Each step resets the arena, spawns the needed targets, and locks progression until the goal is met.
-
----
-
-#### **Zero External Instructions**
-
-Every step renders instruction + description text in-screen, HUD icons highlight the required keys (WASD, mouse wheel, RMB).
-The sniper and drift steps even require holding the correct input to advance, proving the mechanic is learnable with no outside guide.
-
----
-
-#### **Navigation**
-All tutorial instructions and HUD cues live on screen, eliminating guesswork.
-
----
-#### **Feedback Loops**
-Reference particle system upgrades, sniper aiming lines, and drift thruster trails as immediate visual confirmation of user actions.
----
-
-### 4. Robustness
-
-#### **Memory Management**
-
-**Cleanup system:**
-cleanup_system iterates every component pool each frame, removing destroyOnAnimEnd, dead shells, expired power-ups, and orphaned attachments. Tutorial resets now copy shell IDs before removal, preventing iterator corruption.
-
-**No leaks:**
-Every entity creation path has a mirrored remove_all_components_of call (tutorial transitions, menu state changes, boss deaths). Particle emitters and audio sources are destroyed when the owning entity despawns, so long sessions (hour-long soak tests) show stable memory usage.
-
----
-
-#### **User Input**
-
-Validated that tabbing out, minimizing/restoring the window, and losing mouse focus pause input cleanly and resume without crash.
-Pressing unused/invalid keys is ignored; only the mapped controls are consumed, so random key mashing causes no errors.
-Window events (close, ESC to exit) route through our shutdown path; runtime resizing remains unsupported, but unsupported events are safely ignored.
-After repeated tab-out/minimize cycles there were no crashes or input glitches, confirming all high-risk user input scenarios are handled safely.
-
----
-
-
-#### **Realtime Performance**
-
-**FPS stability:**
-With vsync on we hold about 60 FPS; stress runs with dozens of enemies, bosses, particle emitters, and the black hole system active show no frame drops thanks to spatial culling and lightweight ECS updates.
-
-**Stress testing:**
-Ran multi-boss survival sessions (>10 minutes) with continuous enemy waves and power-up drops; performance remained stable with no hitches.
-
----
-
-### 5. Reporting Requirements
-
-#### **README Updated (this document)**
-
-#### **Bug List Updated**
-
-#### **Test Plan Updated**
-
----
-
-# **Creative Elements**
-
-### Basic Physics
-
-#### Spacebar Drifting
-
-- Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting.
-
-M4 Notes:
+### M4 Notes:
 
 - Shells with extremely slow speed is going to be cleaned up.
 
