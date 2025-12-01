@@ -39,9 +39,7 @@ The player controls a fighter ship using keyboard and mouse to evade enemy cruis
 
 # **Milestone 4**
 
-## Screenshots (Showcase)
 
-*(Add screenshots here.)*
 
 ### **Screenshot 1: Spawner Boss**
 ![M4 Screenshot](doc/screenshots/boss_2.png)
@@ -66,6 +64,23 @@ It carries 4 weapon modules and has the ability to generate black hole in the en
 
 *The black hole boss create blackholes on the battlefield (random spawn time, position, size)
 
+
+
+## **Screenshot 4: freeze power up**
+
+![M3 Screenshot](doc/screenshots/m4_freeze.png)
+![M3 Screenshot](doc/screenshots/m4_freeze_1.png)
+*Activating Freeze locks enemy motion,  and shifts the scene into a cold palette.*
+
+## **Screenshot 5: Sniper**
+![M3 Screenshot](doc/screenshots/m4_sniper.png)
+*Holding RMB with HE ammo enters sniper mode: zero spread, high-velocity shells, and an aiming line for precision kills.*
+
+## **Screenshot 6: particle**
+![M3 Screenshot](doc/screenshots/m4_particle_1.png)
+![M3 Screenshot](doc/screenshots/m4_particle_2.png)
+![M3 Screenshot](doc/screenshots/m4_particle_3.png)
+*Contextual emitters (black hole swirls, drift thrusters, enemy trails,enemy hit effect) trigger automatically to reinforce each mechanic with clear visuals.*
 ---
 
 ## Required Elements (Milestone 4)
@@ -113,7 +128,7 @@ It carries 4 weapon modules and has the ability to generate black hole in the en
 # Milestone 4 - Creative Elements
 | Category | Element | Description |
 |----------|---------|-------------|
-| **1. Basic Physics** | **Spacebar Drifting** | Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting|
+| **1. Basic Physics** | **Spacebar Drifting** | Holding Space enables drift mode. Instead of instantly setting velocity, we apply continuous acceleration toward the active WASD vector, low drag coef, and thruster emit particles. Release Space to disable drifting.|
 | **2. Particles** | **Contextual Particle System** | Dedicated emitters for black holes, enemy shells, drift thrusters, and sniper shells trigger dynamically to reinforce each mechanic with distinct visuals (collapse swirls, colored trails, engine flames, tracer lines). |
 
 ### M4 Notes:
