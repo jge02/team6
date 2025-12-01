@@ -97,15 +97,15 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 | | Shield Power-Up | 1. Shrink shield size.<br>2. Shield durability bar color. |
 | | **HE Sniper Aiming Mode** | When HE shell type is selected:<br>Holding right mouse button enables the sniper aiming mode. |
 | | Sniper Mode Features | 1. Show blue raycast aiming line(s) (from the player Gunpoint position(s), follow their Gunpoint direction, to the first intersecting point with any Enemy's mesh bounding box). When the sniper HE is loading, the raycast is red.<br>2. Player shooting spread angle = 0 degrees (precise shot, follow the aim line).<br>3. Super shell speed when shoot during this aiming mode.<br>4. High shell damage: floor(base_dmg * rand[1, 1.25]).<br>5. Long firing cooldown time = 1s.<br>6. Extreme high shell penetration. (penetrate anything, no block or ricochet)<br>7. Larger shell size.<br>8. Slow Motion during aiming; Make screen blueish (interpolated color switching); Lower the sound volume a little bit. |
-| | **Particle System** | New emitter presets for black holes, enemy shells, drift thrusters, and sniper shells, each tied directly to gameplay states for immediate feedback. |
+| | **Particle System** | New emitter presets for black holes, enemy shells, drift thrusters,damage effect, and sniper shells, each tied directly to gameplay states for immediate feedback. |
 | | **Bosses** | |
 | | (New) Spawner Boss | This boss is a heeldog mothership equipped with a heeldog incubator (disc-shaped) that spawns 5 heeldogs every 2 seconds, and has two boss modules that can fire bullets to attack the player. |
 | | (New) Black Hole Boss | This boss can create multiple black holes on the screen. The black holes influence both the player and bullets, restricting player movement and preventing bullets from hitting the boss as intended.The boss itself is also equipped with four boss modules that can fire bullets to attack the player. |
 | | Boss Changes | 1. Now the invincible mode also applies invincibility on the Player when colliding with the Boss.<br>2. Player on collide with Boss -> the Player take 2 points of damage.<br>3. Boss Modules rendering layer overlapping not jittering each other. (And also have the opacity pulsing to show the destroyable modules as expected) |
 | | **Black Hole Mechanic** | |
 | | Attraction Formula | a = (S / d²) × K × C, where S is strength, d distance to center, K the target multiplier (player < enemy < shell), and C spikes during collapse. Direction always points inward. |
-| | Players / Enemies | After applying acceleration we damp radial velocity (v -= dir × (dot(v, dir) × damping)) so they slide straight toward the core; entering the damage radius applies steady ticks. |
-| | Shells | Within ~0.8R we blend velocity toward the center (v = normalize(v × (1-τ) + dir × τ) × clamp(|v|, speed_cap)). During collapse we swap to v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED, instantly spiraling shells inward. |
+| | Players / Enemies | After applying acceleration we damp radial velocity (v -= dir × (dot(v, dir) × damping)) so they slide straight toward the core; entering the damage radius applies damage. |
+| | Shells | Within ~0.8R we blend velocity toward the center (v = normalize(v × (1-τ) + dir × τ) × clamp(\|v\|, speed_cap)). During collapse we swap to v = dir × BLACK_HOLE_COLLAPSE_SHELL_SPEED, instantly spiraling shells inward. |
 | | Collapse Phase | Visual radius shrinks while C spikes, sweeping nearby shells into the core. |
 | | Damage Logic | Crossing the inner radius deletes shells; living targets take continuous damage. |
 | | **Menu Update** | Main menu now uses an background and colors change so it feels alive rather than static text. |
