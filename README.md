@@ -66,7 +66,7 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 
 
 
-## **Screenshot 4: freeze power up**
+## **Screenshot 4: Freeze power up**
 
 ![M4 Screenshot](doc/screenshots/m4_freeze.png)
 ![M4 Screenshot](doc/screenshots/m4_freeze_1.png)
@@ -76,7 +76,7 @@ It carries 4 turret modules and has the ability to generate black hole in the ba
 ![M4 Screenshot](doc/screenshots/m4_sniper.png)
 *Holding RMB with HE ammo enters sniper mode: precise shooting, super high shell velocity, and an aiming line.*
 
-## **Screenshot 6: particle**
+## **Screenshot 6: Particle Effects**
 ![M4 Screenshot](doc/screenshots/m4_particle_1.png)
 ![M4 Screenshot](doc/screenshots/m4_particle_2.png)
 ![M4 Screenshot](doc/screenshots/m4_particle_3.png)
